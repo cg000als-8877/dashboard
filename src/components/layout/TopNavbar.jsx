@@ -203,12 +203,12 @@ export default function TopNavbar() {
                         isLinesOpen && "opacity-100 translate-y-0 pointer-events-auto visible scale-100"
                       )}
                     >
-                      <div className="bg-[var(--color-bg-card)]/95 dark:bg-[var(--color-bg-card)]/90 backdrop-blur-2xl border border-[var(--color-border)]/40 rounded-2xl shadow-2xl p-2">
+                      <div className="bg-[var(--color-bg-card)] rounded-xl md:rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.55)] dark:shadow-[0_16px_50px_rgba(0,0,0,0.85)] p-2 border-0">
                         <Link
                           href="/lines"
                           onClick={() => setIsLinesOpen(false)}
                           className={cn(
-                            "flex items-center justify-between px-3 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider transition-all mb-1",
+                            "flex items-center justify-between px-3 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider transition-all mb-1.5",
                             pathname === '/lines'
                               ? "text-[var(--color-primary)] bg-[var(--color-primary)]/10 font-black drop-shadow-[0_0_6px_var(--color-primary-glow)]"
                               : "text-[var(--color-text-main)] hover:bg-[var(--color-surface-hover)]"
@@ -217,8 +217,6 @@ export default function TopNavbar() {
                           <span className="font-extrabold">ALL LINES OVERVIEW</span>
                           <span className="text-[9px] text-[var(--color-text-muted)] font-semibold">ALL</span>
                         </Link>
-
-                        <div className="w-full h-px bg-[var(--color-border)]/20 my-1" />
 
                         {['A', 'B', 'C', 'D'].map((lineId) => {
                           const href = `/lines/${lineId}`;
