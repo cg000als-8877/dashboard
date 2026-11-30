@@ -1602,9 +1602,9 @@ export function DashboardContent({ month, isArchive = false }) {
                           </h3>
 
                           <p className={cn(
-                            "font-black tracking-tight text-xl sm:text-2xl xl:text-[28px] leading-tight mt-1.5 mb-0.5 [filter:var(--shadow-text)] truncate",
+                            "font-black tracking-tight text-2xl sm:text-3xl xl:text-4xl 2xl:text-[44px] leading-none mt-1.5 mb-0.5 [filter:var(--shadow-text)] truncate",
                             isNetProfit ? "text-[var(--color-success)]" : "text-[var(--color-danger)]"
-                          )} style={{ fontSize: 'var(--font-pc-hero-metric)' }}>
+                          )} style={{ fontSize: 'var(--font-pc-netloss-metric)' }}>
                             <AnimatedNumber 
                               value={Math.abs(Math.round(displayStats.netProfit))} 
                               prefix={isNetProfit ? "+BDT " : "BDT -"} 
