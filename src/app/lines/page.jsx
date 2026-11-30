@@ -5,6 +5,7 @@ import { useKpiData } from '@/utils/useKpiData';
 import { Card } from '@/components/ui/Card';
 import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
 import { LinesSkeleton } from '@/components/ui/Skeletons';
+import { DensitySwitcher } from '@/components/ui/DensitySwitcher';
 import { LineDetailsContent } from '@/components/dashboard/LineDetailsContent';
 import { cn } from '@/components/layout/Sidebar';
 import { format, parseISO } from 'date-fns';
@@ -149,6 +150,7 @@ const MONTHS_LIST = [
 export default function ProductionLinesPage() {
   const [selectedMonthTab, setSelectedMonthTab] = useState('current');
   const [selectedLine, setSelectedLine] = useState('A');
+  const [density, setDensity] = useState('normal');
   const touchStartXRef = useRef(null);
   const touchStartYRef = useRef(null);
 
@@ -239,45 +241,52 @@ export default function ProductionLinesPage() {
     <div className="space-y-4 sm:space-y-6 animate-[fade-up_0.4s_ease-out_both] -mx-1.5 sm:mx-0">
       
       {/* ── 1. PAGE HEADER & TITLE ───────────────────────────────────── */}
-      <header className="flex flex-col items-center text-center md:items-start md:text-left mb-3 sm:mb-4 relative z-10 px-1.5 sm:px-0">
-        <h1 className="text-[24px] sm:text-[30px] md:text-[38px] font-black tracking-normal leading-tight uppercase bg-clip-text text-transparent bg-gradient-to-r from-[var(--color-text-main)] via-[var(--color-text-secondary)] to-[var(--color-text-muted)]">
-          Production Lines
-        </h1>
+      <header className="flex flex-col text-center md:text-left mb-3 sm:mb-4 relative z-10 px-1.5 sm:px-0">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 sm:gap-3">
+          <h1 className="text-[24px] sm:text-[30px] md:text-[38px] font-black tracking-normal leading-tight uppercase bg-clip-text text-transparent bg-gradient-to-r from-[var(--color-text-main)] via-[var(--color-text-secondary)] to-[var(--color-text-muted)]">
+            Production Lines
+          </h1>
+          <div className="hidden md:flex items-center shrink-0">
+            <DensitySwitcher value={density} onChange={setDensity} />
+          </div>
+        </div>
         <p className="text-xs sm:text-sm md:text-base text-[var(--color-text-muted)] font-normal tracking-normal mt-0.5 md:mt-1 max-w-2xl">
           Floor telemetry, daily output metrics, and cost recovery tracking across all active lines.
         </p>
       </header>
 
-      {/* ── 2. FACTORY FLOOR SUMMARY STRIP ───────────────────────────── */}
+      {/* ── 2. FACTORY FLOOR SUMMARY STRIP (ALL LINES MASTER BANNER) ── */}
       {currentStats && (
-        <div className="relative overflow-hidden rounded-2xl bg-[var(--color-bg-card)] p-3.5 sm:p-5 shadow-lg border-0">
-          <div className="absolute top-0 right-0 w-64 h-32 bg-[var(--color-primary)] opacity-5 rounded-full blur-3xl pointer-events-none" />
-          
-          <div className="flex flex-col gap-3 sm:gap-4">
+        <div className="relative overflow-hidden rounded-2xl p-4 sm:p-5 sm:py-5.5 transition-all duration-300 border bg-gradient-to-br from-[color-mix(in_srgb,var(--color-primary)_12%,white)] via-[color-mix(in_srgb,var(--color-primary)_6%,white)] to-white dark:from-[color-mix(in_srgb,var(--color-primary)_20%,var(--color-bg-card))] dark:via-[color-mix(in_srgb,var(--color-primary)_10%,var(--color-bg-card))] dark:to-[var(--color-bg-card)] border-[color-mix(in_srgb,var(--color-primary)_30%,rgba(0,0,0,0.1))] dark:border-[color-mix(in_srgb,var(--color-primary)_40%,transparent)] shadow-[0_10px_30px_rgba(0,0,0,0.06),0_0_20px_var(--color-primary-glow)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.4),0_0_30px_var(--color-primary-glow)]">
+          {/* Ambient atmosphere glow */}
+          <div className="absolute -top-16 -right-16 w-80 h-44 bg-[var(--color-primary)] opacity-15 dark:opacity-25 rounded-full blur-3xl pointer-events-none" />
+
+          <div className="flex flex-col gap-3.5 sm:gap-4.5 relative z-10">
             
             {/* Status Header: Title, Date Context and Badges */}
-            <div className="flex flex-col sm:flex-row items-center sm:items-center justify-between text-center sm:text-left gap-2 sm:gap-2 w-full">
+            <div className="flex flex-col sm:flex-row items-center sm:items-center justify-between text-center sm:text-left gap-2.5 sm:gap-3 w-full">
               <div className="flex flex-col items-center sm:items-start text-center sm:text-left">
-                <h2 className="text-sm sm:text-base md:text-lg font-black uppercase tracking-normal text-[var(--color-text-main)]">
+                <h2 className="text-base sm:text-lg md:text-xl font-black uppercase tracking-tight text-[var(--color-text-main)]">
                   Floor Status ({activeMonthName})
                 </h2>
-                <div className="mt-0.5 flex justify-center sm:justify-start">
+                <div className="mt-1 flex justify-center sm:justify-start">
                   <LinesDateRange dateInfo={activeDateInfo} workingDays={currentStats?.workingDays} />
                 </div>
               </div>
+
               <div className="flex items-center justify-center sm:justify-end gap-1.5 flex-wrap">
                 {profitableCount > 0 && (
-                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold text-[var(--color-success-text)] bg-[var(--color-success-glow)] px-2.5 py-0.5 rounded-md border-0">
+                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold text-[var(--color-success-text)] bg-[var(--color-success-glow)]/70 px-2.5 py-1 rounded-lg border border-[var(--color-success)]/30 backdrop-blur-sm">
                     <CheckCircle2 size={12} /> {profitableCount} {profitableCount === 1 ? 'Optimal Line' : 'Optimal Lines'}
                   </span>
                 )}
                 {criticalCount > 0 && (
-                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold text-rose-700 dark:text-rose-400 bg-rose-500/15 px-2.5 py-0.5 rounded-md border-0">
+                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold text-rose-700 dark:text-rose-400 bg-rose-500/15 px-2.5 py-1 rounded-lg border border-rose-500/30 backdrop-blur-sm">
                     <AlertTriangle size={12} /> {criticalCount} {criticalCount === 1 ? 'Critical Line' : 'Critical Lines'}
                   </span>
                 )}
                 {inactiveCount > 0 && (
-                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold text-zinc-700 dark:text-zinc-400 bg-zinc-500/15 px-2.5 py-0.5 rounded-md border-0">
+                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold text-zinc-700 dark:text-zinc-400 bg-zinc-500/15 px-2.5 py-1 rounded-lg border border-zinc-500/30 backdrop-blur-sm">
                     <Clock size={12} /> {inactiveCount} {inactiveCount === 1 ? 'Inactive Line' : 'Inactive Lines'}
                   </span>
                 )}
@@ -285,54 +294,54 @@ export default function ProductionLinesPage() {
             </div>
 
             {/* 4 Metric Summary Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 w-full">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5 w-full">
               
               {/* Total Factory Output */}
-              <div className="bg-[var(--color-surface)] border-0 rounded-xl p-2.5 sm:p-3 flex flex-col justify-center">
-                <span className="text-[8.5px] sm:text-[9.5px] uppercase font-bold tracking-wider text-[var(--color-text-muted)]">
+              <div className="bg-white/80 dark:bg-[var(--color-bg-card)]/85 backdrop-blur-md border border-[color-mix(in_srgb,var(--color-primary)_20%,var(--color-border))] rounded-xl p-3 sm:p-3.5 flex flex-col justify-center shadow-xs transition-all hover:border-[var(--color-primary)]/50">
+                <span className="text-[8.5px] sm:text-[9.5px] uppercase font-extrabold tracking-wider text-[var(--color-text-muted)]">
                   Total Output
                 </span>
-                <span className="text-xs sm:text-sm md:text-base font-black text-[var(--color-text-main)] mt-0.5 truncate">
+                <span className="text-sm sm:text-base md:text-lg font-black text-[var(--color-text-main)] mt-0.5 truncate tracking-tight">
                   <AnimatedNumber value={Math.round(currentStats.totalProduction || 0)} />{' '}
-                  <span className="text-[9px] text-[var(--color-text-muted)] font-normal">PCS</span>
+                  <span className="text-[9px] sm:text-[10px] text-[var(--color-text-muted)] font-bold">PCS</span>
                 </span>
               </div>
 
               {/* Total Income */}
-              <div className="bg-[var(--color-surface)] border-0 rounded-xl p-2.5 sm:p-3 flex flex-col justify-center">
-                <span className="text-[8.5px] sm:text-[9.5px] uppercase font-bold tracking-wider text-[var(--color-text-muted)]">
+              <div className="bg-white/80 dark:bg-[var(--color-bg-card)]/85 backdrop-blur-md border border-[color-mix(in_srgb,var(--color-primary)_20%,var(--color-border))] rounded-xl p-3 sm:p-3.5 flex flex-col justify-center shadow-xs transition-all hover:border-[var(--color-primary)]/50">
+                <span className="text-[8.5px] sm:text-[9.5px] uppercase font-extrabold tracking-wider text-[var(--color-text-muted)]">
                   Total Income
                 </span>
-                <span className="text-xs sm:text-sm md:text-base font-black text-[var(--color-primary)] mt-0.5 truncate">
+                <span className="text-sm sm:text-base md:text-lg font-black text-[var(--color-primary)] mt-0.5 truncate tracking-tight">
                   <AnimatedNumber value={Math.round(currentStats.totalIncome || 0)} prefix="BDT " />
                 </span>
               </div>
 
               {/* Total Cost */}
-              <div className="bg-[var(--color-surface)] border-0 rounded-xl p-2.5 sm:p-3 flex flex-col justify-center">
-                <span className="text-[8.5px] sm:text-[9.5px] uppercase font-bold tracking-wider text-[var(--color-text-muted)]">
+              <div className="bg-white/80 dark:bg-[var(--color-bg-card)]/85 backdrop-blur-md border border-[color-mix(in_srgb,var(--color-primary)_20%,var(--color-border))] rounded-xl p-3 sm:p-3.5 flex flex-col justify-center shadow-xs transition-all hover:border-[var(--color-primary)]/50">
+                <span className="text-[8.5px] sm:text-[9.5px] uppercase font-extrabold tracking-wider text-[var(--color-text-muted)]">
                   Total Cost
                 </span>
-                <span className="text-xs sm:text-sm md:text-base font-black text-[var(--color-text-main)] mt-0.5 truncate">
+                <span className="text-sm sm:text-base md:text-lg font-black text-[var(--color-text-main)] mt-0.5 truncate tracking-tight">
                   <AnimatedNumber value={Math.round(currentStats.totalCost || 0)} prefix="BDT " />
                 </span>
               </div>
 
               {/* Net Profit / Loss */}
               <div className={cn(
-                "border-0 rounded-xl p-2.5 sm:p-3 flex flex-col justify-center",
+                "rounded-xl p-3 sm:p-3.5 flex flex-col justify-center backdrop-blur-md transition-all shadow-xs",
                 (currentStats.netProfit || 0) >= 0 
-                  ? "bg-[var(--color-success-glow)]/40" 
-                  : "bg-[var(--color-danger-glow)]/40"
+                  ? "bg-emerald-500/10 dark:bg-emerald-950/40 border border-emerald-500/35 hover:border-emerald-500/60" 
+                  : "bg-rose-500/10 dark:bg-rose-950/40 border border-rose-500/35 hover:border-rose-500/60"
               )}>
-                <span className="text-[8.5px] sm:text-[9.5px] uppercase font-bold tracking-wider text-[var(--color-text-muted)]">
+                <span className="text-[8.5px] sm:text-[9.5px] uppercase font-extrabold tracking-wider text-[var(--color-text-muted)]">
                   {(currentStats.netProfit || 0) >= 0 ? "Net Profit" : "Net Loss"}
                 </span>
                 <span className={cn(
-                  "text-xs sm:text-sm md:text-base font-black mt-0.5 flex items-center gap-1 truncate",
+                  "text-sm sm:text-base md:text-lg font-black mt-0.5 flex items-center gap-1 truncate tracking-tight",
                   (currentStats.netProfit || 0) >= 0 ? "text-[var(--color-success-text)]" : "text-[var(--color-danger-text)]"
                 )}>
-                  {(currentStats.netProfit || 0) >= 0 ? <TrendingUp size={13} className="shrink-0" /> : <TrendingDown size={13} className="shrink-0" />}
+                  {(currentStats.netProfit || 0) >= 0 ? <TrendingUp size={14} className="shrink-0" /> : <TrendingDown size={14} className="shrink-0" />}
                   <AnimatedNumber value={Math.abs(Math.round(currentStats.netProfit || 0))} prefix={(currentStats.netProfit || 0) >= 0 ? "+BDT " : "BDT -"} />
                 </span>
               </div>
@@ -389,6 +398,8 @@ export default function ProductionLinesPage() {
           isEmbed={true}
           hideEmbedDivider={true}
           backUrl="/lines"
+          density={density}
+          onDensityChange={setDensity}
         />
       </div>
 

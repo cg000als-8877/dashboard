@@ -256,29 +256,29 @@ export function CostRecoveryPie({
       `}} />
 
       {/* 3 Animated Glass Liquid Jars Grid */}
-      <div className="grid grid-cols-3 gap-2 min-[360px]:gap-3 sm:gap-4 md:gap-4 lg:gap-5 xl:gap-7 w-full items-end justify-center">
+      <div className="grid grid-cols-3 gap-2 min-[360px]:gap-3 sm:gap-4 md:gap-5 lg:gap-6 xl:gap-8 w-full items-end justify-center flex-1 my-auto">
         {jars.map((item) => (
           <div 
             key={item.id} 
             className="flex flex-col items-center justify-end text-center min-w-0 px-0.5 w-full group"
           >
             {/* The Glass Canister / Flask Container */}
-            <div className="relative w-full max-w-[70px] min-[360px]:max-w-[78px] min-[390px]:max-w-[84px] sm:max-w-[92px] md:max-w-[114px] lg:max-w-[124px] xl:max-w-[134px] flex flex-col items-center">
+            <div className="relative w-full max-w-[74px] min-[360px]:max-w-[82px] min-[390px]:max-w-[88px] sm:max-w-[98px] md:max-w-[138px] lg:max-w-[162px] xl:max-w-[185px] 2xl:max-w-[210px] flex flex-col items-center">
               
               {/* Bottle Neck / Mouth Lip (Round on mobile, beveled square on PC) */}
-              <div className="w-6 min-[360px]:w-7 sm:w-8 md:w-9 lg:w-10 xl:w-11 h-2 sm:h-2.5 xl:h-3 rounded-full md:rounded-md border border-slate-300/80 dark:border-white/20 bg-slate-200/70 dark:bg-white/10 mx-auto -mb-1 z-10 shadow-xs shrink-0" />
+              <div className="w-6 min-[360px]:w-7 sm:w-8 md:w-12 lg:w-14 xl:w-16 h-2 sm:h-2.5 md:h-3 lg:h-3.5 xl:h-4 rounded-full md:rounded-lg border border-slate-300/80 dark:border-white/20 bg-slate-200/70 dark:bg-white/10 mx-auto -mb-1 z-10 shadow-xs shrink-0" />
 
-              {/* Glass Jar Canister (Round sphere on mobile, square flask on PC) */}
-              <div className="relative w-full aspect-square rounded-full md:rounded-2xl border border-slate-300/90 dark:border-white/20 bg-slate-100/60 dark:bg-black/35 backdrop-blur-xs overflow-hidden shadow-[inset_0_3px_8px_rgba(255,255,255,0.4),inset_0_-4px_10px_rgba(0,0,0,0.1),0_4px_12px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_3px_10px_rgba(255,255,255,0.18),inset_0_-6px_14px_rgba(0,0,0,0.5),0_6px_20px_rgba(0,0,0,0.35)]">
+              {/* Glass Jar Canister (Round sphere on mobile, taller rectangular flask on PC) */}
+              <div className="relative w-full aspect-square md:aspect-[1/1.18] lg:aspect-[1/1.22] rounded-full md:rounded-2xl lg:rounded-[22px] border border-slate-300/90 dark:border-white/20 bg-slate-100/60 dark:bg-black/35 backdrop-blur-xs overflow-hidden shadow-[inset_0_3px_8px_rgba(255,255,255,0.4),inset_0_-4px_10px_rgba(0,0,0,0.1),0_4px_12px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_3px_10px_rgba(255,255,255,0.18),inset_0_-6px_14px_rgba(0,0,0,0.5),0_6px_20px_rgba(0,0,0,0.35)]">
                 
                 {/* Specular Glass Sheen (Arc on mobile, vertical refraction on PC) */}
-                <div className="absolute top-2 left-2.5 w-[36%] h-[24%] md:w-[12%] md:h-[68%] rounded-full md:rounded-sm -rotate-45 md:rotate-0 bg-gradient-to-b from-white/70 via-white/20 to-transparent dark:from-white/35 dark:via-white/10 dark:to-transparent pointer-events-none z-20" />
+                <div className="absolute top-2 left-2.5 w-[36%] h-[24%] md:w-[12%] md:h-[72%] rounded-full md:rounded-sm -rotate-45 md:rotate-0 bg-gradient-to-b from-white/70 via-white/20 to-transparent dark:from-white/35 dark:via-white/10 dark:to-transparent pointer-events-none z-20" />
                 
                 {/* Secondary Subtle Rim Glow */}
-                <div className="absolute bottom-2 right-2.5 w-[25%] h-[18%] md:w-[10%] md:h-[55%] rounded-full md:rounded-sm -rotate-45 md:rotate-0 bg-gradient-to-t from-white/30 to-transparent dark:from-white/15 dark:to-transparent pointer-events-none z-20" />
+                <div className="absolute bottom-2 right-2.5 w-[25%] h-[18%] md:w-[10%] md:h-[58%] rounded-full md:rounded-sm -rotate-45 md:rotate-0 bg-gradient-to-t from-white/30 to-transparent dark:from-white/15 dark:to-transparent pointer-events-none z-20" />
 
                 {/* Top Glass Bevel Reflection (PC View Only) */}
-                <div className="hidden md:block absolute top-1.5 inset-x-3 h-[2px] rounded-full bg-gradient-to-r from-transparent via-white/35 dark:via-white/20 to-transparent pointer-events-none z-20" />
+                <div className="hidden md:block absolute top-1.5 inset-x-3.5 h-[2px] rounded-full bg-gradient-to-r from-transparent via-white/40 dark:via-white/25 to-transparent pointer-events-none z-20" />
 
                 {/* Living Physics Liquid (Tilt & slosh driven by gyroscope and inertia) */}
                 <div 
@@ -361,7 +361,7 @@ export function CostRecoveryPie({
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30">
                   <div className="flex items-center justify-center select-none bg-transparent p-0 border-0 shadow-none">
                     <span className={cn(
-                      "text-[15px] min-[360px]:text-[16px] sm:text-[18px] md:text-[18px] lg:text-[19.5px] xl:text-[21px] font-black tracking-tight leading-none",
+                      "text-[15px] min-[360px]:text-[16px] sm:text-[18px] md:text-[22px] lg:text-[26px] xl:text-[30px] font-black tracking-tight leading-none",
                       item.pct > 0 
                         ? "text-white [filter:drop-shadow(0_1px_2px_rgba(0,0,0,0.5))]" 
                         : "text-slate-600 dark:text-slate-300"
@@ -374,7 +374,7 @@ export function CostRecoveryPie({
                 {/* Empty State Text Indicator (When 0% Liquid) */}
                 {item.pct === 0 && (
                   <div className="absolute bottom-2.5 inset-x-0 flex items-center justify-center pointer-events-none z-20">
-                    <span className="text-[7.5px] md:text-[8px] xl:text-[8.5px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400/80 select-none">
+                    <span className="text-[7.5px] md:text-[9px] xl:text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400/80 select-none">
                       Dry
                     </span>
                   </div>
@@ -382,18 +382,18 @@ export function CostRecoveryPie({
               </div>
             </div>
 
-            {/* Label, Value, and Sublabel Underneath */}
-            <div className="flex flex-col items-center w-full mt-2 sm:mt-2.5 md:mt-3 xl:mt-3.5">
-              <span className="text-[9.5px] min-[360px]:text-[10px] sm:text-xs md:text-[11.5px] lg:text-[12.5px] xl:text-[13px] font-bold uppercase tracking-wider text-[var(--color-text-main)] whitespace-nowrap leading-tight text-center">
+            {/* Label, Value, and Sublabel Underneath (Spacious, elegant breathing room on PC) */}
+            <div className="flex flex-col items-center w-full mt-2.5 sm:mt-3 md:mt-4 lg:mt-5 xl:mt-6">
+              <span className="text-[9.5px] min-[360px]:text-[10px] sm:text-xs md:text-[12px] lg:text-[13.5px] xl:text-[14.5px] font-extrabold uppercase tracking-wider text-[var(--color-text-main)] whitespace-nowrap leading-tight text-center">
                 {item.title}
               </span>
               <span className={cn(
-                "text-[11.5px] min-[360px]:text-[12px] sm:text-[13px] md:text-[13px] lg:text-[14px] xl:text-[15px] font-extrabold whitespace-nowrap leading-tight mt-0.5 md:mt-1 text-center", 
+                "text-[11.5px] min-[360px]:text-[12px] sm:text-[13px] md:text-[14px] lg:text-[16px] xl:text-[18px] font-black whitespace-nowrap leading-tight mt-1 md:mt-1.5 lg:mt-2 text-center", 
                 item.valueColor || item.textColor
               )}>
                 {item.valueStr}
               </span>
-              <span className="text-[8.5px] min-[360px]:text-[9px] sm:text-[9.5px] md:text-[9.5px] lg:text-[10.5px] xl:text-[11px] uppercase tracking-wider font-semibold text-[var(--color-text-muted)] whitespace-nowrap leading-tight mt-0.5 text-center">
+              <span className="text-[8.5px] min-[360px]:text-[9px] sm:text-[9.5px] md:text-[10px] lg:text-[11px] xl:text-[12px] uppercase tracking-wider font-bold text-[var(--color-text-muted)] whitespace-nowrap leading-tight mt-0.5 md:mt-1 text-center">
                 {item.sublabel}
               </span>
             </div>

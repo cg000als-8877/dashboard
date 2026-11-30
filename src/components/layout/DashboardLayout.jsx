@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Sidebar from './Sidebar';
+import TopNavbar from './TopNavbar';
 import { Menu, X } from 'lucide-react';
 import { cn } from './Sidebar';
 
@@ -70,10 +71,10 @@ export default function DashboardLayout({ children }) {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden w-full bg-transparent relative z-10 isolate">
-      {/* Desktop Attached Left Sidebar */}
-      <div className="hidden md:flex flex-col flex-shrink-0 z-40 relative h-full">
-        <Sidebar onClose={() => {}} />
+    <div className="flex flex-col h-screen overflow-hidden w-full bg-transparent relative z-10 isolate">
+      {/* Desktop Top Navbar (Hidden on Mobile, Sticky on PC) */}
+      <div className="hidden md:flex flex-col flex-shrink-0 z-40 relative w-full">
+        <TopNavbar />
       </div>
 
       <div className="flex flex-col flex-1 overflow-hidden relative w-full z-10">

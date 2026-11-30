@@ -12,12 +12,22 @@ function cn(...classes) {
 
 
 
-export function LineDetailsContent({ id, month, backUrl, isEmbed = false, hideEmbedDivider = false }) {
+export function LineDetailsContent({ 
+  id, 
+  month, 
+  backUrl, 
+  isEmbed = false, 
+  hideEmbedDivider = false,
+  density: propDensity,
+  onDensityChange: propOnDensityChange 
+}) {
   const { dailyTrends, lines, rawEngine, loading, error } = useKpiData(month);
   const { density: globalDensity } = useDensity();
   const [expandedRows, setExpandedRows] = useState({});
-  // Always keep LIST view ('compact') ON by default for all telemetry pages
-  const [density, setDensityState] = useState('compact');
+  // Default to CARDS view ('normal') for all telemetry pages on PC
+  const [internalDensity, setInternalDensity] = useState('normal');
+
+  const density = propDensity !== undefined ? propDensity : internalDensity;
 
   React.useEffect(() => {
     try {
@@ -33,7 +43,11 @@ export function LineDetailsContent({ id, month, backUrl, isEmbed = false, hideEm
   };
 
   const setDensity = (newDensity) => {
-    setDensityState(newDensity);
+    if (propOnDensityChange) {
+      propOnDensityChange(newDensity);
+    } else {
+      setInternalDensity(newDensity);
+    }
   };
 
   const lineIdStr = String(id || 'A').toLowerCase();
@@ -198,8 +212,8 @@ export function LineDetailsContent({ id, month, backUrl, isEmbed = false, hideEm
       )}
 
       {isEmbed && !hideEmbedDivider && (
-        <div className="flex items-center justify-between gap-3 mb-4 md:mb-6 mt-6 md:mt-12 pt-6 md:pt-12 border-t border-[var(--color-border)]">
-          <div className="flex items-center gap-2 md:gap-3">
+        <div className="flex items-center justify-between md:justify-end gap-3 mb-4 md:mb-6 mt-6 md:mt-12 pt-6 md:pt-12 border-t border-[var(--color-border)]">
+          <div className="flex md:hidden items-center gap-2 md:gap-3">
             <div className="h-4 md:h-6 w-1.5 md:w-2 bg-[var(--color-primary)] rounded-full shadow-[0_0_10px_var(--color-primary)]"></div>
             <h2 className="text-base md:text-3xl font-bold tracking-normal uppercase text-[var(--color-text-main)]">Line {safeId} Telemetry Details</h2>
           </div>
@@ -208,7 +222,7 @@ export function LineDetailsContent({ id, month, backUrl, isEmbed = false, hideEm
       )}
 
       {isEmbed && hideEmbedDivider && (
-        <div className="flex items-center justify-between gap-3 mb-3 pt-1">
+        <div className="flex md:hidden items-center justify-between gap-3 mb-3 pt-1">
           <div className="flex items-center gap-2">
             <div className="h-3.5 w-1.5 bg-[var(--color-primary)] rounded-full shadow-[0_0_8px_var(--color-primary)]"></div>
             <h2 className="text-xs sm:text-sm md:text-base font-black tracking-tight uppercase text-[var(--color-text-main)]">Line {safeId} Telemetry Details</h2>
@@ -219,11 +233,6 @@ export function LineDetailsContent({ id, month, backUrl, isEmbed = false, hideEm
 
       {/* Summary Section - Bento Grid on Mobile & 2-Row 3-Col Grid on Desktop */}
       <div className="mb-4 md:mb-8">
-        <div className="hidden md:flex items-center justify-center mb-4 px-0.5 text-center">
-          <h3 className="text-sm md:text-base font-bold text-[var(--color-text-secondary)] uppercase tracking-widest">
-            Operations Summary
-          </h3>
-        </div>
 
         {/* Mobile Centered Date Range (Shown only on standalone page, hidden when embedded since header has date) */}
         {!isEmbed && (
