@@ -35,11 +35,22 @@ function toTitleCase(str) {
 // Formats date range as e.g. FROM "01 OCT TO 02 OCT, 2026" with highlight (all uppercase)
 function formatDateRangeInfo(startDateStr, endDateStr, overrideMonth, overrideYear) {
   if (overrideMonth && overrideYear) {
+    const isDec = overrideMonth.toLowerCase().startsWith('dec');
     const isNov = overrideMonth.toLowerCase().startsWith('nov');
     const isOct = overrideMonth.toLowerCase().startsWith('oct');
     const isSep = overrideMonth.toLowerCase().startsWith('sep');
     const isAug = overrideMonth.toLowerCase().startsWith('aug');
     const isJul = overrideMonth.toLowerCase().startsWith('jul');
+    if (isDec) {
+      return {
+        isRange: true,
+        startDay: '01',
+        endDay: '31',
+        startMonthShort: 'DEC',
+        endMonthShort: 'DEC',
+        year: overrideYear
+      };
+    }
     if (isNov) {
       return {
         isRange: true,
@@ -527,13 +538,14 @@ function computeMetricComparison(currStats, compStats, compLabel) {
 export function DashboardContent({ month, isArchive = false }) {
   const { stats, dailyTrends, insights, lines, loading, error, rawEngine } = useKpiData(month);
 
-  // For Live Dashboard: Load October ('2026-10'), September ('2026-09'), August ('2026-08'), and July ('2026-07') archives for tabs & comparisons
+  // Load archived months & live data so DEC auto-promotes to LIVE while keeping NOV beside it
+  const { stats: novemberStats, dailyTrends: novemberDailyTrends, lines: novemberLines, rawEngine: novemberEngine } = useKpiData('2026-11');
   const { stats: octoberStats, dailyTrends: octoberDailyTrends, lines: octoberLines, rawEngine: octoberEngine } = useKpiData('2026-10');
   const { stats: septemberStats, dailyTrends: septemberDailyTrends, lines: septemberLines, rawEngine: septemberEngine } = useKpiData('2026-09');
   const { stats: augustStats, dailyTrends: augustDailyTrends, lines: augustLines, rawEngine: augustEngine } = useKpiData('2026-08');
   const { stats: julyStats, dailyTrends: julyDailyTrends, lines: julyLines, rawEngine: julyEngine } = useKpiData('2026-07');
   const { stats: liveStats, dailyTrends: liveDailyTrends, lines: liveLines, rawEngine: liveEngine } = useKpiData('live');
-  const [selectedCardMonth, setSelectedCardMonth] = useState('current'); // 'current' | 'october' | 'september' | 'august' | 'july'
+  const [selectedCardMonth, setSelectedCardMonth] = useState('current'); // 'current' | 'november' | 'october' | 'september' | 'august' | 'july'
   const [selectedMobileLine, setSelectedMobileLine] = useState('A');
   const [interactiveDay, setInteractiveDay] = useState(null);
   const [showAnimation, setShowAnimation] = useState(false);
@@ -552,16 +564,54 @@ export function DashboardContent({ month, isArchive = false }) {
   const touchStartXRef = useRef(null);
   const touchStartYRef = useRef(null);
 
-  // Available chronological months for reports (July -> November 2026)
-  const REPORT_MONTHS = useMemo(() => ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11'], []);
+  // Detect automatically whether December data exists in the live Google Sheet
+  const liveSourceTrends = (!isArchive && (!month || month === 'live')) ? dailyTrends : liveDailyTrends;
+  const liveSourceRaw = (!isArchive && (!month || month === 'live')) ? rawEngine : liveEngine;
+  const hasDecemberData = useMemo(() => {
+    const hasDecTrend = Array.isArray(liveSourceTrends) && liveSourceTrends.some(d => d?.date?.startsWith('2026-12'));
+    const hasDecRow = Array.isArray(liveSourceRaw?.kpiData?.dailyProduction) &&
+      liveSourceRaw.kpiData.dailyProduction.some(d => d?.date?.startsWith('2026-12') && d?.status === 'ACTIVE');
+    return hasDecTrend || hasDecRow;
+  }, [liveSourceTrends, liveSourceRaw]);
+
+  const liveMonthKey = hasDecemberData ? '2026-12' : '2026-11';
+  const liveMonthFull = hasDecemberData ? 'December' : 'November';
+  const liveMonthShort = hasDecemberData ? 'DEC' : 'NOV';
+  const defaultReportMonthKey = (month && month !== 'live') ? month : liveMonthKey;
+
+  const selectorMonths = useMemo(() => {
+    const list = [
+      { id: 'current', short: liveMonthShort, full: liveMonthFull.toUpperCase(), isLive: true, key: 'live' }
+    ];
+    if (hasDecemberData) {
+      list.push({ id: 'november', short: 'NOV', full: 'NOVEMBER', isLive: false, key: '2026-11' });
+    }
+    list.push(
+      { id: 'october', short: 'OCT', full: 'OCTOBER', isLive: false, key: '2026-10' },
+      { id: 'september', short: 'SEP', full: 'SEPTEMBER', isLive: false, key: '2026-09' },
+      { id: 'august', short: 'AUG', full: 'AUGUST', isLive: false, key: '2026-08' },
+      { id: 'july', short: 'JUL', full: 'JULY', isLive: false, key: '2026-07' }
+    );
+    return list;
+  }, [hasDecemberData, liveMonthShort, liveMonthFull]);
+
+  // Available chronological months for reports (auto-extends to December when sheet updates)
+  const REPORT_MONTHS = useMemo(
+    () => (hasDecemberData ? ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'] : ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11']),
+    [hasDecemberData]
+  );
 
   // Multi-month dataset dictionary for instant seamless switching between live and archive reports
   const monthDataMap = useMemo(() => {
-    const liveData = (month === 'live' || month === '2026-11')
+    const liveData = (!month || month === 'live' || month === liveMonthKey)
       ? { stats, dailyTrends, lines, rawEngine }
       : { stats: liveStats, dailyTrends: liveDailyTrends, lines: liveLines, rawEngine: liveEngine };
 
-    return {
+    const novData = hasDecemberData
+      ? (month === '2026-11' ? { stats, dailyTrends, lines, rawEngine } : { stats: novemberStats, dailyTrends: novemberDailyTrends, lines: novemberLines, rawEngine: novemberEngine })
+      : liveData;
+
+    const map = {
       '2026-07': {
         monthKey: '2026-07',
         monthName: 'July',
@@ -602,22 +652,37 @@ export function DashboardContent({ month, isArchive = false }) {
         monthKey: '2026-11',
         monthName: 'November',
         year: '2026',
+        stats: novData.stats,
+        dailyTrends: novData.dailyTrends,
+        lines: novData.lines,
+        rawEngine: novData.rawEngine
+      }
+    };
+
+    if (hasDecemberData) {
+      map['2026-12'] = {
+        monthKey: '2026-12',
+        monthName: 'December',
+        year: '2026',
         stats: liveData.stats,
         dailyTrends: liveData.dailyTrends,
         lines: liveData.lines,
         rawEngine: liveData.rawEngine
-      }
-    };
+      };
+    }
+
+    return map;
   }, [
-    month, stats, dailyTrends, lines, rawEngine,
+    month, liveMonthKey, hasDecemberData, stats, dailyTrends, lines, rawEngine,
     liveStats, liveDailyTrends, liveLines, liveEngine,
+    novemberStats, novemberDailyTrends, novemberLines, novemberEngine,
     octoberStats, octoberDailyTrends, octoberLines, octoberEngine,
     septemberStats, septemberDailyTrends, septemberLines, septemberEngine,
     augustStats, augustDailyTrends, augustLines, augustEngine,
     julyStats, julyDailyTrends, julyLines, julyEngine
   ]);
 
-  const currentMonthIdx = REPORT_MONTHS.indexOf(popoverMonth || '2026-11');
+  const currentMonthIdx = REPORT_MONTHS.indexOf(popoverMonth || defaultReportMonthKey);
   const hasPrevMonth = currentMonthIdx > 0;
   const hasNextMonth = currentMonthIdx >= 0 && currentMonthIdx < REPORT_MONTHS.length - 1;
 
@@ -655,7 +720,7 @@ export function DashboardContent({ month, isArchive = false }) {
   // Handle selecting a date: updates state, preloads Noto Serif Bengali, and triggers window.print()
   const handleSelectReportDate = async (targetDate) => {
     setSelectedReportDate(targetDate);
-    setSelectedReportMonth(popoverMonth || '2026-11');
+    setSelectedReportMonth(popoverMonth || defaultReportMonthKey);
     setIsDatePickerOpen(false);
     try {
       if (typeof document !== 'undefined' && document.fonts) {
@@ -675,17 +740,17 @@ export function DashboardContent({ month, isArchive = false }) {
   // Handle copying WhatsApp report for selected date
   const handleSelectWhatsAppReportDate = async (targetDate) => {
     setSelectedReportDate(targetDate);
-    setSelectedReportMonth(popoverMonth || '2026-11');
+    setSelectedReportMonth(popoverMonth || defaultReportMonthKey);
     setIsDatePickerOpen(false);
     try {
-      const activeData = monthDataMap[popoverMonth || '2026-11'] || monthDataMap['2026-11'];
+      const activeData = monthDataMap[popoverMonth || defaultReportMonthKey] || monthDataMap[defaultReportMonthKey] || monthDataMap['2026-11'];
       const reportText = generateWhatsAppDailyReport({
         targetDate,
         dailyTrends: activeData?.dailyTrends || [],
         rawDailyProduction: activeData?.rawEngine?.kpiData?.dailyProduction || [],
         lines: activeData?.lines || [],
         stats: activeData?.stats || null,
-        activeMonthName: activeData?.monthName || 'November',
+        activeMonthName: activeData?.monthName || liveMonthFull,
         activeMonthYear: String(activeData?.year || '2026')
       });
       const ok = await copyToClipboard(reportText);
@@ -704,10 +769,10 @@ export function DashboardContent({ month, isArchive = false }) {
 
   // Build calendar month data dynamically for the date picker popover
   const calendarMonthInfo = useMemo(() => {
-    const activeData = monthDataMap[popoverMonth || '2026-11'] || monthDataMap['2026-11'];
+    const activeData = monthDataMap[popoverMonth || defaultReportMonthKey] || monthDataMap[defaultReportMonthKey] || monthDataMap['2026-11'];
     const activeTrends = activeData?.dailyTrends || [];
 
-    const [yearStr, monthStr] = (popoverMonth || '2026-11').split('-');
+    const [yearStr, monthStr] = (popoverMonth || defaultReportMonthKey).split('-');
     const year = parseInt(yearStr, 10) || 2026;
     const monthIndex = (parseInt(monthStr, 10) || 11) - 1;
 
@@ -981,6 +1046,10 @@ export function DashboardContent({ month, isArchive = false }) {
 
   // ── LIKE-FOR-LIKE / PACE-MATCHED SLICES FOR PAST MONTHS (MEMOIZED FOR ZERO JANK) ──
   const currentWorkingDays = stats?.workingDays > 0 ? stats.workingDays : (dailyTrends?.length || 1);
+  const novemberPaced = useMemo(
+    () => getPacedMonthData(novemberDailyTrends, novemberLines, novemberEngine, currentWorkingDays),
+    [novemberDailyTrends, novemberLines, novemberEngine, currentWorkingDays]
+  );
   const octoberPaced = useMemo(
     () => getPacedMonthData(octoberDailyTrends, octoberLines, octoberEngine, currentWorkingDays),
     [octoberDailyTrends, octoberLines, octoberEngine, currentWorkingDays]
@@ -998,28 +1067,36 @@ export function DashboardContent({ month, isArchive = false }) {
     [julyDailyTrends, julyLines, julyEngine, currentWorkingDays]
   );
 
-  // Contextual labels - benchmark directly against October (replacing September)
+  // Contextual benchmark: December compares vs November; November compares vs October
+  const benchmarkMonthName = hasDecemberData ? 'November' : 'October';
+  const benchmarkPaced = hasDecemberData ? novemberPaced : octoberPaced;
+  const benchmarkStats = hasDecemberData ? novemberStats : octoberStats;
+
   const livePeriodLabel = (() => {
     if (!isArchive) {
-      if (octoberPaced?.dateInfo?.startDay && octoberPaced?.dateInfo?.endDay) {
-        const sD = parseInt(octoberPaced.dateInfo.startDay, 10);
-        const eD = parseInt(octoberPaced.dateInfo.endDay, 10);
-        return `October (${sD}${getOrdinal(sD)}–${eD}${getOrdinal(eD)})`;
+      if (benchmarkPaced?.dateInfo?.startDay && benchmarkPaced?.dateInfo?.endDay) {
+        const sD = parseInt(benchmarkPaced.dateInfo.startDay, 10);
+        const eD = parseInt(benchmarkPaced.dateInfo.endDay, 10);
+        return `${benchmarkMonthName} (${sD}${getOrdinal(sD)}–${eD}${getOrdinal(eD)})`;
       } else if (dateComponents?.startDay && dateComponents?.endDay) {
-        return `October (${dateComponents.startDay}–${dateComponents.endDay})`;
+        return `${benchmarkMonthName} (${dateComponents.startDay}–${dateComponents.endDay})`;
       }
     }
-    return "October";
+    return benchmarkMonthName;
   })();
 
   const livePaceLabel = dateComponents?.startDay && dateComponents?.endDay
-    ? `November (${dateComponents.startDay}–${dateComponents.endDay})`
-    : `November (Current Pace)`;
+    ? `${liveMonthFull} (${dateComponents.startDay}–${dateComponents.endDay})`
+    : `${liveMonthFull} (Current Pace)`;
 
   // Bidirectional comparisons (Memoized)
   const liveComparison = useMemo(
-    () => computeMetricComparison(stats, octoberPaced?.stats || octoberStats, livePeriodLabel),
-    [stats, octoberPaced, octoberStats, livePeriodLabel]
+    () => computeMetricComparison(stats, benchmarkPaced?.stats || benchmarkStats, livePeriodLabel),
+    [stats, benchmarkPaced, benchmarkStats, livePeriodLabel]
+  );
+  const novemberComparison = useMemo(
+    () => computeMetricComparison(novemberPaced?.stats || novemberStats, stats, livePaceLabel),
+    [novemberPaced, novemberStats, stats, livePaceLabel]
   );
   const octoberComparison = useMemo(
     () => computeMetricComparison(octoberPaced?.stats || octoberStats, stats, livePaceLabel),
@@ -1050,33 +1127,66 @@ export function DashboardContent({ month, isArchive = false }) {
 
   const totalLines = stats?.totalLinesCount || lines?.length || 4;
 
+  const pastMonthsConfig = {
+    november: {
+      archiveKey: '2026-11',
+      label: 'November',
+      paced: novemberPaced,
+      stats: novemberStats,
+      trends: novemberDailyTrends,
+      lines: novemberLines,
+      comp: novemberComparison,
+    },
+    october: {
+      archiveKey: '2026-10',
+      label: 'October',
+      paced: octoberPaced,
+      stats: octoberStats,
+      trends: octoberDailyTrends,
+      lines: octoberLines,
+      comp: octoberComparison,
+    },
+    september: {
+      archiveKey: '2026-09',
+      label: 'September',
+      paced: septemberPaced,
+      stats: septemberStats,
+      trends: septemberDailyTrends,
+      lines: septemberLines,
+      comp: septemberComparison,
+    },
+    august: {
+      archiveKey: '2026-08',
+      label: 'August',
+      paced: augustPaced,
+      stats: augustStats,
+      trends: augustDailyTrends,
+      lines: augustLines,
+      comp: augustComparison,
+    },
+    july: {
+      archiveKey: '2026-07',
+      label: 'July',
+      paced: julyPaced,
+      stats: julyStats,
+      trends: julyDailyTrends,
+      lines: julyLines,
+      comp: julyComparison,
+    },
+  };
+
+  const selectedPastMonth = !isArchive ? pastMonthsConfig[selectedCardMonth] : null;
+
   let activeDateInfo = formatDateRangeInfo(startDate, endDate);
   let displayStats = stats;
   let activeActiveLines = lines || [];
   let activeComp = liveComparison;
 
-  if (!isArchive) {
-    if (selectedCardMonth === 'october' && (octoberPaced || octoberStats)) {
-      displayStats = octoberPaced?.stats || octoberStats;
-      activeDateInfo = octoberPaced?.dateInfo || formatDateRangeInfo(null, null, 'october', '2026');
-      activeActiveLines = octoberPaced?.lines || octoberLines || lines || [];
-      activeComp = octoberComparison;
-    } else if (selectedCardMonth === 'september' && (septemberPaced || septemberStats)) {
-      displayStats = septemberPaced?.stats || septemberStats;
-      activeDateInfo = septemberPaced?.dateInfo || formatDateRangeInfo(null, null, 'september', '2026');
-      activeActiveLines = septemberPaced?.lines || septemberLines || lines || [];
-      activeComp = septemberComparison;
-    } else if (selectedCardMonth === 'august' && (augustPaced || augustStats)) {
-      displayStats = augustPaced?.stats || augustStats;
-      activeDateInfo = augustPaced?.dateInfo || formatDateRangeInfo(null, null, 'august', '2026');
-      activeActiveLines = augustPaced?.lines || augustLines || lines || [];
-      activeComp = augustComparison;
-    } else if (selectedCardMonth === 'july' && (julyPaced || julyStats)) {
-      displayStats = julyPaced?.stats || julyStats;
-      activeDateInfo = julyPaced?.dateInfo || formatDateRangeInfo(null, null, 'july', '2026');
-      activeActiveLines = julyPaced?.lines || julyLines || lines || [];
-      activeComp = julyComparison;
-    }
+  if (selectedPastMonth && (selectedPastMonth.paced || selectedPastMonth.stats)) {
+    displayStats = selectedPastMonth.paced?.stats || selectedPastMonth.stats;
+    activeDateInfo = selectedPastMonth.paced?.dateInfo || formatDateRangeInfo(null, null, selectedCardMonth, '2026');
+    activeActiveLines = selectedPastMonth.paced?.lines || selectedPastMonth.lines || lines || [];
+    activeComp = selectedPastMonth.comp;
   }
 
   const isPastMonth = !isArchive && selectedCardMonth !== 'current';
@@ -1180,6 +1290,8 @@ export function DashboardContent({ month, isArchive = false }) {
             <MonthSelectorBar
               selectedMonth={selectedCardMonth}
               onSelectMonth={setSelectedCardMonth}
+              months={selectorMonths}
+              currentMonthShort={liveMonthShort}
               dateInfo={activeDateInfo}
               workingDays={displayStats?.workingDays}
               isPastMonth={isPastMonth}
@@ -1212,7 +1324,7 @@ export function DashboardContent({ month, isArchive = false }) {
 
             const daysComp = isArchive ? null : {
               highlight: `${displayStats?.workingDays || 0} Days`,
-              label: isPastMonth ? `matching November pace (${displayStats?.workingDays} active days)` : `matching ${livePeriodLabel} pace`,
+              label: isPastMonth ? `matching ${liveMonthFull} pace (${displayStats?.workingDays} active days)` : `matching ${livePeriodLabel} pace`,
               trend: "neutral",
               isPositive: true
             };
@@ -1248,16 +1360,8 @@ export function DashboardContent({ month, isArchive = false }) {
               : 0;
 
             let activeDailyTrends = dailyTrends;
-            if (!isArchive) {
-              if (selectedCardMonth === 'october' && octoberDailyTrends) {
-                activeDailyTrends = octoberDailyTrends.slice(0, currentWorkingDays);
-              } else if (selectedCardMonth === 'september' && septemberDailyTrends) {
-                activeDailyTrends = septemberDailyTrends.slice(0, currentWorkingDays);
-              } else if (selectedCardMonth === 'august' && augustDailyTrends) {
-                activeDailyTrends = augustDailyTrends.slice(0, currentWorkingDays);
-              } else if (selectedCardMonth === 'july' && julyDailyTrends) {
-                activeDailyTrends = julyDailyTrends.slice(0, currentWorkingDays);
-              }
+            if (selectedPastMonth?.trends) {
+              activeDailyTrends = selectedPastMonth.trends.slice(0, currentWorkingDays);
             }
 
             const lastDayEntry = (activeDailyTrends && activeDailyTrends.length > 0)
@@ -1276,6 +1380,8 @@ export function DashboardContent({ month, isArchive = false }) {
                   <MonthSelectorBar
                     selectedMonth={selectedCardMonth}
                     onSelectMonth={setSelectedCardMonth}
+                    months={selectorMonths}
+                    currentMonthShort={liveMonthShort}
                     dateInfo={activeDateInfo}
                     workingDays={displayStats?.workingDays}
                     isPastMonth={isPastMonth}
@@ -1443,7 +1549,7 @@ export function DashboardContent({ month, isArchive = false }) {
                           setIsDatePickerOpen(false);
                         } else {
                           setDatePickerMode('download');
-                          setPopoverMonth(month && month !== 'live' ? month : '2026-11');
+                          setPopoverMonth(defaultReportMonthKey);
                           setIsDatePickerOpen(true);
                         }
                       }}
@@ -1474,7 +1580,7 @@ export function DashboardContent({ month, isArchive = false }) {
                           setIsDatePickerOpen(false);
                         } else {
                           setDatePickerMode('whatsapp');
-                          setPopoverMonth(month && month !== 'live' ? month : '2026-11');
+                          setPopoverMonth(defaultReportMonthKey);
                           setIsDatePickerOpen(true);
                         }
                       }}
@@ -1805,7 +1911,7 @@ export function DashboardContent({ month, isArchive = false }) {
                             setIsDatePickerOpen(false);
                           } else {
                             setDatePickerMode('download');
-                            setPopoverMonth(month && month !== 'live' ? month : '2026-11');
+                            setPopoverMonth(defaultReportMonthKey);
                             setIsDatePickerOpen(true);
                           }
                         }}
@@ -1843,7 +1949,7 @@ export function DashboardContent({ month, isArchive = false }) {
                             setIsDatePickerOpen(false);
                           } else {
                             setDatePickerMode('whatsapp');
-                            setPopoverMonth(month && month !== 'live' ? month : '2026-11');
+                            setPopoverMonth(defaultReportMonthKey);
                             setIsDatePickerOpen(true);
                           }
                         }}
@@ -2045,50 +2151,21 @@ export function DashboardContent({ month, isArchive = false }) {
         {(() => {
           const activeLines = isArchive
             ? (lines || [])
-            : (selectedCardMonth === 'october' 
-                ? (octoberPaced?.lines || octoberLines || lines || []) 
-                : (selectedCardMonth === 'september' 
-                    ? (septemberPaced?.lines || septemberLines || lines || []) 
-                    : (selectedCardMonth === 'august' 
-                        ? (augustPaced?.lines || augustLines || lines || []) 
-                        : (selectedCardMonth === 'july'
-                            ? (julyPaced?.lines || julyLines || lines || [])
-                            : (lines || [])))));
+            : (selectedPastMonth ? (selectedPastMonth.paced?.lines || selectedPastMonth.lines || lines || []) : (lines || []));
 
           const activeMonthName = isArchive
             ? (dateComponents?.month || 'Archive')
-            : (selectedCardMonth === 'october' ? 'October' : (selectedCardMonth === 'september' ? 'September' : (selectedCardMonth === 'august' ? 'August' : (selectedCardMonth === 'july' ? 'July' : (dateComponents?.month || 'November')))));
+            : (selectedPastMonth ? selectedPastMonth.label : (dateComponents?.month || liveMonthFull));
 
-          const activeDateInfo = (() => {
-            if (isArchive) {
-              return formatDateRangeInfo(startDate, endDate, dateComponents?.month, dateComponents?.year);
-            }
-            if (selectedCardMonth === 'october') {
-              return octoberPaced?.dateInfo || formatDateRangeInfo(null, null, 'october', '2026');
-            }
-            if (selectedCardMonth === 'september') {
-              return septemberPaced?.dateInfo || formatDateRangeInfo(null, null, 'september', '2026');
-            }
-            if (selectedCardMonth === 'august') {
-              return augustPaced?.dateInfo || formatDateRangeInfo(null, null, 'august', '2026');
-            }
-            if (selectedCardMonth === 'july') {
-              return julyPaced?.dateInfo || formatDateRangeInfo(null, null, 'july', '2026');
-            }
-            return formatDateRangeInfo(startDate, endDate);
-          })();
+          const activeDateInfo = isArchive
+            ? formatDateRangeInfo(startDate, endDate, dateComponents?.month, dateComponents?.year)
+            : (selectedPastMonth
+                ? (selectedPastMonth.paced?.dateInfo || formatDateRangeInfo(null, null, selectedCardMonth, '2026'))
+                : formatDateRangeInfo(startDate, endDate));
 
           const currentStatsForDate = isArchive
             ? stats
-            : (selectedCardMonth === 'october' 
-                ? (octoberPaced?.stats || octoberStats) 
-                : (selectedCardMonth === 'september' 
-                    ? (septemberPaced?.stats || septemberStats) 
-                    : (selectedCardMonth === 'august' 
-                        ? (augustPaced?.stats || augustStats) 
-                        : (selectedCardMonth === 'july'
-                            ? (julyPaced?.stats || julyStats)
-                            : stats))));
+            : (selectedPastMonth ? (selectedPastMonth.paced?.stats || selectedPastMonth.stats) : stats);
 
           return (
             <div className="mt-8 md:mt-12 mb-0 md:mb-8 relative z-10">
@@ -2101,7 +2178,7 @@ export function DashboardContent({ month, isArchive = false }) {
                   <DashboardDateRange dateInfo={activeDateInfo} workingDays={currentStatsForDate?.workingDays} />
                   {!isArchive && selectedCardMonth !== 'current' && (
                     <p className="text-[9.5px] sm:text-[10.5px] text-[var(--color-text-muted)] font-medium tracking-normal mt-0.5 select-none">
-                      Comparing {selectedCardMonth.slice(0, 3).toUpperCase()} (same days) with current month (NOV)
+                      Comparing {selectedCardMonth.slice(0, 3).toUpperCase()} (same days) with current month ({liveMonthShort})
                     </p>
                   )}
                 </div>
@@ -2353,15 +2430,9 @@ export function DashboardContent({ month, isArchive = false }) {
                           href={
                             isArchive
                               ? `/archive/${month}/lines/${line.id}`
-                              : selectedCardMonth === 'october'
-                                ? `/archive/2026-10/lines/${line.id}`
-                                : selectedCardMonth === 'september'
-                                  ? `/archive/2026-09/lines/${line.id}`
-                                  : selectedCardMonth === 'august'
-                                    ? `/archive/2026-08/lines/${line.id}`
-                                    : selectedCardMonth === 'july'
-                                      ? `/archive/2026-07/lines/${line.id}`
-                                      : `/lines/${line.id}`
+                              : selectedPastMonth?.archiveKey
+                                ? `/archive/${selectedPastMonth.archiveKey}/lines/${line.id}`
+                                : `/lines/${line.id}`
                           }
                           className={cn(
                             "w-full px-4 font-bold uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer select-none group bg-[var(--color-primary)] hover:opacity-90 text-[var(--color-on-primary,white)] shadow-md",
@@ -2502,8 +2573,8 @@ export function DashboardContent({ month, isArchive = false }) {
 
       {/* Hidden Printable Bangla Daily Report (Direct Print for any selected date/month) */}
       {(() => {
-        const reportMonthKey = selectedReportMonth || popoverMonth || (month === 'live' ? '2026-11' : (month || '2026-11'));
-        const activeReportData = monthDataMap[reportMonthKey] || monthDataMap['2026-11'];
+        const reportMonthKey = selectedReportMonth || popoverMonth || defaultReportMonthKey;
+        const activeReportData = monthDataMap[reportMonthKey] || monthDataMap[defaultReportMonthKey] || monthDataMap['2026-11'];
         return (
           <PrintableBanglaDailyReport
             stats={activeReportData?.stats}
@@ -2511,7 +2582,7 @@ export function DashboardContent({ month, isArchive = false }) {
             lines={activeReportData?.lines || []}
             targetDate={selectedReportDate}
             rawDailyProduction={activeReportData?.rawEngine?.kpiData?.dailyProduction || []}
-            activeMonthName={activeReportData?.monthName || 'November'}
+            activeMonthName={activeReportData?.monthName || liveMonthFull}
             activeMonthYear={String(activeReportData?.year || '2026')}
           />
         );

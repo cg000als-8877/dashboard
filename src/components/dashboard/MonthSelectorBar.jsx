@@ -3,7 +3,7 @@
 import React, { useRef, useEffect } from 'react';
 import { cn } from '@/components/layout/Sidebar';
 
-const MONTHS_LIST = [
+const DEFAULT_MONTHS_LIST = [
   { id: 'current', short: 'NOV', full: 'NOVEMBER', isLive: true, key: 'live' },
   { id: 'october', short: 'OCT', full: 'OCTOBER', isLive: false, key: '2026-10' },
   { id: 'september', short: 'SEP', full: 'SEPTEMBER', isLive: false, key: '2026-09' },
@@ -14,6 +14,8 @@ const MONTHS_LIST = [
 export function MonthSelectorBar({
   selectedMonth = 'current',
   onSelectMonth,
+  months = DEFAULT_MONTHS_LIST,
+  currentMonthShort = null,
   dateInfo,
   workingDays = null,
   isPastMonth = false,
@@ -21,6 +23,8 @@ export function MonthSelectorBar({
   className = ""
 }) {
   const scrollTrackRef = useRef(null);
+  const monthsList = months && months.length > 0 ? months : DEFAULT_MONTHS_LIST;
+  const activeLiveShort = currentMonthShort || monthsList[0]?.short || 'NOV';
 
   // Auto-scroll selected capsule into view when changed
   useEffect(() => {
@@ -34,8 +38,8 @@ export function MonthSelectorBar({
     }
   }, [selectedMonth]);
 
-  const currentMonthIdx = MONTHS_LIST.findIndex(m => m.id === selectedMonth);
-  const selectedObj = MONTHS_LIST[currentMonthIdx] || MONTHS_LIST[0];
+  const currentMonthIdx = monthsList.findIndex(m => m.id === selectedMonth);
+  const selectedObj = monthsList[currentMonthIdx] || monthsList[0];
 
   // Single unified date string for mobile: "01 - 21 NOV, 2026 (18 DAYS)"
   const formattedMobileDateRange = (() => {
@@ -64,7 +68,7 @@ export function MonthSelectorBar({
               ref={scrollTrackRef}
               className="flex items-center justify-center flex-wrap gap-1.5 md:gap-2 xl:gap-2.5 py-0.5 max-w-full"
             >
-              {MONTHS_LIST.map((m) => {
+              {monthsList.map((m) => {
                 const isSelected = selectedMonth === m.id;
                 return (
                   <button
@@ -141,7 +145,7 @@ export function MonthSelectorBar({
         {isPastMonth && (
           <div className="w-full text-center mt-1.5 sm:mt-2 pt-1 select-none">
             <p className="text-[9.5px] sm:text-[10.5px] md:text-xs xl:text-[13px] text-[var(--color-text-muted)] font-medium leading-tight">
-              Comparing {selectedObj.short} (same days) with current month (NOV)
+              Comparing {selectedObj.short} (same days) with current month ({activeLiveShort})
             </p>
           </div>
         )}

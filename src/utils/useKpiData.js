@@ -23,7 +23,7 @@ export function useKpiData(monthOverride) {
     async function fetchData(retries = 2) {
       const now = Date.now();
       const lastFetch = dataCacheTimestamps[targetMonth] || 0;
-      const isLiveMonth = targetMonth === 'live' || targetMonth === '2026-11';
+      const isLiveMonth = targetMonth === 'live' || targetMonth === '2026-11' || targetMonth === '2026-12';
       // Invalidate live data if older than 10 seconds; archive data if older than 60 seconds
       const isFresh = (now - lastFetch) < (isLiveMonth ? 10000 : 60000);
 

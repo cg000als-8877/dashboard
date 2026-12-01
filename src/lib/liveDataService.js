@@ -344,13 +344,23 @@ export async function getLiveProductionData(forceRefresh = false) {
     dailyProduction,
   };
 
-  // Determine current running month from active production data
+  // Determine current running month from latest active production data
   let detectedMonth = null;
   if (dailyProduction.length > 0) {
-    const activeEntry = dailyProduction.find(d => d.date && d.status === 'ACTIVE' && d.date.length >= 7)
-      || dailyProduction.find(d => d.date && d.date.length >= 7);
-    if (activeEntry && activeEntry.date) {
-      detectedMonth = activeEntry.date.substring(0, 7);
+    const activeMonths = dailyProduction
+      .filter(d => d.date && d.status === 'ACTIVE' && d.date.length >= 7)
+      .map(d => d.date.substring(0, 7))
+      .sort();
+    if (activeMonths.length > 0) {
+      detectedMonth = activeMonths[activeMonths.length - 1];
+    } else {
+      const anyMonths = dailyProduction
+        .filter(d => d.date && d.date.length >= 7)
+        .map(d => d.date.substring(0, 7))
+        .sort();
+      if (anyMonths.length > 0) {
+        detectedMonth = anyMonths[anyMonths.length - 1];
+      }
     }
   }
   if (!detectedMonth) {
