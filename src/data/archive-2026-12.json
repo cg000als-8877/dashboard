@@ -1,0 +1,685 @@
+{
+  "lines": [
+    {
+      "id": "A",
+      "name": "LINE A",
+      "active": true
+    },
+    {
+      "id": "B",
+      "name": "LINE B",
+      "active": true
+    },
+    {
+      "id": "C",
+      "name": "LINE C",
+      "active": true
+    },
+    {
+      "id": "D",
+      "name": "LINE D",
+      "active": true
+    }
+  ],
+  "dailyProduction": [
+    {
+      "date": "2026-12-01",
+      "line_id": "A",
+      "style": "",
+      "item": "DENIM SHORT",
+      "worker_count": 56,
+      "factory_workers": 56,
+      "contact_op": 0,
+      "extra_columns": {},
+      "per_head_cost": 1780,
+      "total_cost": 99680,
+      "production_qty": 1000,
+      "production_dzn": 83.33333333,
+      "cm_per_dzn": 950,
+      "total_income": 79166.66667,
+      "net_profit": -20513.33333,
+      "status": "ACTIVE"
+    },
+    {
+      "date": "2026-12-02",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-03",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-04",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-05",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-06",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-07",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-08",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-09",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-10",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-11",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-12",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-13",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-14",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-15",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-16",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-17",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-18",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-19",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-20",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-21",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-22",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-23",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-24",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-25",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-26",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-27",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-28",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-29",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-30",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-31",
+      "line_id": "A",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-01",
+      "line_id": "B",
+      "style": "",
+      "item": "DENIM SHORT",
+      "worker_count": 56,
+      "factory_workers": 56,
+      "contact_op": 0,
+      "extra_columns": {},
+      "per_head_cost": 1780,
+      "total_cost": 99680,
+      "production_qty": 1000,
+      "production_dzn": 83.33333333,
+      "cm_per_dzn": 950,
+      "total_income": 79166.66667,
+      "net_profit": -20513.33333,
+      "status": "ACTIVE"
+    },
+    {
+      "date": "2026-12-02",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-03",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-04",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-05",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-06",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-07",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-08",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-09",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-10",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-11",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-12",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-13",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-14",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-15",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-16",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-17",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-18",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-19",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-20",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-21",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-22",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-23",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-24",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-25",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-26",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-27",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-28",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-29",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-30",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-31",
+      "line_id": "B",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-01",
+      "line_id": "C",
+      "style": "",
+      "item": "LADIES PAJAMA",
+      "worker_count": 15,
+      "factory_workers": 15,
+      "contact_op": 0,
+      "extra_columns": {},
+      "per_head_cost": 1780,
+      "total_cost": 26700,
+      "production_qty": 540,
+      "production_dzn": 45,
+      "cm_per_dzn": 258,
+      "total_income": 11610,
+      "net_profit": -15090,
+      "status": "ACTIVE"
+    },
+    {
+      "date": "2026-12-02",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-03",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-04",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-05",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-06",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-07",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-08",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-09",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-10",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-11",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-12",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-13",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-14",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-15",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-16",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-17",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-18",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-19",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-20",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-21",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-22",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-23",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-24",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-25",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-26",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-27",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-28",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-29",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-30",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-31",
+      "line_id": "C",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-01",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-02",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-03",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-04",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-05",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-06",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-07",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-08",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-09",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-10",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-11",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-12",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-13",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-14",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-15",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-16",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-17",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-18",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-19",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-20",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-21",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-22",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-23",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-24",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-25",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-26",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-27",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-28",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-29",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-30",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    },
+    {
+      "date": "2026-12-31",
+      "line_id": "D",
+      "status": "HOLIDAY"
+    }
+  ]
+}
