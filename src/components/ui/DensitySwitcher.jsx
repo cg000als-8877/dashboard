@@ -18,7 +18,7 @@ export function DensitySwitcher({ value, onChange, options: customOptions, class
   const options = customOptions || defaultOptions;
 
   return (
-    <div className={cn("inline-flex items-center p-0.5 sm:p-1 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl gap-0.5 sm:gap-1 shadow-sm backdrop-blur-md shrink-0", className)}>
+    <div className={cn("inline-flex items-center p-0.5 sm:p-1 bg-[var(--color-surface)] rounded-xl gap-0.5 sm:gap-1 shadow-sm backdrop-blur-md shrink-0", className)}>
       {options.map((opt) => {
         const Icon = opt.icon;
         const isActive = density === opt.id;
@@ -31,7 +31,7 @@ export function DensitySwitcher({ value, onChange, options: customOptions, class
             className={cn(
               "flex items-center justify-center gap-1.5 p-1.5 sm:px-3.5 sm:py-1.5 rounded-lg text-[9.5px] sm:text-xs uppercase tracking-wider font-bold transition-all duration-200 cursor-pointer select-none",
               isActive
-                ? "bg-[var(--color-bg-card)] text-[var(--color-primary)] border border-[var(--color-border)] shadow-xs"
+                ? "bg-[var(--color-bg-card)] text-[var(--color-primary)] shadow-xs"
                 : "text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface-hover)] font-medium"
             )}
           >

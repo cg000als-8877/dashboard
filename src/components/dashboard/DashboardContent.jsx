@@ -32,15 +32,6 @@ function toTitleCase(str) {
   }).join('');
 }
 
-// Hot red emergency siren indicator
-function AmbulanceBeacon() {
-  return (
-    <span className="relative flex items-center justify-center shrink-0 w-3 h-3 mr-0.5">
-      <Siren className="w-3.5 h-3.5 text-[#FF1744] shrink-0 drop-shadow-[0_0_8px_rgba(255,23,68,0.95)]" />
-    </span>
-  );
-}
-
 // Formats date range as e.g. FROM "01 OCT TO 02 OCT, 2026" with highlight (all uppercase)
 function formatDateRangeInfo(startDateStr, endDateStr, overrideMonth, overrideYear) {
   if (overrideMonth && overrideYear) {
@@ -760,13 +751,13 @@ export function DashboardContent({ month, isArchive = false }) {
   // Render Date Picker Calendar Popover (reused seamlessly for both PC card and mobile button locations)
   const renderDatePickerPopover = () => (
     <div 
-      className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-72 max-w-[94vw] bg-[var(--color-bg-card)] border border-[var(--color-border)] rounded-xl shadow-2xl p-3 z-50 text-left"
+      className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-72 max-w-[94vw] bg-[var(--color-bg-card)] rounded-2xl shadow-2xl p-3 z-50 text-left"
     >
       {/* Solid backdrop shield */}
-      <div className="absolute inset-0 bg-[var(--color-bg-card)] rounded-xl -z-10" />
+      <div className="absolute inset-0 bg-[var(--color-bg-card)] rounded-2xl -z-10" />
 
       {/* Minimal Month Header with Action Mode Label & Navigation Arrows */}
-      <div className="flex flex-col gap-1.5 pb-2 mb-2 border-b border-[var(--color-border)]/60">
+      <div className="flex flex-col gap-1.5 pb-2 mb-2">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
             {datePickerMode === 'whatsapp' ? '1 Click Copy Report' : 'Print Daily Report'}
@@ -1164,17 +1155,18 @@ export function DashboardContent({ month, isArchive = false }) {
           <div className="hidden md:flex justify-center items-center mb-3">
             <button
               onClick={() => setShowAnimation(!showAnimation)}
-              className="px-3 py-1 rounded-full text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] bg-[var(--color-surface)] text-[10px] font-medium tracking-wider uppercase transition-all active:scale-95 cursor-pointer select-none leading-tight"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] text-[10px] font-bold tracking-wider uppercase transition-all active:scale-95 cursor-pointer select-none leading-tight"
             >
-              {showAnimation ? 'Hide Visuals' : 'Show Visuals'}
+              <Ship size={12} className="text-[var(--color-primary)] shrink-0" />
+              <span>{showAnimation ? 'Hide Visuals' : 'Show Visuals'}</span>
             </button>
           </div>
         )}
 
         {/* FACTORY FINANCIALS HEADER */}
         <div className="relative flex flex-col items-center justify-center mb-3 sm:mb-4 md:mb-5 px-1 sm:px-0">
-          <h2 className="text-[20px] sm:text-[23px] md:text-[27px] font-bold tracking-normal uppercase bg-clip-text text-transparent bg-gradient-to-r from-[var(--color-text-main)] via-[var(--color-text-secondary)] to-[var(--color-text-muted)] text-center leading-tight">
-            FACTORY FINANCIALS
+          <h2 className="text-[21px] sm:text-[24px] md:text-[29px] font-black tracking-tight uppercase text-[var(--color-text-main)] text-center leading-tight [filter:var(--shadow-text)]">
+            Factory Financials
           </h2>
           <p className="text-[8.5px] sm:text-[11.5px] md:text-xs text-[var(--color-text-muted)] font-medium tracking-normal text-center mt-0.5 flex items-center justify-center whitespace-nowrap gap-1">
             <span className="hidden sm:inline">Financial Data Analyst :</span>
@@ -1290,10 +1282,10 @@ export function DashboardContent({ month, isArchive = false }) {
                     isArchive={isArchive}
                   />
                 </div>
-                {/* ── MOBILE VIEW ONLY: Wireframe-matched Redesign Layout ── */}
-                <div className="md:hidden flex flex-col gap-1.5 relative z-10 px-0.5">
+                {/* ── MOBILE VIEW ONLY: Compact Hierarchy & Quick Actions Above the Fold ── */}
+                <div className="md:hidden flex flex-col gap-2 relative z-10 px-0.5">
                   
-                  {/* 1. TOP COMBINED CARD: NET LOSS (TOP) + AVERAGE DAILY LOSS (BOTTOM) */}
+                  {/* 1. HERO CARD: NET LOSS + AVERAGE DAILY + FOLDED LAST DAY STRIP */}
                   <Card 
                     hover 
                     data-color={isNetProfit ? 'success' : 'danger'}
@@ -1313,7 +1305,7 @@ export function DashboardContent({ month, isArchive = false }) {
                         </h3>
 
                         <p className={cn(
-                          "font-black tracking-tight text-[28px] leading-tight mt-1 mb-0.5 [filter:var(--shadow-text)] truncate",
+                          "font-black tracking-tight tabular-nums text-[29px] leading-tight mt-1 mb-0.5 [filter:var(--shadow-text)] truncate",
                           isNetProfit ? "text-[var(--color-success)]" : "text-[var(--color-danger)]"
                         )}>
                           <AnimatedNumber 
@@ -1329,15 +1321,11 @@ export function DashboardContent({ month, isArchive = false }) {
                       </div>
                     </div>
 
-                    {/* Spacing */}
-                    <div className="w-full my-1.5" />
-
-                    {/* Bottom Row: Comparing Context (Left) + Average Daily Loss (Right) */}
-                    <div className="flex items-center justify-between gap-2 pt-0.5">
-                      {/* Left: Comparing Text (Vertically centered / under divider) */}
+                    {/* Middle Row: Comparing Context (Left) + Average Daily Loss (Right) */}
+                    <div className="flex items-center justify-between gap-2 pt-2 mt-1">
                       <div className="min-w-0 flex-1 pr-1">
                         {netComp && (
-                          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[9px] leading-tight">
+                          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[9.5px] leading-tight">
                             <span className={cn(
                               "font-bold inline-flex items-center gap-0.5 shrink-0 whitespace-nowrap",
                               netComp.trend === 'neutral'
@@ -1348,7 +1336,6 @@ export function DashboardContent({ month, isArchive = false }) {
                             )}>
                               {netComp.trend === 'up' && '▲ '}
                               {netComp.trend === 'down' && '▼ '}
-                              {netComp.trend === 'neutral' && '• '}
                               {netComp.highlight}
                             </span>
                             <span className="text-[var(--color-text-muted)] font-medium break-words">
@@ -1358,13 +1345,12 @@ export function DashboardContent({ month, isArchive = false }) {
                         )}
                       </div>
 
-                      {/* Right: Average Daily Loss Metric */}
                       <div className="shrink-0 text-right flex flex-col items-end justify-center">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)] leading-none">
+                        <span className="text-[9.5px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)] leading-none">
                           {isAvgDailyProfit ? "Avg Daily Profit" : "Average Daily Loss"}
                         </span>
                         <p className={cn(
-                          "font-bold text-[13px] tracking-tight mt-1 leading-none [filter:var(--shadow-text)] whitespace-nowrap",
+                          "font-bold text-[12.5px] tracking-tight tabular-nums mt-1 leading-none [filter:var(--shadow-text)] whitespace-nowrap",
                           isAvgDailyProfit ? "text-[var(--color-success)]" : "text-[var(--color-danger)]"
                         )}>
                           <AnimatedNumber 
@@ -1375,48 +1361,29 @@ export function DashboardContent({ month, isArchive = false }) {
                         </p>
                       </div>
                     </div>
+
+                    {/* Folded Tonal Strip: Last Recorded Day Profit/Loss (Reduces card clutter) */}
+                    {lastDayEntry && (
+                      <div className="flex items-center justify-between w-full gap-2 px-2.5 py-1.5 mt-2.5 rounded-xl bg-[var(--color-surface)]/80">
+                        <span className="text-[9.5px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)] whitespace-nowrap">
+                          {isLastDayProfit ? 'Last Day' : 'Last Day'}{' '}
+                          <span className="text-[var(--color-text-main)] font-extrabold">({lastDayDateFormatted})</span>
+                        </span>
+                        <p className={cn(
+                          "font-black tracking-tight tabular-nums text-[12.5px] leading-none whitespace-nowrap",
+                          isLastDayProfit ? "text-[var(--color-success)]" : "text-[var(--color-danger)]"
+                        )}>
+                          <AnimatedNumber 
+                            value={Math.abs(Math.round(lastDayProfit))} 
+                            prefix={isLastDayProfit ? "+BDT " : "BDT -"} 
+                          />
+                        </p>
+                      </div>
+                    )}
                   </Card>
 
-                  {/* 1b. MOBILE ONLY: LAST RECORDED DAY PROFIT/LOSS CARD */}
-                  {lastDayEntry && (
-                    <Card
-                      hover
-                      data-color={isLastDayProfit ? 'success' : 'danger'}
-                      className="p-3 sm:p-3.5 rounded-2xl transition-all shadow-sm overflow-hidden border-0"
-                      style={{
-                        backgroundColor: 'var(--color-bg-card)',
-                        backgroundImage: isLastDayProfit 
-                          ? 'linear-gradient(135deg, var(--color-bg-card) 55%, rgba(16, 185, 129, 0.12) 100%)' 
-                          : 'linear-gradient(135deg, var(--color-bg-card) 55%, rgba(239, 68, 68, 0.12) 100%)'
-                      }}
-                    >
-                      <div className="flex items-center justify-between w-full gap-2">
-                        {/* Left: Last Day Loss (NOV 21ST) */}
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)] whitespace-nowrap">
-                            {isLastDayProfit ? 'Last Day Profit' : 'Last Day Loss'}{' '}
-                            <span className="text-[var(--color-text-main)] font-extrabold">({lastDayDateFormatted})</span>
-                          </span>
-                        </div>
-
-                        {/* Right: Actual Loss/Profit with BDT prefix */}
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <p className={cn(
-                            "font-bold tracking-tight text-[13px] leading-none [filter:var(--shadow-text)] whitespace-nowrap",
-                            isLastDayProfit ? "text-[var(--color-success)]" : "text-[var(--color-danger)]"
-                          )}>
-                            <AnimatedNumber 
-                              value={Math.abs(Math.round(lastDayProfit))} 
-                              prefix={isLastDayProfit ? "+BDT " : "BDT -"} 
-                            />
-                          </p>
-                        </div>
-                      </div>
-                    </Card>
-                  )}
-
                   {/* 2. TOTAL INCOME & TOTAL COST SIDE-BY-SIDE IN ONE ROW */}
-                  <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+                  <div className="grid grid-cols-2 gap-2">
                     {/* 2a. Total Income Card */}
                     <Card
                       hover
@@ -1428,7 +1395,7 @@ export function DashboardContent({ month, isArchive = false }) {
                         <h4 className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] leading-tight">
                           Total Income
                         </h4>
-                        <p className="font-black text-[18px] tracking-tight text-[var(--color-primary)] mt-1 mb-0.5 leading-tight [filter:var(--shadow-text)] truncate">
+                        <p className="font-black text-[18px] tracking-tight tabular-nums text-[var(--color-primary)] mt-1 mb-0.5 leading-tight [filter:var(--shadow-text)] truncate">
                           <AnimatedNumber value={Math.round(displayStats.totalIncome)} prefix="BDT " />
                         </p>
                       </div>
@@ -1452,7 +1419,7 @@ export function DashboardContent({ month, isArchive = false }) {
                         <h4 className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] leading-tight">
                           Total Cost
                         </h4>
-                        <p className="font-black text-[18px] tracking-tight text-[var(--color-text-main)] mt-1 mb-0.5 leading-tight [filter:var(--shadow-text)] truncate">
+                        <p className="font-black text-[18px] tracking-tight tabular-nums text-[var(--color-text-main)] mt-1 mb-0.5 leading-tight [filter:var(--shadow-text)] truncate">
                           <AnimatedNumber value={Math.round(displayStats.totalCost)} prefix="BDT " />
                         </p>
                       </div>
@@ -1465,6 +1432,75 @@ export function DashboardContent({ month, isArchive = false }) {
                         </div>
                       )}
                     </Card>
+                  </div>
+
+                  {/* 2b-actions. MOBILE QUICK ACTIONS BAR (Elevated above Jars for 1-Tap Merchandiser Access) */}
+                  <div className="relative grid grid-cols-2 gap-2 z-40" ref={datePickerRef}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (isDatePickerOpen && datePickerMode === 'download') {
+                          setIsDatePickerOpen(false);
+                        } else {
+                          setDatePickerMode('download');
+                          setPopoverMonth(month && month !== 'live' ? month : '2026-11');
+                          setIsDatePickerOpen(true);
+                        }
+                      }}
+                      className={cn(
+                        "group flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl text-left transition-all duration-200 cursor-pointer select-none",
+                        "bg-[var(--color-bg-card)] hover:bg-[var(--color-bg-card-hover)] active:scale-[0.98] shadow-sm",
+                        isDatePickerOpen && datePickerMode === 'download' && "bg-[var(--color-primary)]/15"
+                      )}
+                      title="Print Daily Report PDF"
+                      aria-expanded={isDatePickerOpen && datePickerMode === 'download'}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="w-7 h-7 rounded-xl bg-[var(--color-surface)] flex items-center justify-center text-[var(--color-primary)] shrink-0">
+                          <Printer className="w-3.5 h-3.5" />
+                        </span>
+                        <div className="min-w-0">
+                          <span className="block text-[11px] font-bold text-[var(--color-text-main)] leading-tight truncate">Print Report</span>
+                          <span className="block text-[9px] text-[var(--color-text-muted)] leading-none mt-0.5 truncate">PDF Date</span>
+                        </div>
+                      </div>
+                      <Calendar className="w-3.5 h-3.5 text-[var(--color-text-muted)] shrink-0 opacity-70" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (isDatePickerOpen && datePickerMode === 'whatsapp') {
+                          setIsDatePickerOpen(false);
+                        } else {
+                          setDatePickerMode('whatsapp');
+                          setPopoverMonth(month && month !== 'live' ? month : '2026-11');
+                          setIsDatePickerOpen(true);
+                        }
+                      }}
+                      className={cn(
+                        "group flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl text-left transition-all duration-200 cursor-pointer select-none",
+                        "bg-[var(--color-bg-card)] hover:bg-[var(--color-bg-card-hover)] active:scale-[0.98] shadow-sm",
+                        isDatePickerOpen && datePickerMode === 'whatsapp' && "bg-[var(--color-primary)]/15"
+                      )}
+                      title="1 Click Copy Report for WhatsApp / Social Media"
+                      aria-expanded={isDatePickerOpen && datePickerMode === 'whatsapp'}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="w-7 h-7 rounded-xl bg-[var(--color-surface)] flex items-center justify-center text-[var(--color-success)] shrink-0">
+                          {isCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                        </span>
+                        <div className="min-w-0">
+                          <span className="block text-[11px] font-bold text-[var(--color-text-main)] leading-tight truncate">
+                            {isCopied ? "Copied!" : "1 Click Copy"}
+                          </span>
+                          <span className="block text-[9px] text-[var(--color-text-muted)] leading-none mt-0.5 truncate">WhatsApp</span>
+                        </div>
+                      </div>
+                      <Calendar className="w-3.5 h-3.5 text-[var(--color-text-muted)] shrink-0 opacity-70" />
+                    </button>
+
+                    {isDatePickerOpen && renderDatePickerPopover()}
                   </div>
 
                   {/* 2c. COST RECOVERY & PROFIT (3 ANIMATED LIQUID JARS) */}
@@ -1490,18 +1526,18 @@ export function DashboardContent({ month, isArchive = false }) {
                     className="p-3.5 sm:p-4 rounded-2xl shadow-sm flex flex-col gap-2.5 transition-all"
                     style={{ backgroundColor: 'var(--color-bg-card)' }}
                   >
-                    {/* Header Row: Title & Active Lines Counter (One line on mobile from left to right) */}
+                    {/* Header Row: Title & Active Lines Counter */}
                     <div className="flex items-center justify-between w-full">
                       <h4 className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)] leading-none">
                         Production Lines
                       </h4>
-                      <p className="font-bold text-[13px] text-[var(--color-text-main)] tracking-tight leading-none [filter:var(--shadow-text)] flex items-center gap-1">
+                      <p className="font-bold text-[13px] text-[var(--color-text-main)] tracking-tight tabular-nums leading-none [filter:var(--shadow-text)] flex items-center gap-1">
                         <AnimatedNumber value={actLinesCount} /> of <AnimatedNumber value={totLinesCount} /> <span className="text-[10px] font-bold text-[var(--color-primary)] uppercase ml-0.5">Active</span>
                       </p>
                     </div>
 
-                    {/* Lines Badges List: Line Name, Item, & Total Production (Stacked view in mobile with dynamic Red Heat Map) */}
-                    <div className="flex flex-col gap-1.5 pt-1.5 sm:pt-2">
+                    {/* Lines Badges List (Borderless tonal heat bars proportional to loss share) */}
+                    <div className="flex flex-col gap-1.5 pt-1">
                       {renderedActiveLines.map((lineId) => {
                         const lineData = currentActiveLines?.find(l => l.id?.toUpperCase() === lineId);
                         const itemDesc = (lineData?.items && lineData.items.length > 0 ? lineData.items.join(', ') : null) || lineData?.item || lineData?.lastActiveDay?.item || lineData?.today?.item || DEFAULT_LINE_ITEMS[lineId] || 'Polo Shirt';
@@ -1511,30 +1547,19 @@ export function DashboardContent({ month, isArchive = false }) {
                         const activeBreakdown = lineData?.itemBreakdown?.filter(ib => (ib.qty || 0) > 0) || [];
                         const hasMultipleItems = activeBreakdown.length > 1;
 
-                        // Loss heat effect scaled to loss amount: starts at right edge and smoothly fades across to zero on the left
-                        const peakAlpha = 0.08 + Math.pow(lossRatio, 1.2) * 0.42;
-                        const a0 = peakAlpha.toFixed(3);
-                        const a20 = (peakAlpha * 0.65).toFixed(3);
-                        const a45 = (peakAlpha * 0.35).toFixed(3);
-                        const a70 = (peakAlpha * 0.12).toFixed(3);
-                        const a90 = (peakAlpha * 0.03).toFixed(3);
-                        const borderAlpha = (0.45 + lossRatio * 0.55).toFixed(2);
-                        const borderWidth = (2.5 + lossRatio * 2.0).toFixed(1) + 'px';
+                        const fillStop = Math.round(28 + lossRatio * 68);
+                        const peakAlpha = (0.08 + Math.pow(lossRatio, 1.35) * 0.24).toFixed(3);
+                        const midAlpha = (parseFloat(peakAlpha) * 0.45).toFixed(3);
 
                         return (
                           <div
                             key={lineId}
-                            className="rounded-[6px] transition-all min-w-0 flex items-center justify-between p-2 sm:p-2.5 gap-2 relative overflow-hidden"
+                            className="rounded-xl transition-all min-w-0 flex items-center justify-between p-2.5 gap-2 relative overflow-hidden"
                             style={{
                               backgroundColor: 'var(--color-surface)',
                               backgroundImage: lineLoss > 0
-                                ? `linear-gradient(270deg, rgba(239, 68, 68, ${a0}) 0%, rgba(239, 68, 68, ${a20}) 20%, rgba(239, 68, 68, ${a45}) 45%, rgba(239, 68, 68, ${a70}) 70%, rgba(239, 68, 68, ${a90}) 90%, rgba(239, 68, 68, 0) 100%)`
-                                : undefined,
-                              border: '1px solid var(--color-border)',
-                              borderRight: lineLoss > 0
-                                ? `${borderWidth} solid rgba(239, 68, 68, ${borderAlpha})`
-                                : '1px solid var(--color-border)',
-                              boxShadow: '0 1px 3px rgba(0,0,0,0.2)'
+                                ? `linear-gradient(270deg, rgba(239, 68, 68, ${peakAlpha}) 0%, rgba(239, 68, 68, ${midAlpha}) ${Math.round(fillStop * 0.55)}%, rgba(239, 68, 68, 0) ${fillStop}%)`
+                                : 'linear-gradient(270deg, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0) 60%)'
                             }}
                           >
                             {/* Line Info: Line Name & Item Breakdown */}
@@ -1602,7 +1627,7 @@ export function DashboardContent({ month, isArchive = false }) {
                           </h3>
 
                           <p className={cn(
-                            "font-black tracking-tight text-2xl sm:text-3xl xl:text-4xl 2xl:text-[44px] leading-none mt-1.5 mb-0.5 [filter:var(--shadow-text)] truncate",
+                            "font-black tracking-tight tabular-nums text-2xl sm:text-3xl xl:text-4xl 2xl:text-[44px] leading-none mt-1.5 mb-1 [filter:var(--shadow-text)] truncate",
                             isNetProfit ? "text-[var(--color-success)]" : "text-[var(--color-danger)]"
                           )} style={{ fontSize: 'var(--font-pc-netloss-metric)' }}>
                             <AnimatedNumber 
@@ -1618,12 +1643,9 @@ export function DashboardContent({ month, isArchive = false }) {
                         </div>
                       </div>
 
-                      {/* Divider Separator Line */}
-                      <div className="w-full h-px bg-[var(--color-border)]/20 my-2 xl:my-2.5" />
-
-                      {/* Bottom Row: Comparing Context (PC View Only - Average Daily Loss moved to Card below) */}
+                      {/* Bottom Row: Comparing Context (Stroke-free spacing) */}
                       {netComp && (
-                        <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 leading-snug italic pt-0.5" style={{ fontSize: 'var(--font-pc-card-sub)' }}>
+                        <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 leading-snug italic pt-2.5" style={{ fontSize: 'var(--font-pc-card-sub)' }}>
                           <span className={cn(
                             "font-bold inline-flex items-center gap-0.5 shrink-0 whitespace-nowrap leading-normal",
                             netComp.trend === 'neutral'
@@ -1634,7 +1656,6 @@ export function DashboardContent({ month, isArchive = false }) {
                           )}>
                             {netComp.trend === 'up' && '▲ '}
                             {netComp.trend === 'down' && '▼ '}
-                            {netComp.trend === 'neutral' && '• '}
                             {netComp.highlight}
                           </span>
                           <span className="text-[var(--color-text-secondary)] font-medium leading-normal">
@@ -1676,14 +1697,7 @@ export function DashboardContent({ month, isArchive = false }) {
                           </div>
                         )}
 
-                        {lastDayEntry && (
-                          <div 
-                            className="w-full h-[1px] my-0.5" 
-                            style={{ 
-                              background: 'linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%)' 
-                            }} 
-                          />
-                        )}
+
 
                         {/* Row 2: Average daily loss with average amount */}
                         <div className="flex items-center justify-between w-full gap-1.5">
@@ -1806,11 +1820,11 @@ export function DashboardContent({ month, isArchive = false }) {
                         aria-expanded={isDatePickerOpen && datePickerMode === 'download'}
                       >
                         <div className="flex items-center gap-1.5 sm:gap-2 xl:gap-2.5 min-w-0 flex-1 overflow-hidden">
-                          <div className="p-1 sm:p-1.5 xl:p-2 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)]/40 text-[var(--color-text-secondary)] group-hover:text-[var(--color-primary)] group-hover:border-[var(--color-primary)]/40 transition-colors shrink-0">
+                          <div className="p-1.5 xl:p-2 rounded-xl bg-[var(--color-surface)] text-[var(--color-text-secondary)] group-hover:text-[var(--color-primary)] transition-colors shrink-0">
                             <Printer className="w-3.5 h-3.5 sm:w-4 sm:h-4 xl:w-4.5 xl:h-4.5" />
                           </div>
                           <div className="min-w-0 flex-1 overflow-hidden">
-                            <h4 className="font-bold tracking-tight text-[var(--color-text-main)] group-hover:text-[var(--color-text-main)] leading-tight whitespace-nowrap truncate" style={{ fontSize: 'var(--font-pc-btn-title)' }}>
+                            <h4 className="font-bold tracking-tight text-[var(--color-text-main)] leading-tight whitespace-nowrap truncate" style={{ fontSize: 'var(--font-pc-btn-title)' }}>
                               Print <span className="hidden 2xl:inline">Daily </span>Report
                             </h4>
                             <p className="font-medium text-[var(--color-text-muted)] mt-0.5 leading-none whitespace-nowrap truncate" style={{ fontSize: 'var(--font-pc-btn-sub)' }}>
@@ -1818,7 +1832,7 @@ export function DashboardContent({ month, isArchive = false }) {
                             </p>
                           </div>
                         </div>
-                        <ChevronDown className={cn("w-3 h-3 sm:w-3.5 sm:h-3.5 xl:w-4 xl:h-4 shrink-0 text-[var(--color-text-muted)] group-hover:text-[var(--color-text-main)] transition-transform duration-200 ml-0.5 sm:ml-1", isDatePickerOpen && datePickerMode === 'download' && "rotate-180")} />
+                        <Calendar className={cn("w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0 text-[var(--color-text-muted)] group-hover:text-[var(--color-primary)] transition-colors ml-0.5 sm:ml-1", isDatePickerOpen && datePickerMode === 'download' && "text-[var(--color-primary)]")} />
                       </button>
 
                       {/* Card 2: 1 Click Copy Report */}
@@ -1837,18 +1851,18 @@ export function DashboardContent({ month, isArchive = false }) {
                           "group relative flex items-center justify-between p-2.5 xl:p-3 2xl:p-3.5 rounded-2xl text-left transition-all duration-300 cursor-pointer select-none",
                           "bg-[var(--color-bg-card)] hover:bg-[var(--color-bg-card-hover)] active:scale-[0.98] hover:-translate-y-0.5",
                           "shadow-sm md:shadow-[0_3px_10px_rgba(0,0,0,0.2),0_1px_3px_rgba(0,0,0,0.12)] md:hover:shadow-[0_6px_16px_rgba(0,0,0,0.25)]",
-                          "border-0 outline-none ring-0 focus-visible:ring-1 focus-visible:ring-[var(--color-primary)]"
+                          "border-0 outline-none"
                         )}
                         style={{ backgroundColor: 'var(--color-bg-card)' }}
                         title="1 Click Copy Report for WhatsApp / Social Media"
                         aria-expanded={isDatePickerOpen && datePickerMode === 'whatsapp'}
                       >
                         <div className="flex items-center gap-1.5 sm:gap-2 xl:gap-2.5 min-w-0 flex-1 overflow-hidden">
-                          <div className="p-1 sm:p-1.5 xl:p-2 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)]/40 text-[var(--color-text-secondary)] group-hover:text-[var(--color-success)] group-hover:border-[var(--color-success)]/40 transition-colors shrink-0">
+                          <div className="p-1.5 xl:p-2 rounded-xl bg-[var(--color-surface)] text-[var(--color-text-secondary)] group-hover:text-[var(--color-success)] transition-colors shrink-0">
                             {isCopied ? <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 xl:w-4.5 xl:h-4.5 text-[var(--color-success)]" /> : <Copy className="w-3.5 h-3.5 sm:w-4 sm:h-4 xl:w-4.5 xl:h-4.5" />}
                           </div>
                           <div className="min-w-0 flex-1 overflow-hidden">
-                            <h4 className="font-bold tracking-tight text-[var(--color-text-main)] group-hover:text-[var(--color-text-main)] leading-tight whitespace-nowrap truncate" style={{ fontSize: 'var(--font-pc-btn-title)' }}>
+                            <h4 className="font-bold tracking-tight text-[var(--color-text-main)] leading-tight whitespace-nowrap truncate" style={{ fontSize: 'var(--font-pc-btn-title)' }}>
                               {isCopied ? "Copied!" : "1 Click Copy"}
                             </h4>
                             <p className="font-medium text-[var(--color-text-muted)] mt-0.5 leading-none whitespace-nowrap truncate" style={{ fontSize: 'var(--font-pc-btn-sub)' }}>
@@ -1856,10 +1870,10 @@ export function DashboardContent({ month, isArchive = false }) {
                             </p>
                           </div>
                         </div>
-                        <ChevronDown className={cn("w-3 h-3 sm:w-3.5 sm:h-3.5 xl:w-4 xl:h-4 shrink-0 text-[var(--color-text-muted)] group-hover:text-[var(--color-text-main)] transition-transform duration-200 ml-0.5 sm:ml-1", isDatePickerOpen && datePickerMode === 'whatsapp' && "rotate-180")} />
+                        <Calendar className={cn("w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0 text-[var(--color-text-muted)] group-hover:text-[var(--color-success)] transition-colors ml-0.5 sm:ml-1", isDatePickerOpen && datePickerMode === 'whatsapp' && "text-[var(--color-success)]")} />
                       </button>
 
-                      {/* Popover anchored directly to the 2-card row (no overflow-hidden, completely visible and unclipped!) */}
+                      {/* Popover anchored directly to the 2-card row */}
                       {isDatePickerOpen && renderDatePickerPopover()}
                     </div>
                   </div>
@@ -1876,16 +1890,16 @@ export function DashboardContent({ month, isArchive = false }) {
                         <h4 className="font-bold uppercase tracking-widest text-[var(--color-text-secondary)] leading-none" style={{ fontSize: 'var(--font-pc-card-title)' }}>
                           Production Lines
                         </h4>
-                        <p className="font-black text-[var(--color-text-main)] tracking-tight mt-1.5 leading-none [filter:var(--shadow-text)]" style={{ fontSize: 'var(--font-pc-hero-metric)' }}>
+                        <p className="font-black text-[var(--color-text-main)] tracking-tight tabular-nums mt-1.5 leading-none [filter:var(--shadow-text)]" style={{ fontSize: 'var(--font-pc-hero-metric)' }}>
                           <AnimatedNumber value={actLinesCount} /> of <AnimatedNumber value={totLinesCount} /> <span className="text-sm sm:text-base xl:text-lg font-bold text-[var(--color-primary)] uppercase ml-0.5">Active</span>
                         </p>
                         <p className="text-[var(--color-text-muted)] font-medium mt-1 truncate" style={{ fontSize: 'var(--font-pc-card-sub)' }}>
-                          Details lines and items
+                          Active floor output & loss share
                         </p>
                       </div>
 
-                      {/* Lines Badges List: Line & Item In Production (Spaced evenly to fulfill the card) */}
-                      <div className="flex flex-col gap-3 xl:gap-3.5 flex-1 justify-around my-auto py-2">
+                      {/* Lines Badges List: Proportional Loss Share Fill (Borderless, Calm Tonal Line Pills) */}
+                      <div className="flex flex-col gap-2.5 xl:gap-3 flex-1 justify-around my-auto py-2">
                         {renderedActiveLines.map((lineId) => {
                           const lineData = currentActiveLines?.find(l => l.id?.toUpperCase() === lineId);
                           const itemDesc = (lineData?.items && lineData.items.length > 0 ? lineData.items.join(', ') : null) || lineData?.item || lineData?.lastActiveDay?.item || lineData?.today?.item || DEFAULT_LINE_ITEMS[lineId] || 'Polo Shirt';
@@ -1896,15 +1910,9 @@ export function DashboardContent({ month, isArchive = false }) {
                           const activeBreakdown = lineData?.itemBreakdown?.filter(ib => (ib.qty || 0) > 0) || [];
                           const hasMultipleItems = activeBreakdown.length > 1;
 
-                          // Loss heat effect scaled to loss amount: starts at right edge and smoothly fades across to zero on the left
-                          const peakAlpha = 0.08 + Math.pow(lossRatio, 1.2) * 0.42;
-                          const a0 = peakAlpha.toFixed(3);
-                          const a20 = (peakAlpha * 0.65).toFixed(3);
-                          const a45 = (peakAlpha * 0.35).toFixed(3);
-                          const a70 = (peakAlpha * 0.12).toFixed(3);
-                          const a90 = (peakAlpha * 0.03).toFixed(3);
-                          const borderAlpha = (0.45 + lossRatio * 0.55).toFixed(2);
-                          const borderWidth = (2.5 + lossRatio * 2.0).toFixed(1) + 'px';
+                          const fillStop = Math.round(28 + lossRatio * 68);
+                          const peakAlpha = (0.08 + Math.pow(lossRatio, 1.35) * 0.24).toFixed(3);
+                          const midAlpha = (parseFloat(peakAlpha) * 0.45).toFixed(3);
 
                           return (
                             <div
@@ -1913,17 +1921,13 @@ export function DashboardContent({ month, isArchive = false }) {
                               style={{
                                 backgroundColor: 'var(--color-surface)',
                                 backgroundImage: lineLoss > 0
-                                  ? `linear-gradient(270deg, rgba(239, 68, 68, ${a0}) 0%, rgba(239, 68, 68, ${a20}) 20%, rgba(239, 68, 68, ${a45}) 45%, rgba(239, 68, 68, ${a70}) 70%, rgba(239, 68, 68, ${a90}) 90%, rgba(239, 68, 68, 0) 100%)`
-                                  : undefined,
-                                border: '1px solid var(--color-border)',
-                                borderRight: lineLoss > 0
-                                  ? `${borderWidth} solid rgba(239, 68, 68, ${borderAlpha})`
-                                  : '1px solid var(--color-border)'
+                                  ? `linear-gradient(270deg, rgba(239, 68, 68, ${peakAlpha}) 0%, rgba(239, 68, 68, ${midAlpha}) ${Math.round(fillStop * 0.55)}%, rgba(239, 68, 68, 0) ${fillStop}%)`
+                                  : 'linear-gradient(270deg, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0) 60%)'
                               }}
                             >
                               <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                                {/* Line Letter Pill */}
-                                <div className="w-8 h-8 xl:w-9 xl:h-9 rounded-lg flex items-center justify-center text-xs xl:text-sm font-black shrink-0 tracking-tight bg-[var(--color-primary)] text-[var(--color-on-primary,white)] shadow-xs md:shadow-none">
+                                {/* Line Letter Pill (Calm Tonal Container instead of Stark White) */}
+                                <div className="w-8 h-8 xl:w-9 xl:h-9 rounded-xl flex items-center justify-center text-xs xl:text-sm font-black shrink-0 tracking-tight bg-[var(--color-primary)]/15 text-[var(--color-primary)]">
                                   {lineId}
                                 </div>
 
@@ -2029,7 +2033,7 @@ export function DashboardContent({ month, isArchive = false }) {
               >
                 <span className="group-hover:hidden transition-all duration-200">{activePdf.label}</span>
                 <span className="hidden group-hover:inline font-black tracking-[0.2em] text-white transition-all duration-200">Click to See</span>
-                <div className="w-[1px] h-5 bg-white/40 rounded-full mx-1"></div>
+                
                 <FileText size={18} className="shrink-0 group-hover:scale-110 transition-transform" />
               </button>
             </div>
@@ -2090,74 +2094,8 @@ export function DashboardContent({ month, isArchive = false }) {
             <div className="mt-8 md:mt-12 mb-0 md:mb-8 relative z-10">
               {/* Header Title & Date Subtitle */}
               <div className="flex flex-col items-center justify-center mb-5 sm:mb-6 text-center">
-                {/* Download Daily Report & Copy WhatsApp Report CTA Buttons with Minimal Calendar Popover (Mobile View Only) */}
-                <div className="relative inline-flex items-center justify-center gap-1.5 xs:gap-2 sm:gap-3 flex-nowrap mb-3 max-w-full md:hidden" ref={datePickerRef}>
-                  {/* Button 1: Print Daily Report (PDF) - Neutral Theme-Matched Fill */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (isDatePickerOpen && datePickerMode === 'download') {
-                        setIsDatePickerOpen(false);
-                      } else {
-                        setDatePickerMode('download');
-                        setPopoverMonth(month && month !== 'live' ? month : '2026-11');
-                        setIsDatePickerOpen(true);
-                      }
-                    }}
-                    className={cn(
-                      "group inline-flex items-center justify-center gap-1 xs:gap-1.5 px-2.5 xs:px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl",
-                      "bg-[var(--color-bg-card)] hover:bg-[var(--color-bg-card-hover)]",
-                      "text-[var(--color-text-main)]",
-                      "border border-[var(--color-border)] hover:border-[var(--color-border)]/80",
-                      "hover:opacity-95 active:scale-[0.98]",
-                      "text-[11px] xs:text-xs font-semibold tracking-tight sm:tracking-wide whitespace-nowrap shrink-0",
-                      "shadow-sm md:shadow-[0_2px_8px_rgba(0,0,0,0.18)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.25)]",
-                      "transition-all duration-200 cursor-pointer select-none",
-                      "outline-none ring-0 focus-visible:ring-1 focus-visible:ring-[var(--color-primary)]"
-                    )}
-                    title="Print Daily Report PDF"
-                    aria-expanded={isDatePickerOpen && datePickerMode === 'download'}
-                  >
-                    <span className="leading-none">Print Daily Report</span>
-                    <ChevronDown className={cn("w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-main)] transition-transform duration-200 opacity-80 group-hover:opacity-100", isDatePickerOpen && datePickerMode === 'download' && "rotate-180")} />
-                  </button>
-
-                  {/* Button 2: 1 Click Copy Report - Neutral Theme-Matched Fill */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (isDatePickerOpen && datePickerMode === 'whatsapp') {
-                        setIsDatePickerOpen(false);
-                      } else {
-                        setDatePickerMode('whatsapp');
-                        setPopoverMonth(month && month !== 'live' ? month : '2026-11');
-                        setIsDatePickerOpen(true);
-                      }
-                    }}
-                    className={cn(
-                      "group inline-flex items-center justify-center gap-1 xs:gap-1.5 px-2.5 xs:px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl",
-                      "bg-[var(--color-bg-card)] hover:bg-[var(--color-bg-card-hover)]",
-                      "text-[var(--color-text-main)]",
-                      "border border-[var(--color-border)] hover:border-[var(--color-border)]/80",
-                      "hover:opacity-95 active:scale-[0.98]",
-                      "text-[11px] xs:text-xs font-semibold tracking-tight sm:tracking-wide whitespace-nowrap shrink-0",
-                      "shadow-sm md:shadow-[0_2px_8px_rgba(0,0,0,0.18)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.25)]",
-                      "transition-all duration-200 cursor-pointer select-none",
-                      "outline-none ring-0 focus-visible:ring-1 focus-visible:ring-[var(--color-primary)]"
-                    )}
-                    title="1 Click Copy Report for WhatsApp / Social Media"
-                    aria-expanded={isDatePickerOpen && datePickerMode === 'whatsapp'}
-                  >
-                    <span className="leading-none">{isCopied ? "Copied!" : "1 Click Copy Report"}</span>
-                    <ChevronDown className={cn("w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-main)] transition-transform duration-200 opacity-80 group-hover:opacity-100", isDatePickerOpen && datePickerMode === 'whatsapp' && "rotate-180")} />
-                  </button>
-
-                  {/* Minimal Calendar Popover (Shared seamlessly between both actions with month navigation) */}
-                  {isDatePickerOpen && renderDatePickerPopover()}
-                </div>
-
-                <h2 className="text-[20px] sm:text-[23px] md:text-[27px] font-bold tracking-normal uppercase bg-clip-text text-transparent bg-gradient-to-r from-[var(--color-text-main)] via-[var(--color-text-secondary)] to-[var(--color-text-muted)] text-center leading-tight">
-                  LINE SUMMARY {activeMonthName.toUpperCase()}
+                <h2 className="text-[20px] sm:text-[23px] md:text-[27px] font-black tracking-tight uppercase text-[var(--color-text-main)] text-center leading-tight [filter:var(--shadow-text)]">
+                  Line Summary — {activeMonthName.toUpperCase()}
                 </h2>
                 <div className="mt-1 flex flex-col items-center justify-center text-center">
                   <DashboardDateRange dateInfo={activeDateInfo} workingDays={currentStatsForDate?.workingDays} />
@@ -2225,14 +2163,9 @@ export function DashboardContent({ month, isArchive = false }) {
                               <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] text-[8.5px] md:text-[9px] font-bold uppercase tracking-widest bg-[var(--color-success-glow)] text-[var(--color-success-text)]">
                                 Optimal
                               </span>
-                            ) : isMobile ? (
-                              <span className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-[4px] text-[8.5px] md:text-[9.5px] font-black uppercase tracking-widest border border-rose-500/30 dark:border-rose-500/40 bg-rose-500/15 text-rose-600 dark:text-rose-300 transition-all animate-critical-badge-breathe cursor-default select-none">
-                                <Siren className="w-3 h-3 text-rose-600 dark:text-rose-400 shrink-0" />
-                                <span>Critical</span>
-                              </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[2px] text-[8.5px] md:text-[9.5px] font-black uppercase tracking-widest border md:border-0 transition-all animate-emergency-strobe cursor-default">
-                                <AmbulanceBeacon />
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[9px] font-extrabold uppercase tracking-wider bg-rose-500/15 text-rose-600 dark:text-rose-400 cursor-default select-none">
+                                <Siren className="w-3 h-3 shrink-0" />
                                 <span>Critical</span>
                               </span>
                             )}
@@ -2522,7 +2455,7 @@ export function DashboardContent({ month, isArchive = false }) {
                             </button>
                           </div>
 
-                          {/* Small Scroll Indicator Dots */}
+                          {/* Segmented Line Tabs (Dot-free & instant jump) */}
                           <div className="flex items-center justify-center gap-1.5 pt-1">
                             {linesOrder.map(lineId => {
                               const isSelected = selectedMobileLine === lineId;
@@ -2532,13 +2465,15 @@ export function DashboardContent({ month, isArchive = false }) {
                                   type="button"
                                   onClick={() => setSelectedMobileLine(lineId)}
                                   className={cn(
-                                    "transition-all duration-300 rounded-full cursor-pointer p-0 border-0 outline-none",
+                                    "px-3 py-1.5 rounded-xl text-[10px] font-extrabold uppercase tracking-wider transition-all duration-200 cursor-pointer border-0 outline-none select-none active:scale-95",
                                     isSelected 
-                                      ? "w-7 h-1.5 bg-[var(--color-primary)]" 
-                                      : "w-1.5 h-1.5 bg-[var(--color-border)]/60 hover:bg-[var(--color-primary)]/50"
+                                      ? "bg-[var(--color-primary)] text-[var(--color-on-primary,white)] shadow-sm" 
+                                      : "bg-[var(--color-surface)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface-hover)]"
                                   )}
                                   aria-label={`Select Line ${lineId}`}
-                                />
+                                >
+                                  Line {lineId}
+                                </button>
                               );
                             })}
                           </div>
@@ -2583,7 +2518,7 @@ export function DashboardContent({ month, isArchive = false }) {
       })()}
       {/* Toast Notification for WhatsApp Report Copied */}
       {toastMessage && (
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-full bg-slate-900/95 dark:bg-slate-800/95 text-white text-xs font-bold shadow-2xl backdrop-blur-md flex items-center gap-2 border border-slate-700/50 animate-[fade-up_0.2s_ease-out_both] pointer-events-none select-none">
+        <div className="fixed bottom-20 md:bottom-8 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-2xl bg-[var(--color-bg-card)] text-[var(--color-text-main)] text-xs font-bold shadow-2xl backdrop-blur-md flex items-center gap-2 animate-[fade-up_0.2s_ease-out_both] pointer-events-none select-none">
           <Check className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>

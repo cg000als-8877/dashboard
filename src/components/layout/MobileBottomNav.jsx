@@ -89,13 +89,12 @@ export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, i
         )}
       >
         <nav 
-          className="flex items-center justify-between w-full h-[52px] px-2 rounded-full border shadow-xl transition-all"
+          className="flex items-center justify-between w-full h-[54px] px-2 rounded-2xl shadow-xl transition-all"
           style={{
-            backgroundColor: 'color-mix(in srgb, var(--color-bg-card) 75%, transparent)',
+            backgroundColor: 'color-mix(in srgb, var(--color-bg-card) 84%, transparent)',
             backdropFilter: 'blur(28px) saturate(190%)',
             WebkitBackdropFilter: 'blur(28px) saturate(190%)',
-            borderColor: 'color-mix(in srgb, var(--color-border) 80%, rgba(255,255,255,0.18))',
-            boxShadow: '0 12px 36px -4px rgba(0,0,0,0.35), 0 4px 14px rgba(0,0,0,0.12), inset 0 1px 1px rgba(255,255,255,0.22)'
+            boxShadow: '0 12px 36px -4px rgba(0,0,0,0.38), 0 4px 14px rgba(0,0,0,0.14), inset 0 1px 1px rgba(255,255,255,0.14)'
           }}
         >
           {navItems.map((item) => {
@@ -103,12 +102,11 @@ export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, i
             const isActive = item.isActive;
 
             const content = isActive ? (
-              /* Active Page: shows Icon + Label in a theme-styled pill with crisp spring entrance and luxury sheen */
+              /* Active Page: borderless theme-tinted rounded rectangle matching website corner radius */
               <div 
                 className={cn(
-                  "relative flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all duration-300 overflow-hidden",
-                  "bg-[var(--color-primary)]/15 dark:bg-[var(--color-primary)]/20",
-                  "border border-[var(--color-primary)]/35 dark:border-[var(--color-primary)]/45",
+                  "relative flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all duration-300 overflow-hidden",
+                  "bg-[var(--color-primary)]/18 dark:bg-[var(--color-primary)]/22",
                   "text-[var(--color-primary)]",
                   "shadow-[0_0_12px_var(--color-primary-glow)] animate-nav-active"
                 )}
@@ -133,7 +131,7 @@ export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, i
               </div>
             ) : (
               /* Inactive Pages: shows ONLY Icon, no label */
-              <div className="flex items-center justify-center w-9 h-9 rounded-full transition-all duration-200 text-slate-400 dark:text-[var(--color-text-muted)] hover:text-slate-700 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 active:scale-90">
+              <div className="flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-200 text-slate-400 dark:text-[var(--color-text-muted)] hover:text-slate-700 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 active:scale-90">
                 <Icon 
                   size={16} 
                   strokeWidth={1.8} 

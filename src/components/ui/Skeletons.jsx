@@ -16,7 +16,7 @@ export function ShimmerBlock({ className = "", style = {} }) {
 export function SkeletonCard({ className = "", children, style = {} }) {
   return (
     <div 
-      className={`relative z-10 rounded-2xl border border-[var(--color-border)]/40 shadow-sm md:shadow-[0_3px_10px_rgba(0,0,0,0.2),0_1px_3px_rgba(0,0,0,0.12)] overflow-hidden ${className}`}
+      className={`relative z-10 rounded-2xl shadow-sm md:shadow-[0_3px_10px_rgba(0,0,0,0.2),0_1px_3px_rgba(0,0,0,0.12)] overflow-hidden ${className}`}
       style={{
         backgroundColor: 'var(--color-bg-card)',
         ...style

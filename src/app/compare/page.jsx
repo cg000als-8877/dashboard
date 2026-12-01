@@ -39,7 +39,7 @@ function CompareSkeleton() {
         ))}
       </div>
       <div 
-        className="relative z-10 rounded-2xl border border-[var(--color-border)]/40 shadow-sm md:shadow-[0_3px_10px_rgba(0,0,0,0.2),0_1px_3px_rgba(0,0,0,0.12)] p-6 h-[420px] flex flex-col justify-between overflow-hidden"
+        className="relative z-10 rounded-2xl shadow-sm md:shadow-[0_3px_10px_rgba(0,0,0,0.2),0_1px_3px_rgba(0,0,0,0.12)] p-6 h-[420px] flex flex-col justify-between overflow-hidden"
         style={{ backgroundColor: 'var(--color-bg-card)' }}
       >
         <div className="flex justify-between items-center">
@@ -54,7 +54,7 @@ function CompareSkeleton() {
             <ShimmerBlock key={i} className="flex-1 bg-[var(--color-text-muted)]/20 rounded-t-lg" style={{ height: `${25 + (i % 5) * 15}%` }} />
           ))}
         </div>
-        <div className="flex justify-between items-center pt-3 border-t border-[var(--color-border)]/30">
+        <div className="flex justify-between items-center pt-3">
           <ShimmerBlock className="h-3.5 w-28 bg-[var(--color-text-muted)]/15" />
           <ShimmerBlock className="h-3.5 w-32 bg-[var(--color-text-muted)]/15" />
         </div>

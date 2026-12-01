@@ -144,7 +144,7 @@ export default function TopNavbar() {
   }
 
   return (
-    <header className="w-full bg-[var(--color-bg-card)]/95 dark:bg-[var(--color-bg-card)]/90 backdrop-blur-xl border-b border-[var(--color-border)]/35 dark:border-[var(--color-border)]/20 shadow-xs relative z-40 select-none transition-colors">
+    <header className="w-full bg-[var(--color-bg-card)]/95 dark:bg-[var(--color-bg-card)]/90 backdrop-blur-xl shadow-[0_2px_12px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.35)] relative z-40 select-none transition-colors">
       <div className="w-full max-w-[1800px] mx-auto px-2.5 sm:px-4 lg:px-6 h-13 lg:h-13.5 flex items-center justify-between gap-1.5 sm:gap-2.5 lg:gap-4">
         
         {/* LEFT: Brand Logo & Title */}
@@ -286,7 +286,7 @@ export default function TopNavbar() {
               onClick={() => setIsThemeOpen(!isThemeOpen)}
               className={cn(
                 "flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] transition-all cursor-pointer border-0 outline-none text-[var(--color-text-main)] select-none",
-                isThemeOpen && "ring-1 ring-[var(--color-primary)]/40 bg-[var(--color-surface-hover)]"
+                isThemeOpen && "bg-[var(--color-primary)]/15 text-[var(--color-primary)]"
               )}
               title="Change Visual Theme & Background Atmosphere"
             >
@@ -295,14 +295,14 @@ export default function TopNavbar() {
                 {currentThemeLabel}
               </span>
               <span className="hidden 2xl:inline text-[9px] text-[var(--color-text-muted)] font-semibold">
-                • {currentBgLabel}
+                / {currentBgLabel}
               </span>
               <ChevronDown size={12} className={cn("text-[var(--color-text-muted)] transition-transform duration-200", isThemeOpen && "rotate-180")} />
             </button>
 
             {/* Appearance Popover Modal */}
             {isThemeOpen && (
-              <div className="absolute top-full right-0 mt-2 w-72 bg-[var(--color-bg-card)] border border-[var(--color-border)]/30 rounded-2xl shadow-2xl p-3 z-50 animate-[fade-down_0.15s_ease-out_both]">
+              <div className="absolute top-full right-0 mt-2 w-72 bg-[var(--color-bg-card)] rounded-2xl shadow-2xl p-3 z-50 animate-[fade-down_0.15s_ease-out_both]">
                 {/* Segmented Switcher: Themes vs Backgrounds */}
                 <div className="flex items-center gap-1 bg-[var(--color-surface)]/70 p-1 rounded-xl w-full mb-2.5">
                   <button

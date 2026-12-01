@@ -11,7 +11,7 @@ export function Card({ children, className, hover = false, ...props }) {
     {...props}
     >
 
-      <div className="relative z-10">
+      <div className="relative z-10 w-full h-full flex flex-col">
         {children}
       </div>
     </div>
@@ -74,7 +74,6 @@ export function MetricCard({
               )}>
                 {comparison.trend === 'up' && '▲ '}
                 {comparison.trend === 'down' && '▼ '}
-                {comparison.trend === 'neutral' && '• '}
                 {comparison.highlight}
               </span>
               <span className="text-[var(--color-text-secondary)] font-medium break-words">

@@ -8,7 +8,7 @@ import { useKpiData } from '@/utils/useKpiData';
 function ArchiveMonthSkeletonCard() {
   return (
     <div 
-      className="relative z-10 rounded-2xl border border-[var(--color-border)]/40 shadow-sm md:shadow-[0_3px_10px_rgba(0,0,0,0.2),0_1px_3px_rgba(0,0,0,0.12)] overflow-hidden h-[110px] w-full"
+      className="relative z-10 rounded-2xl shadow-sm md:shadow-[0_3px_10px_rgba(0,0,0,0.2),0_1px_3px_rgba(0,0,0,0.12)] overflow-hidden h-[110px] w-full"
       style={{ backgroundColor: 'var(--color-bg-card)' }}
     >
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 h-full w-full">
@@ -37,23 +37,17 @@ function ArchiveMonthCard({ month }) {
         : 'Data unavailable.';
 
   return (
-    <div className="relative p-0 sm:p-[1px] rounded-2xl overflow-hidden group transition-transform sm:hover:-translate-y-0.5 duration-300">
-      {/* Animated Border Background (Hidden on Mobile) */}
-      <div 
-        className="hidden sm:block absolute w-[400%] h-[400%] -left-[150%] -top-[150%] animate-[spin_4s_linear_infinite] opacity-40 group-hover:opacity-100 transition-opacity duration-500"
-        style={{ background: `conic-gradient(from 0deg, transparent 75%, ${isProfit ? 'rgba(16,185,129,0.8)' : 'rgba(239,68,68,0.8)'} 100%)` }} 
-      />
-      
+    <div className="relative rounded-2xl overflow-hidden group transition-all sm:hover:-translate-y-0.5 duration-300">
       <Link 
         href={`/archive/${month.id}`}
-        className="relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-[var(--color-bg-card)] p-5 rounded-2xl sm:rounded-[15px] shadow-sm sm:shadow-md hover:bg-[var(--color-bg-card-hover)] transition-colors h-full w-full"
+        className="relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-[var(--color-bg-card)] p-5 rounded-2xl shadow-sm sm:shadow-md hover:bg-[var(--color-bg-card-hover)] transition-colors h-full w-full"
       >
         <div className="flex-1 space-y-1">
           <div className="flex items-center gap-3">
             <h2 className="text-lg sm:text-xl font-semibold text-[var(--color-text-main)] font-display">{month.name}</h2>
             {month.isRunning && (
-              <span className="hidden sm:flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400 bg-cyan-500/10 px-2.5 py-0.5 rounded-full">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 animate-pulse" /> Running
+              <span className="hidden sm:inline-flex items-center text-[10px] font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400 bg-cyan-500/15 px-2.5 py-0.5 rounded-lg">
+                Running
               </span>
             )}
             {!loading && stats && (

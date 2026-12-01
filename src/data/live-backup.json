@@ -495,7 +495,20 @@
     {
       "date": "2026-11-30",
       "line_id": "A",
-      "status": "HOLIDAY"
+      "style": "",
+      "item": "DENIM SHORT",
+      "worker_count": 49,
+      "factory_workers": 46,
+      "contact_op": 3,
+      "extra_columns": {},
+      "per_head_cost": 1780,
+      "total_cost": 87220,
+      "production_qty": 475,
+      "production_dzn": 39.58333333,
+      "cm_per_dzn": 738,
+      "total_income": 29212.5,
+      "net_profit": -58007.5,
+      "status": "ACTIVE"
     },
     {
       "date": "2026-11-01",
@@ -970,7 +983,20 @@
     {
       "date": "2026-11-30",
       "line_id": "B",
-      "status": "HOLIDAY"
+      "style": "",
+      "item": "DENIM SHORT",
+      "worker_count": 49,
+      "factory_workers": 46,
+      "contact_op": 3,
+      "extra_columns": {},
+      "per_head_cost": 1780,
+      "total_cost": 87220,
+      "production_qty": 480,
+      "production_dzn": 40,
+      "cm_per_dzn": 738,
+      "total_income": 29520,
+      "net_profit": -57700,
+      "status": "ACTIVE"
     },
     {
       "date": "2026-11-01",
@@ -1445,7 +1471,20 @@
     {
       "date": "2026-11-30",
       "line_id": "C",
-      "status": "HOLIDAY"
+      "style": "",
+      "item": "LADIES PAJAMA",
+      "worker_count": 15,
+      "factory_workers": 15,
+      "contact_op": 0,
+      "extra_columns": {},
+      "per_head_cost": 1780,
+      "total_cost": 26700,
+      "production_qty": 540,
+      "production_dzn": 45,
+      "cm_per_dzn": 258,
+      "total_income": 11610,
+      "net_profit": -15090,
+      "status": "ACTIVE"
     },
     {
       "date": "2026-11-01",

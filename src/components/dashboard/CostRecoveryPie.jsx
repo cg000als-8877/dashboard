@@ -265,11 +265,11 @@ export function CostRecoveryPie({
             {/* The Glass Canister / Flask Container */}
             <div className="relative w-full max-w-[74px] min-[360px]:max-w-[82px] min-[390px]:max-w-[88px] sm:max-w-[98px] md:max-w-[138px] lg:max-w-[162px] xl:max-w-[185px] 2xl:max-w-[210px] flex flex-col items-center">
               
-              {/* Bottle Neck / Mouth Lip (Round on mobile, beveled square on PC) */}
-              <div className="w-6 min-[360px]:w-7 sm:w-8 md:w-12 lg:w-14 xl:w-16 h-2 sm:h-2.5 md:h-3 lg:h-3.5 xl:h-4 rounded-full md:rounded-lg border border-slate-300/80 dark:border-white/20 bg-slate-200/70 dark:bg-white/10 mx-auto -mb-1 z-10 shadow-xs shrink-0" />
+              {/* Bottle Neck / Mouth Lip (Round on mobile, beveled square on PC - borderless) */}
+              <div className="w-6 min-[360px]:w-7 sm:w-8 md:w-12 lg:w-14 xl:w-16 h-2 sm:h-2.5 md:h-3 lg:h-3.5 xl:h-4 rounded-full md:rounded-lg bg-slate-300/60 dark:bg-white/12 mx-auto -mb-1 z-10 shadow-xs shrink-0" />
 
-              {/* Glass Jar Canister (Round sphere on mobile, taller rectangular flask on PC) */}
-              <div className="relative w-full aspect-square md:aspect-[1/1.18] lg:aspect-[1/1.22] rounded-full md:rounded-2xl lg:rounded-[22px] border border-slate-300/90 dark:border-white/20 bg-slate-100/60 dark:bg-black/35 backdrop-blur-xs overflow-hidden shadow-[inset_0_3px_8px_rgba(255,255,255,0.4),inset_0_-4px_10px_rgba(0,0,0,0.1),0_4px_12px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_3px_10px_rgba(255,255,255,0.18),inset_0_-6px_14px_rgba(0,0,0,0.5),0_6px_20px_rgba(0,0,0,0.35)]">
+              {/* Glass Jar Canister (Round sphere on mobile, taller rectangular flask on PC - borderless refraction) */}
+              <div className="relative w-full aspect-square md:aspect-[1/1.18] lg:aspect-[1/1.22] rounded-full md:rounded-2xl lg:rounded-[22px] bg-slate-200/55 dark:bg-black/35 backdrop-blur-xs overflow-hidden shadow-[inset_0_3px_10px_rgba(255,255,255,0.45),inset_0_-4px_10px_rgba(0,0,0,0.12),0_4px_12px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_3px_10px_rgba(255,255,255,0.18),inset_0_-6px_14px_rgba(0,0,0,0.5),0_6px_20px_rgba(0,0,0,0.35)]">
                 
                 {/* Specular Glass Sheen (Arc on mobile, vertical refraction on PC) */}
                 <div className="absolute top-2 left-2.5 w-[36%] h-[24%] md:w-[12%] md:h-[72%] rounded-full md:rounded-sm -rotate-45 md:rotate-0 bg-gradient-to-b from-white/70 via-white/20 to-transparent dark:from-white/35 dark:via-white/10 dark:to-transparent pointer-events-none z-20" />
@@ -403,14 +403,14 @@ export function CostRecoveryPie({
 
       {/* Card Footer: Hidden on mobile, or when hideFooter is set on PC */}
       {!hideFooter && (
-        <div className="hidden md:flex flex-col items-center text-center w-full mt-3 pt-2 border-t border-[var(--color-border)]/40 shrink-0">
+        <div className="hidden md:flex flex-col items-center text-center w-full mt-3 pt-2 shrink-0">
           <h4 className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-[var(--color-text-secondary)] leading-none text-center">
             Cost Recovery & Margin
           </h4>
           <span className="text-[8px] min-[360px]:text-[8.5px] sm:text-[9.5px] font-semibold text-[var(--color-text-muted)] truncate w-full mt-1">
             {isCovered 
               ? "Factory fully recovered production costs and achieved net profit." 
-              : `Recovered ${Math.round(recoveredPct)}% • ${Math.round(shortfallPct)}% more needed to reach break-even.`}
+              : `Recovered ${Math.round(recoveredPct)}% — ${Math.round(shortfallPct)}% more needed to reach break-even.`}
           </span>
         </div>
       )}

@@ -92,12 +92,12 @@ export default function DashboardLayout({ children }) {
             <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-surface)] to-transparent pointer-events-none"></div>
             <Link href="/" className="flex items-center gap-2 relative z-10 cursor-pointer">
               <div className="flex flex-col">
-                <span className="font-extrabold text-[12px] sm:text-[13px] tracking-wider uppercase bg-clip-text text-transparent bg-gradient-to-r from-[var(--color-text-main)] to-[var(--color-text-muted)] leading-tight whitespace-nowrap [filter:var(--shadow-text)]">
+                <span className="font-black text-[12px] sm:text-[13px] tracking-[0.1em] uppercase text-[var(--color-text-main)] leading-tight whitespace-nowrap [filter:var(--shadow-text)]">
                   BYZID APPARELS PVT LTD
                 </span>
-                <span className="text-[9px] italic text-[var(--color-text-muted)] mt-0.5 flex items-center gap-1 leading-tight">
-                  <span>Last Updated :</span>
-                  <span className="text-[var(--color-primary)] font-medium">{datePart}</span>
+                <span className="text-[9.5px] text-[var(--color-text-muted)] font-medium mt-0.5 flex items-center gap-1 leading-tight">
+                  <span>Updated:</span>
+                  <span className="text-[var(--color-primary)] font-bold">{datePart}</span>
                 </span>
               </div>
             </Link>
@@ -111,15 +111,15 @@ export default function DashboardLayout({ children }) {
                   setIsBurgerOpen(false);
                 }} 
                 className={cn(
-                  "p-1.5 bg-transparent border-0 shadow-none outline-none transition-transform active:scale-90 flex items-center justify-center cursor-pointer",
-                  isMobileMenuOpen 
-                    ? "text-[var(--color-primary)]" 
-                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text-main)]"
+                  "w-9 h-9 rounded-xl border-0 shadow-none outline-none transition-all active:scale-90 flex items-center justify-center cursor-pointer",
+                  isMobileMenuOpen
+                    ? "bg-[var(--color-primary)]/18 text-[var(--color-primary)]"
+                    : "bg-[var(--color-surface)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface-hover)]"
                 )}
                 aria-label="Open Theme Palette"
                 title="Change Visual Theme"
               >
-                <Palette size={19} strokeWidth={2.2} />
+                <Palette size={17} strokeWidth={2.2} />
               </button>
 
               {/* Light / Dark Mode Toggle Button */}
@@ -129,14 +129,14 @@ export default function DashboardLayout({ children }) {
                   setIsBurgerOpen(false);
                   setIsMobileMenuOpen(false);
                 }}
-                className="p-1.5 bg-transparent border-0 shadow-none outline-none text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] transition-transform active:scale-90 flex items-center justify-center cursor-pointer"
+                className="w-9 h-9 rounded-xl bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] border-0 shadow-none outline-none text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] transition-all active:scale-90 flex items-center justify-center cursor-pointer"
                 aria-label="Toggle Light/Dark Mode"
                 title="Toggle Light/Dark Mode"
               >
                 {mode === 'dark' ? (
-                  <Sun size={19} strokeWidth={2.2} className="text-amber-400" />
+                  <Sun size={17} strokeWidth={2.2} className="text-amber-400" />
                 ) : (
-                  <Moon size={19} strokeWidth={2.2} className="text-indigo-600 dark:text-indigo-400" />
+                  <Moon size={17} strokeWidth={2.2} className="text-indigo-600 dark:text-indigo-400" />
                 )}
               </button>
             </div>
@@ -215,7 +215,7 @@ export default function DashboardLayout({ children }) {
                           >
                             <div className="flex items-center gap-2 min-w-0">
                               <span 
-                                className="w-2.5 h-2.5 rounded-full shrink-0 shadow-xs ring-1 ring-black/10 dark:ring-white/20" 
+                                className="w-2.5 h-2.5 rounded-[4px] shrink-0" 
                                 style={{ backgroundColor: t.color }} 
                               />
                               <span className="truncate">{t.name}</span>
@@ -280,14 +280,15 @@ export default function DashboardLayout({ children }) {
         {isBurgerOpen && (
           <>
             <div className="fixed inset-0 z-[90] bg-black/40 backdrop-blur-[2px]" onClick={() => setIsBurgerOpen(false)}></div>
-            <div className="fixed bottom-[calc(72px+env(safe-area-inset-bottom,0px))] right-3 sm:right-4 w-52 bg-[var(--color-bg-card)] border border-[var(--color-border)] rounded-2xl shadow-2xl flex flex-col p-2 animate-[fade-up_0.2s_ease-out_both] z-[100] origin-bottom-right">
+            <div className="fixed bottom-[calc(74px+env(safe-area-inset-bottom,0px))] right-3 sm:right-4 w-56 bg-[var(--color-bg-card)] rounded-2xl shadow-2xl flex flex-col p-2.5 animate-[fade-up_0.2s_ease-out_both] z-[100] origin-bottom-right">
               <p className="text-[9px] font-extrabold uppercase tracking-widest text-[var(--color-text-muted)] mb-2 px-2.5 pt-1.5">
                 Quick Navigation
               </p>
               <div className="space-y-0.5">
                 {[
+                  { name: 'Hourly Tracking', href: '/hourly', icon: Clock },
+                  { name: 'Compare Days', href: '/compare', icon: GitCompare },
                   { name: 'Simulator', href: '/simulator', icon: Ship },
-                  { name: 'Compare', href: '/compare', icon: GitCompare },
                   { name: 'Byzid Profile', href: 'https://baplprofile.vercel.app/', icon: Globe, isExternal: true, color: '#38BDF8' },
                 ].map((item) => {
                   const Icon = item.icon;
@@ -339,7 +340,7 @@ export default function DashboardLayout({ children }) {
               </div>
 
               {/* Screen Zoom Controller: Mobile Only */}
-              <div className="pt-1.5 mt-1 border-t border-[var(--color-border)]/50 px-0.5">
+              <div className="pt-2 mt-1.5 px-0.5">
                 <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-[var(--color-surface)]/70 text-xs">
                   {/* Zoom Out Button (-) */}
                   <button

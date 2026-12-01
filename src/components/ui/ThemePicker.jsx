@@ -31,7 +31,7 @@ export function ThemePicker() {
     <div ref={ref} className="fixed bottom-6 right-6 z-[60] flex flex-col items-end gap-3">
       {/* Popup */}
       {open && (
-        <div className="bg-[var(--color-bg-card)] border border-[var(--color-border)] rounded-2xl shadow-2xl p-3.5 w-64 animate-[fade-up_0.2s_ease-out_both]">
+        <div className="bg-[var(--color-bg-card)] rounded-2xl shadow-2xl p-3.5 w-64 animate-[fade-up_0.2s_ease-out_both]">
           {/* Quick Palettes */}
           <div className="mb-3">
             <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--color-text-muted)] mb-2">Color Palette</p>
@@ -44,14 +44,13 @@ export function ThemePicker() {
                   title={t.label}
                 >
                   <div
-                    className={`w-8 h-8 rounded-full transition-all duration-200 flex items-center justify-center ${
+                    className={`w-8 h-8 rounded-xl transition-all duration-200 flex items-center justify-center ${
                       visualTheme === t.id 
-                        ? 'ring-2 ring-offset-2 ring-offset-[var(--color-bg-card)] scale-110' 
+                        ? 'scale-110 shadow-md' 
                         : 'opacity-60 hover:opacity-100 hover:scale-105'
                     }`}
                     style={{ 
-                      backgroundColor: t.color,
-                      '--tw-ring-color': t.color
+                      backgroundColor: t.color
                     }}
                   >
                     {visualTheme === t.id && <Check size={14} className="text-[#04101A] drop-shadow-md stroke-[3]" />}
@@ -65,7 +64,7 @@ export function ThemePicker() {
           </div>
 
           {/* Background FX Switcher */}
-          <div className="border-t border-[var(--color-border)]/60 pt-2.5 mb-2.5">
+          <div className="pt-2.5 mb-2.5">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--color-text-muted)]">Background Style</span>
               <span className="text-[8px] font-extrabold text-[var(--color-primary)] uppercase">{bgEffect}</span>
@@ -78,10 +77,10 @@ export function ThemePicker() {
                     key={b.id}
                     onClick={() => setBgEffect(b.id)}
                     className={cn(
-                      "py-1 px-1 rounded-md text-[8px] font-bold uppercase tracking-wider text-center transition-all cursor-pointer border",
+                      "py-1 px-1 rounded-md text-[8px] font-bold uppercase tracking-wider text-center transition-all cursor-pointer border-0",
                       isSelected
-                        ? "bg-[var(--color-primary)]/20 text-[var(--color-primary)] border-[var(--color-primary)]/50 shadow-xs"
-                        : "bg-[var(--color-surface)] text-[var(--color-text-muted)] border-[var(--color-border)]/60 hover:text-[var(--color-text-main)] hover:border-[var(--color-primary)]/30"
+                        ? "bg-[var(--color-primary)]/20 text-[var(--color-primary)] shadow-xs"
+                        : "bg-[var(--color-surface)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface-hover)]"
                     )}
                   >
                     {b.tag}
@@ -92,7 +91,7 @@ export function ThemePicker() {
           </div>
           
           {/* Light / Dark Mode Toggle */}
-          <div className="border-t border-[var(--color-border)]/60 pt-2.5">
+          <div className="pt-2.5">
             <button
               onClick={toggleTheme}
               className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-[var(--color-surface-hover)] transition-colors cursor-pointer"
