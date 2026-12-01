@@ -256,20 +256,20 @@ export function CostRecoveryPie({
       `}} />
 
       {/* 3 Animated Glass Liquid Jars Grid */}
-      <div className="grid grid-cols-3 gap-2 min-[360px]:gap-3 sm:gap-4 md:gap-5 lg:gap-6 xl:gap-8 w-full items-end justify-center flex-1 my-auto">
+      <div className="grid grid-cols-3 gap-2 min-[360px]:gap-3 sm:gap-4 md:gap-4 lg:gap-4 xl:gap-5 w-full items-end justify-center flex-1 my-auto">
         {jars.map((item) => (
           <div 
             key={item.id} 
             className="flex flex-col items-center justify-end text-center min-w-0 px-0.5 w-full group"
           >
             {/* The Glass Canister / Flask Container */}
-            <div className="relative w-full max-w-[74px] min-[360px]:max-w-[82px] min-[390px]:max-w-[88px] sm:max-w-[98px] md:max-w-[138px] lg:max-w-[162px] xl:max-w-[185px] 2xl:max-w-[210px] flex flex-col items-center">
+            <div className="relative w-full max-w-[74px] min-[360px]:max-w-[82px] min-[390px]:max-w-[88px] sm:max-w-[98px] md:max-w-[144px] lg:max-w-[172px] xl:max-w-[196px] 2xl:max-w-[216px] flex flex-col items-center">
               
               {/* Bottle Neck / Mouth Lip (Round on mobile, beveled square on PC - borderless) */}
               <div className="w-6 min-[360px]:w-7 sm:w-8 md:w-12 lg:w-14 xl:w-16 h-2 sm:h-2.5 md:h-3 lg:h-3.5 xl:h-4 rounded-full md:rounded-lg bg-slate-300/60 dark:bg-white/12 mx-auto -mb-1 z-10 shadow-xs shrink-0" />
 
-              {/* Glass Jar Canister (Round sphere on mobile, taller rectangular flask on PC - borderless refraction) */}
-              <div className="relative w-full aspect-square md:aspect-[1/1.18] lg:aspect-[1/1.22] rounded-full md:rounded-2xl lg:rounded-[22px] bg-slate-200/55 dark:bg-black/35 backdrop-blur-xs overflow-hidden shadow-[inset_0_3px_10px_rgba(255,255,255,0.45),inset_0_-4px_10px_rgba(0,0,0,0.12),0_4px_12px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_3px_10px_rgba(255,255,255,0.18),inset_0_-6px_14px_rgba(0,0,0,0.5),0_6px_20px_rgba(0,0,0,0.35)]">
+              {/* Glass Jar Canister (Round sphere on mobile, tall sculptural flask on PC - borderless refraction) */}
+              <div className="relative w-full aspect-square md:aspect-[1/1.28] lg:aspect-[1/1.34] rounded-full md:rounded-2xl lg:rounded-[22px] bg-slate-200/55 dark:bg-black/35 backdrop-blur-xs overflow-hidden shadow-[inset_0_3px_10px_rgba(255,255,255,0.45),inset_0_-4px_10px_rgba(0,0,0,0.12),0_4px_12px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_3px_10px_rgba(255,255,255,0.18),inset_0_-6px_14px_rgba(0,0,0,0.5),0_8px_24px_rgba(0,0,0,0.42)]">
                 
                 {/* Specular Glass Sheen (Arc on mobile, vertical refraction on PC) */}
                 <div className="absolute top-2 left-2.5 w-[36%] h-[24%] md:w-[12%] md:h-[72%] rounded-full md:rounded-sm -rotate-45 md:rotate-0 bg-gradient-to-b from-white/70 via-white/20 to-transparent dark:from-white/35 dark:via-white/10 dark:to-transparent pointer-events-none z-20" />
@@ -382,18 +382,18 @@ export function CostRecoveryPie({
               </div>
             </div>
 
-            {/* Label, Value, and Sublabel Underneath (Spacious, elegant breathing room on PC) */}
-            <div className="flex flex-col items-center w-full mt-2.5 sm:mt-3 md:mt-4 lg:mt-5 xl:mt-6">
-              <span className="text-[9.5px] min-[360px]:text-[10px] sm:text-xs md:text-[12px] lg:text-[13.5px] xl:text-[14.5px] font-extrabold uppercase tracking-wider text-[var(--color-text-main)] whitespace-nowrap leading-tight text-center">
+            {/* Label, Value, and Sublabel Underneath (Clean card-free contrast on PC) */}
+            <div className="flex flex-col items-center w-full mt-2.5 sm:mt-3 md:mt-3.5 lg:mt-4 [filter:var(--shadow-text)]">
+              <span className="text-[9.5px] min-[360px]:text-[10px] sm:text-xs md:text-[12px] lg:text-[13px] xl:text-[14px] font-extrabold uppercase tracking-wider text-[var(--color-text-main)] whitespace-nowrap leading-tight text-center">
                 {item.title}
               </span>
               <span className={cn(
-                "text-[11.5px] min-[360px]:text-[12px] sm:text-[13px] md:text-[14px] lg:text-[16px] xl:text-[18px] font-black whitespace-nowrap leading-tight mt-1 md:mt-1.5 lg:mt-2 text-center", 
+                "text-[11.5px] min-[360px]:text-[12px] sm:text-[13px] md:text-[14px] lg:text-[16px] xl:text-[18px] font-black tabular-nums whitespace-nowrap leading-tight mt-1 md:mt-1.5 text-center", 
                 item.valueColor || item.textColor
               )}>
                 {item.valueStr}
               </span>
-              <span className="text-[8.5px] min-[360px]:text-[9px] sm:text-[9.5px] md:text-[10px] lg:text-[11px] xl:text-[12px] uppercase tracking-wider font-bold text-[var(--color-text-muted)] whitespace-nowrap leading-tight mt-0.5 md:mt-1 text-center">
+              <span className="text-[8.5px] min-[360px]:text-[9px] sm:text-[9.5px] md:text-[10px] lg:text-[11px] xl:text-[11.5px] uppercase tracking-wider font-bold text-[var(--color-text-muted)] whitespace-nowrap leading-tight mt-0.5 md:mt-1 text-center">
                 {item.sublabel}
               </span>
             </div>

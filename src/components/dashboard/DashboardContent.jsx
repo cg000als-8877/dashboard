@@ -1707,17 +1707,17 @@ export function DashboardContent({ month, isArchive = false }) {
                   </Card>
                 </div>
 
-                {/* ── DESKTOP/PC VIEW: Wireframe-matched Responsive 3-Column Layout ── */}
+                {/* ── DESKTOP/PC VIEW: Financials (Left) | Production Lines + Actions (Center) | Card-Free Jars (Right) ── */}
                 <div className="hidden md:grid md:grid-cols-12 gap-4 xl:gap-5 relative z-30 px-0 items-stretch">
                   
-                  {/* COLUMN 1 (LEFT): Net Loss Card (Top) + Stacked Income & Cost Cards (Bottom) */}
-                  <div className="md:col-span-12 lg:col-span-4 xl:col-span-4 flex flex-col gap-4 xl:gap-5">
+                  {/* COLUMN 1 (LEFT): Net Loss Card (Top) + Last Day/Avg Card + Stacked Income & Cost Cards (Bottom) */}
+                  <div className="md:col-span-6 lg:col-span-4 xl:col-span-4 flex flex-col gap-3.5 xl:gap-4">
                     
-                    {/* Top Combined Card: Net Loss & Average Daily Loss */}
+                    {/* Top Card: Net Loss */}
                     <Card 
                       hover 
                       data-color={isNetProfit ? 'success' : 'danger'}
-                      className="p-4 sm:p-5 xl:p-6 rounded-2xl transition-all flex flex-col justify-between shadow-sm md:shadow-[0_3px_10px_rgba(0,0,0,0.2),0_1px_3px_rgba(0,0,0,0.12)] md:hover:shadow-[0_6px_16px_rgba(0,0,0,0.25)] border-0 md:border-0 overflow-hidden"
+                      className="p-4 xl:p-5 rounded-2xl transition-all flex flex-col justify-between shadow-sm md:shadow-[0_3px_10px_rgba(0,0,0,0.2),0_1px_3px_rgba(0,0,0,0.12)] md:hover:shadow-[0_6px_16px_rgba(0,0,0,0.25)] border-0 md:border-0 overflow-hidden"
                       style={{
                         backgroundColor: 'var(--color-bg-card)',
                         backgroundImage: isNetProfit 
@@ -1725,7 +1725,6 @@ export function DashboardContent({ month, isArchive = false }) {
                           : 'linear-gradient(135deg, var(--color-bg-card) 55%, rgba(239, 68, 68, 0.12) 100%)'
                       }}
                     >
-                      {/* Top Row: Net Loss Title & Value + Animated Trend Curve */}
                       <div className="flex items-center justify-between gap-2.5">
                         <div className="min-w-0 flex-1">
                           <h3 className="font-bold uppercase tracking-widest text-[var(--color-text-secondary)] leading-none" style={{ fontSize: 'var(--font-pc-card-title)' }}>
@@ -1743,15 +1742,13 @@ export function DashboardContent({ month, isArchive = false }) {
                           </p>
                         </div>
 
-                        {/* Right Side Trend Curve */}
                         <div className="shrink-0 flex items-center justify-center pl-1.5">
                           <AnimatedTrendCurve isProfit={isNetProfit} className="w-11 sm:w-12 xl:w-14 h-8 sm:h-9 xl:h-10" />
                         </div>
                       </div>
 
-                      {/* Bottom Row: Comparing Context (Stroke-free spacing) */}
                       {netComp && (
-                        <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 leading-snug italic pt-2.5" style={{ fontSize: 'var(--font-pc-card-sub)' }}>
+                        <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 leading-snug italic pt-2" style={{ fontSize: 'var(--font-pc-card-sub)' }}>
                           <span className={cn(
                             "font-bold inline-flex items-center gap-0.5 shrink-0 whitespace-nowrap leading-normal",
                             netComp.trend === 'neutral'
@@ -1771,7 +1768,7 @@ export function DashboardContent({ month, isArchive = false }) {
                       )}
                     </Card>
 
-                    {/* Combined Last Day Loss & Average Daily Loss Card (Desktop) */}
+                    {/* Combined Last Day Loss & Average Daily Loss Card */}
                     <Card
                       hover
                       data-color={isLastDayProfit ? 'success' : 'danger'}
@@ -1783,8 +1780,7 @@ export function DashboardContent({ month, isArchive = false }) {
                           : 'linear-gradient(135deg, var(--color-bg-card) 55%, rgba(239, 68, 68, 0.10) 100%)'
                       }}
                     >
-                      <div className="flex flex-col gap-2 xl:gap-2.5 w-full">
-                        {/* Row 1: Last day loss with date & value */}
+                      <div className="flex flex-col gap-2 w-full">
                         {lastDayEntry && (
                           <div className="flex items-center justify-between w-full gap-1.5">
                             <span className="font-semibold text-[var(--color-text-secondary)] whitespace-nowrap" style={{ fontSize: 'var(--font-pc-card-sub)' }}>
@@ -1792,7 +1788,7 @@ export function DashboardContent({ month, isArchive = false }) {
                               <span className="text-[var(--color-text-main)] font-bold">({lastDayDateFormatted})</span>
                             </span>
                             <p className={cn(
-                              "font-black tracking-tight text-sm sm:text-base xl:text-lg 2xl:text-xl leading-none [filter:var(--shadow-text)] whitespace-nowrap shrink-0",
+                              "font-black tracking-tight tabular-nums text-sm sm:text-base xl:text-lg 2xl:text-xl leading-none [filter:var(--shadow-text)] whitespace-nowrap shrink-0",
                               isLastDayProfit ? "text-[var(--color-success)]" : "text-[var(--color-danger)]"
                             )} style={{ fontSize: 'var(--font-pc-amount-metric)' }}>
                               <AnimatedNumber 
@@ -1803,15 +1799,12 @@ export function DashboardContent({ month, isArchive = false }) {
                           </div>
                         )}
 
-
-
-                        {/* Row 2: Average daily loss with average amount */}
                         <div className="flex items-center justify-between w-full gap-1.5">
                           <span className="font-semibold text-[var(--color-text-secondary)] whitespace-nowrap" style={{ fontSize: 'var(--font-pc-card-sub)' }}>
                             {isAvgDailyProfit ? "Avg daily profit" : "Average daily loss"}
                           </span>
                           <p className={cn(
-                            "font-black tracking-tight text-sm sm:text-base xl:text-lg 2xl:text-xl leading-none [filter:var(--shadow-text)] whitespace-nowrap shrink-0",
+                            "font-black tracking-tight tabular-nums text-sm sm:text-base xl:text-lg 2xl:text-xl leading-none [filter:var(--shadow-text)] whitespace-nowrap shrink-0",
                             isAvgDailyProfit ? "text-[var(--color-success)]" : "text-[var(--color-danger)]"
                           )} style={{ fontSize: 'var(--font-pc-amount-metric)' }}>
                             <AnimatedNumber 
@@ -1825,8 +1818,7 @@ export function DashboardContent({ month, isArchive = false }) {
                     </Card>
 
                     {/* Bottom Row: 2 Separate Cards (Total Income & Total Cost) */}
-                    <div className="grid grid-cols-2 gap-4 xl:gap-5 flex-1">
-                      {/* Total Income Card */}
+                    <div className="grid grid-cols-2 gap-3.5 xl:gap-4 flex-1">
                       <Card
                         hover
                         data-color="primary"
@@ -1837,7 +1829,7 @@ export function DashboardContent({ month, isArchive = false }) {
                           <h4 className="font-bold uppercase tracking-wider text-[var(--color-text-muted)] leading-tight truncate" style={{ fontSize: 'var(--font-pc-card-title)' }}>
                             Total Income
                           </h4>
-                          <p className="font-black tracking-tight text-[var(--color-primary)] mt-1 mb-0.5 leading-tight [filter:var(--shadow-text)] truncate" style={{ fontSize: 'var(--font-pc-sub-metric)' }}>
+                          <p className="font-black tracking-tight tabular-nums text-[var(--color-primary)] mt-1 mb-0.5 leading-tight [filter:var(--shadow-text)] truncate" style={{ fontSize: 'var(--font-pc-sub-metric)' }}>
                             <AnimatedNumber value={Math.round(displayStats.totalIncome)} prefix="BDT " />
                           </p>
                         </div>
@@ -1851,7 +1843,6 @@ export function DashboardContent({ month, isArchive = false }) {
                         )}
                       </Card>
 
-                      {/* Total Cost Card */}
                       <Card
                         hover
                         className="p-3 xl:p-4 rounded-2xl flex flex-col justify-between shadow-sm md:shadow-[0_3px_10px_rgba(0,0,0,0.2),0_1px_3px_rgba(0,0,0,0.12)] md:hover:shadow-[0_6px_16px_rgba(0,0,0,0.25)] border-0 md:border-0 transition-all"
@@ -1861,7 +1852,7 @@ export function DashboardContent({ month, isArchive = false }) {
                           <h4 className="font-bold uppercase tracking-wider text-[var(--color-text-muted)] leading-tight truncate" style={{ fontSize: 'var(--font-pc-card-title)' }}>
                             Total Cost
                           </h4>
-                          <p className="font-black tracking-tight text-[var(--color-text-main)] mt-1 mb-0.5 leading-tight [filter:var(--shadow-text)] truncate" style={{ fontSize: 'var(--font-pc-sub-metric)' }}>
+                          <p className="font-black tracking-tight tabular-nums text-[var(--color-text-main)] mt-1 mb-0.5 leading-tight [filter:var(--shadow-text)] truncate" style={{ fontSize: 'var(--font-pc-sub-metric)' }}>
                             <AnimatedNumber value={Math.round(displayStats.totalCost)} prefix="BDT " />
                           </p>
                         </div>
@@ -1878,31 +1869,104 @@ export function DashboardContent({ month, isArchive = false }) {
 
                   </div>
 
-                  {/* COLUMN 2 (MIDDLE): Cost Recovery 3-Donut Card + Reports CTA Card (PC View) */}
-                  <div className="md:col-span-6 lg:col-span-4 xl:col-span-4 flex flex-col gap-4 xl:gap-5">
-                    {/* Top: Shortened Jar Card */}
+                  {/* COLUMN 2 (CENTER): Production Lines Card + Reports CTA Row Underneath */}
+                  <div className="md:col-span-6 lg:col-span-4 xl:col-span-4 flex flex-col gap-3.5 xl:gap-4">
                     <Card
                       hover
-                      data-color={displayStats.totalIncome >= displayStats.totalCost ? "success" : "primary"}
-                      className="p-4 sm:p-5 md:p-5 lg:p-6 xl:p-6 rounded-2xl flex flex-col justify-center items-center shadow-sm md:shadow-[0_3px_10px_rgba(0,0,0,0.2),0_1px_3px_rgba(0,0,0,0.12)] md:hover:shadow-[0_6px_16px_rgba(0,0,0,0.25)] border-0 md:border-0 relative overflow-hidden transition-all flex-1 w-full"
+                      className="p-4 xl:p-5 rounded-2xl shadow-sm md:shadow-[0_3px_10px_rgba(0,0,0,0.2),0_1px_3px_rgba(0,0,0,0.12)] md:hover:shadow-[0_6px_16px_rgba(0,0,0,0.25)] border-0 md:border-0 flex flex-col justify-between transition-all flex-1"
                       style={{ backgroundColor: 'var(--color-bg-card)' }}
                     >
-                      {/* 3 Large Donuts Fulfilling the Center of the Card */}
-                      <div className="w-full flex-1 flex flex-col justify-center items-center py-1 sm:py-2 my-auto">
-                        <CostRecoveryPie
-                          percentage={recoveryPercent}
-                          isProfitable={displayStats.totalIncome >= displayStats.totalCost}
-                          totalIncome={displayStats.totalIncome}
-                          totalCost={displayStats.totalCost}
-                          netProfit={displayStats.netProfit}
-                          hideFooter={true}
-                          className="w-full my-auto"
-                        />
+                      {/* Header Row: Title & Active Lines Counter */}
+                      <div className="w-full flex items-baseline justify-between gap-2 text-left">
+                        <div className="min-w-0">
+                          <h4 className="font-bold uppercase tracking-widest text-[var(--color-text-secondary)] leading-none" style={{ fontSize: 'var(--font-pc-card-title)' }}>
+                            Production Lines
+                          </h4>
+                          <p className="text-[var(--color-text-muted)] font-medium mt-1 truncate" style={{ fontSize: 'var(--font-pc-card-sub)' }}>
+                            Active floor output & loss share
+                          </p>
+                        </div>
+                        <p className="font-black text-[var(--color-text-main)] tracking-tight tabular-nums leading-none shrink-0 [filter:var(--shadow-text)]" style={{ fontSize: 'var(--font-pc-sub-metric)' }}>
+                          <AnimatedNumber value={actLinesCount} /> of <AnimatedNumber value={totLinesCount} /> <span className="text-xs xl:text-sm font-bold text-[var(--color-primary)] uppercase ml-0.5">Active</span>
+                        </p>
+                      </div>
+
+                      {/* Lines Badges List: Proportional Loss Share Fill (Compact, zero wasted gap) */}
+                      <div className="flex flex-col gap-2 xl:gap-2.5 flex-1 justify-center my-auto pt-2.5">
+                        {renderedActiveLines.map((lineId) => {
+                          const lineData = currentActiveLines?.find(l => l.id?.toUpperCase() === lineId);
+                          const itemDesc = (lineData?.items && lineData.items.length > 0 ? lineData.items.join(', ') : null) || lineData?.item || lineData?.lastActiveDay?.item || lineData?.today?.item || DEFAULT_LINE_ITEMS[lineId] || 'Polo Shirt';
+                          const workers = lineData?.lastDay?.worker_count || lineData?.averageWorkers || 0;
+                          const output = lineData?.totalProduction || 0;
+                          const lineLoss = getLineLoss(lineData);
+                          const lossRatio = maxLineLoss > 0 ? Math.min(1, Math.max(0, lineLoss / maxLineLoss)) : 0;
+                          const activeBreakdown = lineData?.itemBreakdown?.filter(ib => (ib.qty || 0) > 0) || [];
+                          const hasMultipleItems = activeBreakdown.length > 1;
+
+                          const fillStop = Math.round(28 + lossRatio * 68);
+                          const peakAlpha = (0.08 + Math.pow(lossRatio, 1.35) * 0.24).toFixed(3);
+                          const midAlpha = (parseFloat(peakAlpha) * 0.45).toFixed(3);
+
+                          return (
+                            <div
+                              key={lineId}
+                              className="flex items-center justify-between gap-2.5 p-2.5 xl:px-3 xl:py-2.5 rounded-xl transition-all relative overflow-hidden"
+                              style={{
+                                backgroundColor: 'var(--color-surface)',
+                                backgroundImage: lineLoss > 0
+                                  ? `linear-gradient(270deg, rgba(239, 68, 68, ${peakAlpha}) 0%, rgba(239, 68, 68, ${midAlpha}) ${Math.round(fillStop * 0.55)}%, rgba(239, 68, 68, 0) ${fillStop}%)`
+                                  : 'linear-gradient(270deg, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0) 60%)'
+                              }}
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                <div className="w-8 h-8 rounded-xl flex items-center justify-center text-xs xl:text-sm font-black shrink-0 tracking-tight bg-[var(--color-primary)]/15 text-[var(--color-primary)]">
+                                  {lineId}
+                                </div>
+
+                                <div className="min-w-0 flex-1">
+                                  <span className="font-bold text-[var(--color-text-main)] truncate block leading-tight" style={{ fontSize: 'var(--font-pc-line-title)' }}>
+                                    Line {lineId}
+                                  </span>
+                                  <p className="font-medium text-[var(--color-text-muted)] truncate leading-tight mt-0.5" style={{ fontSize: 'var(--font-pc-line-items)' }}>
+                                    {hasMultipleItems ? (
+                                      activeBreakdown.map((ib, idx) => (
+                                        <span key={ib.name}>
+                                          {idx > 0 && ", "}
+                                          <span className="font-bold text-[var(--color-text-secondary)]">{ib.qty.toLocaleString()}</span>{" "}
+                                          <span>{toTitleCase(ib.name)}</span>
+                                        </span>
+                                      ))
+                                    ) : (
+                                      toTitleCase(itemDesc)
+                                    )}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="text-right shrink-0 pl-1.5">
+                                <span 
+                                  className="font-black text-[var(--color-text-main)] tabular-nums block leading-tight whitespace-nowrap"
+                                  style={{ fontSize: 'var(--font-pc-line-pcs)' }}
+                                  title={hasMultipleItems ? activeBreakdown.map(ib => `${ib.qty.toLocaleString()} ${toTitleCase(ib.name)}`).join(', ') + ` (Total: ${totalProd.toLocaleString()} pcs)` : undefined}
+                                >
+                                  {output > 0 ? (
+                                    <AnimatedNumber value={output} />
+                                  ) : (
+                                    <><AnimatedNumber value={workers} /> w</>
+                                  )}
+                                </span>
+                                <span className="text-[9px] xl:text-[10px] text-[var(--color-text-muted)] uppercase font-semibold block leading-none mt-0.5 whitespace-nowrap">
+                                  {hasMultipleItems ? 'total pcs' : 'pcs'}
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     </Card>
 
-                    {/* Bottom Row: 2 Separate Action Cards (Print Daily Report & 1 Click Copy Report) side by side (PC View Only) */}
-                    <div className="grid grid-cols-2 gap-4 xl:gap-5 relative" ref={pcDatePickerRef}>
+                    {/* Bottom Row: 2 Separate Action Cards (Print Daily Report & 1 Click Copy Report) */}
+                    <div className="grid grid-cols-2 gap-3.5 xl:gap-4 relative" ref={pcDatePickerRef}>
                       {/* Card 1: Print Daily Report */}
                       <button
                         type="button"
@@ -1984,101 +2048,17 @@ export function DashboardContent({ month, isArchive = false }) {
                     </div>
                   </div>
 
-                  {/* COLUMN 3 (RIGHT): Production Lines Card */}
-                  <div className="md:col-span-6 lg:col-span-4 xl:col-span-4 flex flex-col">
-                    <Card
-                      hover
-                      className="p-4 sm:p-5 xl:p-6 rounded-2xl shadow-sm md:shadow-[0_3px_10px_rgba(0,0,0,0.2),0_1px_3px_rgba(0,0,0,0.12)] md:hover:shadow-[0_6px_16px_rgba(0,0,0,0.25)] border-0 md:border-0 flex flex-col justify-between transition-all h-full"
-                      style={{ backgroundColor: 'var(--color-bg-card)' }}
-                    >
-                      {/* Header Row: Title & Active Lines Counter */}
-                      <div className="w-full text-left">
-                        <h4 className="font-bold uppercase tracking-widest text-[var(--color-text-secondary)] leading-none" style={{ fontSize: 'var(--font-pc-card-title)' }}>
-                          Production Lines
-                        </h4>
-                        <p className="font-black text-[var(--color-text-main)] tracking-tight tabular-nums mt-1.5 leading-none [filter:var(--shadow-text)]" style={{ fontSize: 'var(--font-pc-hero-metric)' }}>
-                          <AnimatedNumber value={actLinesCount} /> of <AnimatedNumber value={totLinesCount} /> <span className="text-sm sm:text-base xl:text-lg font-bold text-[var(--color-primary)] uppercase ml-0.5">Active</span>
-                        </p>
-                        <p className="text-[var(--color-text-muted)] font-medium mt-1 truncate" style={{ fontSize: 'var(--font-pc-card-sub)' }}>
-                          Active floor output & loss share
-                        </p>
-                      </div>
-
-                      {/* Lines Badges List: Proportional Loss Share Fill (Borderless, Calm Tonal Line Pills) */}
-                      <div className="flex flex-col gap-2.5 xl:gap-3 flex-1 justify-around my-auto py-2">
-                        {renderedActiveLines.map((lineId) => {
-                          const lineData = currentActiveLines?.find(l => l.id?.toUpperCase() === lineId);
-                          const itemDesc = (lineData?.items && lineData.items.length > 0 ? lineData.items.join(', ') : null) || lineData?.item || lineData?.lastActiveDay?.item || lineData?.today?.item || DEFAULT_LINE_ITEMS[lineId] || 'Polo Shirt';
-                          const workers = lineData?.lastDay?.worker_count || lineData?.averageWorkers || 0;
-                          const output = lineData?.totalProduction || 0;
-                          const lineLoss = getLineLoss(lineData);
-                          const lossRatio = maxLineLoss > 0 ? Math.min(1, Math.max(0, lineLoss / maxLineLoss)) : 0;
-                          const activeBreakdown = lineData?.itemBreakdown?.filter(ib => (ib.qty || 0) > 0) || [];
-                          const hasMultipleItems = activeBreakdown.length > 1;
-
-                          const fillStop = Math.round(28 + lossRatio * 68);
-                          const peakAlpha = (0.08 + Math.pow(lossRatio, 1.35) * 0.24).toFixed(3);
-                          const midAlpha = (parseFloat(peakAlpha) * 0.45).toFixed(3);
-
-                          return (
-                            <div
-                              key={lineId}
-                              className="flex items-center justify-between gap-3 p-2.5 xl:p-3 rounded-xl transition-all relative overflow-hidden"
-                              style={{
-                                backgroundColor: 'var(--color-surface)',
-                                backgroundImage: lineLoss > 0
-                                  ? `linear-gradient(270deg, rgba(239, 68, 68, ${peakAlpha}) 0%, rgba(239, 68, 68, ${midAlpha}) ${Math.round(fillStop * 0.55)}%, rgba(239, 68, 68, 0) ${fillStop}%)`
-                                  : 'linear-gradient(270deg, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0) 60%)'
-                              }}
-                            >
-                              <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                                {/* Line Letter Pill (Calm Tonal Container instead of Stark White) */}
-                                <div className="w-8 h-8 xl:w-9 xl:h-9 rounded-xl flex items-center justify-center text-xs xl:text-sm font-black shrink-0 tracking-tight bg-[var(--color-primary)]/15 text-[var(--color-primary)]">
-                                  {lineId}
-                                </div>
-
-                                {/* Line Info */}
-                                <div className="min-w-0 flex-1">
-                                  <span className="font-bold text-[var(--color-text-main)] truncate block leading-tight" style={{ fontSize: 'var(--font-pc-line-title)' }}>
-                                    Line {lineId}
-                                  </span>
-                                  <p className="font-medium text-[var(--color-text-muted)] truncate leading-tight mt-0.5" style={{ fontSize: 'var(--font-pc-line-items)' }}>
-                                    {hasMultipleItems ? (
-                                      activeBreakdown.map((ib, idx) => (
-                                        <span key={ib.name}>
-                                          {idx > 0 && ", "}
-                                          <span className="font-bold text-[var(--color-text-secondary)]">{ib.qty.toLocaleString()}</span>{" "}
-                                          <span>{toTitleCase(ib.name)}</span>
-                                        </span>
-                                      ))
-                                    ) : (
-                                      toTitleCase(itemDesc)
-                                    )}
-                                  </p>
-                                </div>
-                              </div>
-
-                              <div className="text-right shrink-0 pl-1.5">
-                                <span 
-                                  className="font-black text-[var(--color-text-main)] block leading-tight whitespace-nowrap"
-                                  style={{ fontSize: 'var(--font-pc-line-pcs)' }}
-                                  title={hasMultipleItems ? activeBreakdown.map(ib => `${ib.qty.toLocaleString()} ${toTitleCase(ib.name)}`).join(', ') + ` (Total: ${output.toLocaleString()} pcs)` : undefined}
-                                >
-                                  {output > 0 ? (
-                                    <AnimatedNumber value={output} />
-                                  ) : (
-                                    <><AnimatedNumber value={workers} /> w</>
-                                  )}
-                                </span>
-                                <span className="text-[9px] xl:text-[10px] text-[var(--color-text-muted)] uppercase font-semibold block leading-none mt-0.5 whitespace-nowrap">
-                                  {hasMultipleItems ? 'total pcs' : 'pcs'}
-                                </span>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </Card>
+                  {/* COLUMN 3 (RIGHT): Card-Free Liquid Jars & Labels Floating Directly on Canvas */}
+                  <div className="md:col-span-12 lg:col-span-4 xl:col-span-4 flex flex-col justify-center items-center px-1 lg:px-2">
+                    <CostRecoveryPie
+                      percentage={recoveryPercent}
+                      isProfitable={displayStats.totalIncome >= displayStats.totalCost}
+                      totalIncome={displayStats.totalIncome}
+                      totalCost={displayStats.totalCost}
+                      netProfit={displayStats.netProfit}
+                      hideFooter={true}
+                      className="w-full"
+                    />
                   </div>
 
                 </div>

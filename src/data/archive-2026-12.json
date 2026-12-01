@@ -35,9 +35,9 @@
       "total_cost": 99680,
       "production_qty": 1000,
       "production_dzn": 83.33333333,
-      "cm_per_dzn": 950,
-      "total_income": 79166.66667,
-      "net_profit": -20513.33333,
+      "cm_per_dzn": 738,
+      "total_income": 61500,
+      "net_profit": -38180,
       "status": "ACTIVE"
     },
     {
@@ -203,9 +203,9 @@
       "total_cost": 99680,
       "production_qty": 1000,
       "production_dzn": 83.33333333,
-      "cm_per_dzn": 950,
-      "total_income": 79166.66667,
-      "net_profit": -20513.33333,
+      "cm_per_dzn": 738,
+      "total_income": 61500,
+      "net_profit": -38180,
       "status": "ACTIVE"
     },
     {
