@@ -30,7 +30,7 @@ const navItems = [
 
 export default function DashboardLayout({ children }) {
   const pathname = usePathname();
-  const { dailyTrends } = useKpiData();
+  const { dailyTrends } = useKpiData('live');
   const { selectedMonth, setSelectedMonth } = useMonth();
   const { 
     visualTheme, 
@@ -51,7 +51,7 @@ export default function DashboardLayout({ children }) {
   const { isBarsHidden } = useIdle();
   const isHidden = isBarsHidden && !isMobileMenuOpen && !isBurgerOpen;
 
-  let datePart = 'November 1st, 2026';
+  let datePart = null;
   if (dailyTrends && dailyTrends.length > 0) {
     try {
       const endDate = dailyTrends[dailyTrends.length - 1]?.date;
@@ -59,7 +59,7 @@ export default function DashboardLayout({ children }) {
         datePart = format(parseISO(endDate), 'MMMM do, yyyy');
       }
     } catch (e) {
-      datePart = 'November 1st, 2026';
+      datePart = null;
     }
   }
 
@@ -96,8 +96,14 @@ export default function DashboardLayout({ children }) {
                   BYZID APPARELS PVT LTD
                 </span>
                 <span className="text-[9.5px] text-[var(--color-text-muted)] font-medium mt-0.5 flex items-center gap-1 leading-tight">
-                  <span>Updated:</span>
-                  <span className="text-[var(--color-primary)] font-bold">{datePart}</span>
+                  {datePart ? (
+                    <>
+                      <span>Updated:</span>
+                      <span className="text-[var(--color-primary)] font-bold">{datePart}</span>
+                    </>
+                  ) : (
+                    <span>Loading data</span>
+                  )}
                 </span>
               </div>
             </Link>

@@ -106,7 +106,7 @@ export default function Sidebar({ onClose }) {
     }
   }, [pathname]);
 
-  let updateDate = 'November 1st, 2026';
+  let updateDate = null;
   if (dailyTrends && dailyTrends.length > 0) {
     try {
       const endDate = dailyTrends[dailyTrends.length - 1]?.date;
@@ -114,7 +114,7 @@ export default function Sidebar({ onClose }) {
         updateDate = format(parseISO(endDate), 'MMMM do, yyyy');
       }
     } catch (e) {
-      updateDate = 'November 1st, 2026';
+      updateDate = null;
     }
   }
 
@@ -466,7 +466,7 @@ export default function Sidebar({ onClose }) {
             <div className="space-y-1.5 pt-1">
               <div className="px-1 flex items-center justify-between text-[8.5px] text-[var(--color-text-muted)] tracking-wider">
                 <span className="italic">Last Updated:</span>
-                <span className="text-[var(--color-primary)] font-semibold not-italic">{updateDate || 'November 1st, 2026'}</span>
+                <span className="text-[var(--color-primary)] font-semibold not-italic">{updateDate || 'Loading data'}</span>
               </div>
               <div className="px-2.5 py-2 rounded-xl bg-[var(--color-surface)]/80 flex items-center justify-between transition-colors cursor-default">
                 <div className="flex items-center gap-2">

@@ -222,11 +222,10 @@ export function LineDetailsContent({
       )}
 
       {isEmbed && hideEmbedDivider && (
-        <div className="flex md:hidden items-center justify-between gap-3 mb-3 pt-1">
-          <div className="flex items-center gap-2">
-            <div className="h-3.5 w-1.5 bg-[var(--color-primary)] rounded-full shadow-[0_0_8px_var(--color-primary)]"></div>
-            <h2 className="text-xs sm:text-sm md:text-base font-black tracking-tight uppercase text-[var(--color-text-main)]">Line {safeId} Telemetry Details</h2>
-          </div>
+        <div className="flex items-center justify-between gap-3 mb-3 md:mb-4 pt-1">
+          <h2 className="text-xs sm:text-sm md:text-base font-black tracking-wider uppercase text-[var(--color-text-secondary)]">
+            Line {safeId} Telemetry Details
+          </h2>
           <DensitySwitcher value={density} onChange={setDensity} />
         </div>
       )}

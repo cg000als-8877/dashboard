@@ -68,7 +68,7 @@ const BG_OPTIONS = [
 
 export default function TopNavbar() {
   const pathname = usePathname();
-  const { dailyTrends, lines } = useKpiData();
+  const { dailyTrends, lines } = useKpiData('live');
   const { 
     visualTheme, 
     setVisualTheme, 
@@ -131,7 +131,7 @@ export default function TopNavbar() {
   const currentThemeLabel = THEME_OPTIONS.find(t => t.id === visualTheme)?.label || 'B&W';
   const currentBgLabel = BG_OPTIONS.find(b => b.id === bgEffect)?.label || 'Starlight';
 
-  let updateDate = 'November 1st, 2026';
+  let updateDate = 'Loading data';
   if (dailyTrends && dailyTrends.length > 0) {
     try {
       const endDate = dailyTrends[dailyTrends.length - 1]?.date;
@@ -139,7 +139,7 @@ export default function TopNavbar() {
         updateDate = format(parseISO(endDate), 'MMM do, yyyy');
       }
     } catch {
-      updateDate = 'November 1st, 2026';
+      updateDate = 'Loading data';
     }
   }
 

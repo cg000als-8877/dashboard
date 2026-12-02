@@ -1947,7 +1947,7 @@ export function DashboardContent({ month, isArchive = false }) {
                                 <span 
                                   className="font-black text-[var(--color-text-main)] tabular-nums block leading-tight whitespace-nowrap"
                                   style={{ fontSize: 'var(--font-pc-line-pcs)' }}
-                                  title={hasMultipleItems ? activeBreakdown.map(ib => `${ib.qty.toLocaleString()} ${toTitleCase(ib.name)}`).join(', ') + ` (Total: ${totalProd.toLocaleString()} pcs)` : undefined}
+                                  title={hasMultipleItems ? activeBreakdown.map(ib => `${ib.qty.toLocaleString()} ${toTitleCase(ib.name)}`).join(', ') + ` (Total: ${output.toLocaleString()} pcs)` : undefined}
                                 >
                                   {output > 0 ? (
                                     <AnimatedNumber value={output} />
