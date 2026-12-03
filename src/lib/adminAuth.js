@@ -16,7 +16,7 @@ function getSessionSecret() {
 }
 
 export function getAllowedAdminEmails() {
-  const raw = process.env.ADMIN_ALLOWED_EMAILS || 'fforforhad@gmail.com';
+  const raw = process.env.ADMIN_ALLOWED_EMAILS || 'fforforhad@gmail.com,doizia@gmail.com';
   return raw
     .split(',')
     .map((e) => e.trim().toLowerCase())

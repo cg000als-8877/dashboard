@@ -10,6 +10,10 @@ import {
   notifyIfNewProductionDate,
 } from '@/lib/liveDataService';
 import {
+  reconcileGoogleSheetWithFirestore,
+  syncRecordsToGoogleSheet,
+} from '@/lib/googleSheetsSync';
+import {
   DEFAULT_LINES,
   LINE_IDS,
   buildEmptyMonthScaffold,
@@ -87,49 +91,18 @@ async function loadMonthPayload(month) {
   };
 }
 
-function shiftMonthString(monthStr, delta) {
-  const [yStr, mStr] = monthStr.split('-');
-  const d = new Date(Date.UTC(parseInt(yStr, 10), parseInt(mStr, 10) - 1 + delta, 1));
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
-}
-
-async function findLastActiveByLineBeforeMonth(targetMonth, maxMonthsBack = 12) {
-  const found = {};
-  for (let i = 1; i <= maxMonthsBack; i++) {
-    const prevMonth = shiftMonthString(targetMonth, -i);
-    const payload = await loadMonthPayload(prevMonth);
-    const rows = Array.isArray(payload?.dailyProduction) ? payload.dailyProduction : [];
-    for (const lineId of LINE_IDS) {
-      if (found[lineId]) continue;
-      const lineActive = rows
-        .filter((r) => r.line_id === lineId && r.status === 'ACTIVE' && r.date)
-        .sort((a, b) => b.date.localeCompare(a.date));
-      if (lineActive.length > 0) {
-        found[lineId] = lineActive[0];
-      }
-    }
-    if (LINE_IDS.every((id) => Boolean(found[id]))) break;
-  }
-  return found;
-}
-
-async function applySkippedGapHolidays({ rows, month, lineId, submittedDate }) {
+function applySkippedGapHolidays({ rows, lineId, submittedDate }) {
   const sameMonthActiveBefore = rows
     .filter((r) => r.line_id === lineId && r.status === 'ACTIVE' && r.date && r.date < submittedDate)
     .sort((a, b) => b.date.localeCompare(a.date));
 
-  let gapStartExclusive = sameMonthActiveBefore[0]?.date || null;
-
+  const gapStartExclusive = sameMonthActiveBefore[0]?.date || null;
   if (!gapStartExclusive) {
-    // Check up to 12 prior months to see if any active day existed before this month
-    const priorByLine = await findLastActiveByLineBeforeMonth(month, 12);
-    if (!priorByLine[lineId]) {
-      return rows;
-    }
-    gapStartExclusive = `${month}-00`;
+    return { rows, gapRecords: [] };
   }
 
-  return rows.map((row) => {
+  const gapRecords = [];
+  const nextRows = rows.map((row) => {
     if (
       row.line_id === lineId &&
       row.date &&
@@ -137,15 +110,19 @@ async function applySkippedGapHolidays({ rows, month, lineId, submittedDate }) {
       row.date < submittedDate &&
       row.status !== 'ACTIVE'
     ) {
-      return {
+      const holRec = {
         date: row.date,
         line_id: lineId,
         status: 'HOLIDAY',
         explicit_holiday: true,
       };
+      gapRecords.push(holRec);
+      return holRec;
     }
     return row;
   });
+
+  return { rows: nextRows, gapRecords };
 }
 
 export async function GET(request) {
@@ -161,8 +138,20 @@ export async function GET(request) {
     const targetMonth =
       monthParam && /^\d{4}-\d{2}$/.test(monthParam) ? monthParam : runningMonth;
 
+    if (db && (!monthParam || targetMonth === runningMonth)) {
+      try {
+        const reconciled = await reconcileGoogleSheetWithFirestore(db, {
+          notifyFn: notifyIfNewProductionDate,
+        });
+        if (reconciled?.changed) {
+          invalidateLiveCache(reconciled.month);
+        }
+      } catch (syncErr) {
+        console.warn('GET /api/admin/daily sheet reconcile warning:', syncErr.message);
+      }
+    }
+
     const monthPayload = await loadMonthPayload(targetMonth);
-    const lastActiveByLine = await findLastActiveByLineBeforeMonth(targetMonth, 12);
 
     return NextResponse.json(
       {
@@ -172,7 +161,6 @@ export async function GET(request) {
           lines: monthPayload.lines,
           dailyProduction: monthPayload.dailyProduction,
         },
-        lastActiveByLine,
         source: monthPayload.source,
         updatedAt: monthPayload.updatedAt,
         updatedBy: monthPayload.updatedBy,
@@ -185,7 +173,14 @@ export async function GET(request) {
   }
 }
 
-async function persistMonthRows({ month, existingLines, updatedRows, email, notify = false }) {
+async function persistMonthRows({
+  month,
+  existingLines,
+  updatedRows,
+  email,
+  notify = false,
+  recordsToSyncToSheet = [],
+}) {
   const linesList =
     Array.isArray(existingLines) && existingLines.length >= 4
       ? existingLines
@@ -231,6 +226,16 @@ async function persistMonthRows({ month, existingLines, updatedRows, email, noti
     // Ignore disk write failure on read-only hosts
   }
 
+  let sheetSync = null;
+  if (Array.isArray(recordsToSyncToSheet) && recordsToSyncToSheet.length > 0) {
+    try {
+      sheetSync = await syncRecordsToGoogleSheet(recordsToSyncToSheet, db);
+    } catch (sheetErr) {
+      console.warn('Google Sheet write-back failed:', sheetErr.message);
+      sheetSync = { synced: false, error: sheetErr.message };
+    }
+  }
+
   invalidateLiveCache(nextRunningMonth);
   const notification = notify ? await notifyIfNewProductionDate(updatedRows) : null;
 
@@ -239,6 +244,7 @@ async function persistMonthRows({ month, existingLines, updatedRows, email, noti
     runningMonth: nextRunningMonth,
     monthData: cleanPayload,
     updatedAt: nowIso,
+    sheetSync,
     notification,
   };
 }
@@ -279,14 +285,16 @@ export async function POST(request) {
     );
 
     let mergedRows = [...filteredRows, ...newDayRows];
+    const allGapRecords = [];
     for (const rec of newDayRows) {
       if (rec.status === 'ACTIVE') {
-        mergedRows = await applySkippedGapHolidays({
+        const applied = applySkippedGapHolidays({
           rows: mergedRows,
-          month,
           lineId: rec.line_id,
           submittedDate: date,
         });
+        mergedRows = applied.rows;
+        allGapRecords.push(...applied.gapRecords);
       }
     }
 
@@ -302,6 +310,7 @@ export async function POST(request) {
       updatedRows,
       email: session.email,
       notify,
+      recordsToSyncToSheet: [...newDayRows, ...allGapRecords],
     });
 
     return NextResponse.json({
@@ -349,13 +358,15 @@ export async function PATCH(request) {
 
     const updatedRecord = computeLineRecord(date, safeLineId, entry || {});
     let mergedRows = [...filteredRows, updatedRecord];
+    let gapRecords = [];
     if (updatedRecord.status === 'ACTIVE') {
-      mergedRows = await applySkippedGapHolidays({
+      const applied = applySkippedGapHolidays({
         rows: mergedRows,
-        month,
         lineId: safeLineId,
         submittedDate: date,
       });
+      mergedRows = applied.rows;
+      gapRecords = applied.gapRecords;
     }
     const updatedRows = mergedRows.sort((a, b) => {
       const lineDiff = (a.line_id || '').localeCompare(b.line_id || '');
@@ -369,6 +380,7 @@ export async function PATCH(request) {
       updatedRows,
       email: session.email,
       notify: Boolean(notify),
+      recordsToSyncToSheet: [updatedRecord, ...gapRecords],
     });
 
     return NextResponse.json({
@@ -434,6 +446,7 @@ export async function DELETE(request) {
       updatedRows,
       email: session.email,
       notify: false,
+      recordsToSyncToSheet: [clearedRecord],
     });
 
     return NextResponse.json({

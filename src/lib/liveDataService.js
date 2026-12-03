@@ -171,10 +171,25 @@ export async function getLiveProductionData(forceRefresh = false) {
     };
   }
 
-  // Check if Firestore is the active live data backend
+  // Reconcile live Google Sheet <-> Firestore so edits on either side appear seamlessly
   try {
     const { db } = await import('@/lib/firebase');
     if (db) {
+      try {
+        const { reconcileGoogleSheetWithFirestore } = await import('@/lib/googleSheetsSync');
+        const synced = await reconcileGoogleSheetWithFirestore(db, {
+          notifyFn: notifyIfNewProductionDate,
+        });
+        if (synced?.payload && synced?.month) {
+          cachedRunningMonth = synced.month;
+          cachedLivePayload = synced.payload;
+          lastLiveFetchTime = Date.now();
+          return { payload: synced.payload, runningMonth: synced.month };
+        }
+      } catch (syncErr) {
+        console.warn('Google Sheet two-way reconcile skipped:', syncErr.message);
+      }
+
       const liveMeta = await db.collection('system_meta').doc('live_state').get();
       if (liveMeta.exists && liveMeta.data()?.source === 'firestore' && liveMeta.data()?.runningMonth) {
         const fsRunningMonth = liveMeta.data().runningMonth;

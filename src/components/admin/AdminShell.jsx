@@ -3,9 +3,11 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Eye, EyeOff, Check } from 'lucide-react';
+import { Eye, EyeOff, Check, LogOut, Home } from 'lucide-react';
 import { cn } from '@/components/layout/Sidebar';
 import { Card } from '@/components/ui/Card';
+import { clearKpiClientCache } from '@/utils/useKpiData';
+import { useIdle } from '@/components/providers/IdleProvider';
 
 const BACKEND_TABS = [
   { label: 'Data Entry', href: '/admin' },
@@ -15,8 +17,10 @@ const BACKEND_TABS = [
 
 export function AdminShell({ children }) {
   const pathname = usePathname();
+  const { isBarsHidden } = useIdle();
   const [authLoading, setAuthLoading] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
+  const [adminEmail, setAdminEmail] = useState('');
 
   const [loginEmail, setLoginEmail] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -39,6 +43,7 @@ export function AdminShell({ children }) {
         if (json?.authenticated) {
           if (active) {
             setAuthenticated(true);
+            setAdminEmail(json?.email || '');
           }
           return;
         }
@@ -59,6 +64,7 @@ export function AdminShell({ children }) {
             }
             if (active) {
               setAuthenticated(true);
+              setAdminEmail(restoreJson.email || '');
             }
             return;
           }
@@ -69,6 +75,7 @@ export function AdminShell({ children }) {
 
         if (active) {
           setAuthenticated(false);
+          setAdminEmail('');
         }
       } catch {
         if (active) setAuthenticated(false);
@@ -108,6 +115,7 @@ export function AdminShell({ children }) {
         }
       }
       setAuthenticated(true);
+      setAdminEmail(json.email || loginEmail);
       setLoginPassword('');
     } catch {
       setLoginError('Network error while signing in.');
@@ -116,12 +124,21 @@ export function AdminShell({ children }) {
     }
   };
 
+  const handleSignOut = async () => {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('ba_admin_persist_token');
+    }
+    await fetch('/api/admin/auth', { method: 'DELETE' }).catch(() => {});
+    setAuthenticated(false);
+    setAdminEmail('');
+  };
+
   if (authLoading) {
     return (
-      <div className="min-h-[calc(100dvh-140px)] flex items-center justify-center px-4">
-        <Card className="p-8 text-center max-w-md w-full">
-          <p className="text-xs font-bold uppercase tracking-widest text-[var(--color-text-secondary)]">
-            Checking Session
+      <div className="min-h-[calc(100dvh-160px)] -mx-2.5 sm:mx-0 flex items-center justify-center py-4">
+        <Card className="w-full sm:max-w-md p-6 text-center shadow-sm">
+          <p className="text-xs font-medium text-[var(--color-text-muted)]">
+            Checking session
           </p>
         </Card>
       </div>
@@ -130,17 +147,14 @@ export function AdminShell({ children }) {
 
   if (!authenticated) {
     return (
-      <div className="min-h-[calc(100dvh-140px)] md:min-h-[calc(100dvh-100px)] flex items-center justify-center px-4 py-6">
-        <Card className="w-full max-w-md p-6 sm:p-8 shadow-xl">
-          <div className="mb-6 text-center">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-primary)] mb-1">
-              BYZID APPARELS BACKEND
-            </p>
-            <h1 className="text-2xl font-black tracking-tight text-[var(--color-text-main)]">
-              Admin Sign In
+      <div className="min-h-[calc(100dvh-160px)] md:min-h-[calc(100dvh-112px)] -mx-2.5 sm:mx-0 flex items-center justify-center py-4">
+        <Card className="w-full sm:max-w-md p-5 sm:p-6 shadow-sm">
+          <div className="mb-5">
+            <h1 className="text-xl font-semibold tracking-tight text-[var(--color-text-main)]">
+              Admin sign in
             </h1>
-            <p className="text-xs text-[var(--color-text-secondary)] mt-1">
-              Sign in with your Firebase account to manage daily floor entries.
+            <p className="text-xs text-[var(--color-text-muted)] mt-1">
+              Byzid Apparels floor backend
             </p>
           </div>
 
@@ -148,9 +162,9 @@ export function AdminShell({ children }) {
             <div>
               <label
                 htmlFor="admin-email"
-                className="block text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-secondary)] mb-1.5"
+                className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5"
               >
-                Firebase Email
+                Email
               </label>
               <input
                 id="admin-email"
@@ -160,14 +174,14 @@ export function AdminShell({ children }) {
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
                 className="w-full h-11 px-3.5 rounded-xl bg-[var(--color-surface)] focus:bg-[var(--color-surface-hover)] text-sm font-medium text-[var(--color-text-main)] outline-none border-0 transition-colors"
-                placeholder="fforforhad@gmail.com"
+                placeholder="name@company.com"
               />
             </div>
 
             <div>
               <label
                 htmlFor="admin-password"
-                className="block text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-secondary)] mb-1.5"
+                className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5"
               >
                 Password
               </label>
@@ -180,49 +194,44 @@ export function AdminShell({ children }) {
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                   className="w-full h-11 pl-3.5 pr-11 rounded-xl bg-[var(--color-surface)] focus:bg-[var(--color-surface-hover)] text-sm font-medium text-[var(--color-text-main)] outline-none border-0 transition-colors"
-                  placeholder="Enter Firebase password"
+                  placeholder="Enter password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] cursor-pointer"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] transition-colors cursor-pointer"
                 >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  {showPassword ? <EyeOff size={16} strokeWidth={1.6} /> : <Eye size={16} strokeWidth={1.6} />}
                 </button>
               </div>
             </div>
 
-            {/* Remember Me (Keep Signed In) */}
+            {/* Inline Remember Me Row */}
             <button
               type="button"
               onClick={() => setRememberMe((v) => !v)}
               role="checkbox"
               aria-checked={rememberMe}
-              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[var(--color-surface)]/80 hover:bg-[var(--color-surface)] transition-colors cursor-pointer text-left"
+              className="w-full flex items-center justify-between py-1 cursor-pointer text-left group"
             >
-              <div>
-                <p className="text-xs font-bold text-[var(--color-text-main)]">
-                  Remember me
-                </p>
-                <p className="text-[10px] text-[var(--color-text-muted)]">
-                  Stay signed in until you click Sign Out
-                </p>
-              </div>
+              <span className="text-xs font-medium text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-main)] transition-colors">
+                Keep me signed in
+              </span>
               <span
                 className={cn(
-                  'w-6 h-6 rounded-lg flex items-center justify-center transition-colors shrink-0',
+                  'w-5 h-5 rounded-md flex items-center justify-center transition-colors shrink-0',
                   rememberMe
                     ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)]'
-                    : 'bg-[var(--color-bg-card)] text-transparent'
+                    : 'bg-[var(--color-surface)] text-transparent'
                 )}
               >
-                <Check size={14} strokeWidth={3} />
+                <Check size={13} strokeWidth={2.5} />
               </span>
             </button>
 
             {loginError && (
-              <div className="px-3.5 py-2.5 rounded-xl bg-[var(--color-danger)]/15 text-[var(--color-danger-text)] text-xs font-semibold">
+              <div className="px-3.5 py-2.5 rounded-xl bg-[var(--color-danger)]/15 text-[var(--color-danger-text)] text-xs font-medium">
                 {loginError}
               </div>
             )}
@@ -230,9 +239,9 @@ export function AdminShell({ children }) {
             <button
               type="submit"
               disabled={loginSubmitting}
-              className="w-full h-11 rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] font-black text-xs uppercase tracking-widest transition-all active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+              className="w-full h-11 rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] font-semibold text-sm transition-[opacity,transform] duration-150 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
             >
-              {loginSubmitting ? 'Verifying...' : 'Sign In'}
+              {loginSubmitting ? 'Signing in...' : 'Sign in'}
             </button>
           </form>
         </Card>
@@ -241,68 +250,109 @@ export function AdminShell({ children }) {
   }
 
   return (
-    <div className="-mx-2.5 sm:mx-0 pt-0 md:pt-2 space-y-3">
+    <div className="-mx-2.5 sm:mx-0 pt-0 md:pt-2">
+      {/* Mobile-Only Compact One-Line Admin Panel Under Top Bar (Hides with Top/Bottom Bars) */}
+      <div
+        className={cn(
+          'md:hidden overflow-hidden transition-all duration-500 ease-in-out origin-top',
+          isBarsHidden
+            ? '-translate-y-full opacity-0 pointer-events-none max-h-0 mb-0'
+            : 'translate-y-0 opacity-100 pointer-events-auto max-h-14 mb-2.5'
+        )}
+      >
+        <div className="bg-[var(--color-bg-card)]/95 rounded-xl px-3 py-1.5 shadow-sm flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="px-1.5 py-[2px] rounded text-[7px] font-black uppercase tracking-widest leading-none shrink-0 bg-[var(--color-primary)] text-[var(--color-on-primary)]">
+              ADMIN
+            </span>
+            <span className="text-[11px] font-medium text-[var(--color-text-secondary)] truncate min-w-0">
+              {adminEmail}
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <Link
+              href="/"
+              onClick={() => clearKpiClientCache()}
+              aria-label="Live Home"
+              title="Live Home"
+              className="w-7 h-7 rounded-lg bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] text-[var(--color-text-main)] inline-flex items-center justify-center transition-colors"
+            >
+              <Home size={14} strokeWidth={1.9} />
+            </Link>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              aria-label="Sign out"
+              title="Sign out"
+              className="w-7 h-7 rounded-lg bg-[var(--color-danger)]/15 hover:bg-[var(--color-danger)]/25 text-[var(--color-danger-text)] inline-flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <LogOut size={14} strokeWidth={1.9} />
+            </button>
+          </div>
+        </div>
+      </div>
+
       {/* Scrollable Top Backend Pills with Curved Connectors */}
       <div className="flex items-center justify-center pt-1 pb-3 sm:pb-4">
-        <nav className="inline-flex items-center justify-center">
-          {BACKEND_TABS.map((tab, idx) => {
-            const isActive =
-              tab.href === '/admin'
-                ? pathname === '/admin'
-                : pathname.startsWith(tab.href);
-            const nextTab = BACKEND_TABS[idx + 1];
-            const isNextActive = nextTab
-              ? nextTab.href === '/admin'
-                ? pathname === '/admin'
-                : pathname.startsWith(nextTab.href)
-              : false;
-            const gradId = `tabCurveBridge_${idx}`;
+          <nav className="inline-flex items-center justify-center">
+            {BACKEND_TABS.map((tab, idx) => {
+              const isActive =
+                tab.href === '/admin'
+                  ? pathname === '/admin'
+                  : pathname.startsWith(tab.href);
+              const nextTab = BACKEND_TABS[idx + 1];
+              const isNextActive = nextTab
+                ? nextTab.href === '/admin'
+                  ? pathname === '/admin'
+                  : pathname.startsWith(nextTab.href)
+                : false;
+              const gradId = `tabCurveBridge_${idx}`;
 
-            return (
-              <React.Fragment key={tab.href}>
-                <Link
-                  href={tab.href}
-                  className={cn(
-                    'relative rounded-xl uppercase tracking-wider transition-all duration-200 whitespace-nowrap select-none active:scale-95',
-                    isActive
-                      ? 'z-10 px-3.5 py-1.5 md:px-4 md:py-1.5 text-[10.5px] sm:text-[11px] font-extrabold scale-[1.03] bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-md'
-                      : 'px-3 py-1 md:px-3.5 md:py-1 text-[9.5px] sm:text-[10.5px] font-bold scale-[0.97] bg-[var(--color-bg-card)]/95 hover:bg-[var(--color-bg-card-hover)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] shadow-sm'
-                  )}
-                >
-                  {tab.label}
-                </Link>
-
-                {nextTab && (
-                  <svg
-                    viewBox="0 0 28 24"
-                    aria-hidden="true"
-                    className="w-6 h-4 -mx-1 shrink-0 pointer-events-none select-none"
+              return (
+                <React.Fragment key={tab.href}>
+                  <Link
+                    href={tab.href}
+                    className={cn(
+                      'relative rounded-full uppercase tracking-wider transition-all duration-200 whitespace-nowrap select-none active:scale-95 inline-flex items-center justify-center leading-none',
+                      isActive
+                        ? 'z-10 h-6 md:h-7 px-3 md:px-4 text-[9.5px] sm:text-[10.5px] font-extrabold bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-md'
+                        : 'h-[22px] md:h-6 px-2.5 md:px-3.5 text-[9px] sm:text-[10px] font-bold bg-[var(--color-bg-card)]/95 hover:bg-[var(--color-bg-card-hover)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] shadow-sm'
+                    )}
                   >
-                    <defs>
-                      <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop
-                          offset="0%"
-                          stopColor={isActive ? 'var(--color-primary)' : 'var(--color-bg-card)'}
-                        />
-                        <stop
-                          offset="100%"
-                          stopColor={
-                            isNextActive ? 'var(--color-primary)' : 'var(--color-bg-card)'
-                          }
-                        />
-                      </linearGradient>
-                    </defs>
-                    <path
-                      d="M 0,5 C 9,11 19,11 28,5 L 28,19 C 19,13 9,13 0,19 Z"
-                      fill={`url(#${gradId})`}
-                    />
-                  </svg>
-                )}
-              </React.Fragment>
-            );
-          })}
-        </nav>
-      </div>
+                    {tab.label}
+                  </Link>
+
+                  {nextTab && (
+                    <svg
+                      viewBox="0 0 28 24"
+                      aria-hidden="true"
+                      className="w-5 h-3 md:w-6 md:h-3.5 -mx-1.5 shrink-0 pointer-events-none select-none"
+                    >
+                      <defs>
+                        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop
+                            offset="0%"
+                            stopColor={isActive ? 'var(--color-primary)' : 'var(--color-bg-card)'}
+                          />
+                          <stop
+                            offset="100%"
+                            stopColor={
+                              isNextActive ? 'var(--color-primary)' : 'var(--color-bg-card)'
+                            }
+                          />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d="M 0,5 C 9,11 19,11 28,5 L 28,19 C 19,13 9,13 0,19 Z"
+                        fill={`url(#${gradId})`}
+                      />
+                    </svg>
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </nav>
+        </div>
 
       {typeof children === 'function'
         ? children({ onUnauthorized: () => setAuthenticated(false) })

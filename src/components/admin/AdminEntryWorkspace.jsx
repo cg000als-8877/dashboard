@@ -34,17 +34,14 @@ function createEmptyInheritedMap() {
 
 function findLastActiveRowForLine(dateStr, lineId, monthsMap) {
   const monthKey = dateStr.substring(0, 7);
-  const allLoadedRows = Object.values(monthsMap).flatMap((m) => m?.dailyProduction || []);
-  const candidateRows = allLoadedRows.filter(
+  const currentMonthRows = monthsMap[monthKey]?.dailyProduction || [];
+  const candidateRows = currentMonthRows.filter(
     (r) => r.line_id === lineId && r.date && r.date < dateStr && r.status === 'ACTIVE'
   );
 
-  if (candidateRows.length > 0) {
-    candidateRows.sort((a, b) => b.date.localeCompare(a.date));
-    return candidateRows[0];
-  }
-
-  return monthsMap[monthKey]?.lastActiveByLine?.[lineId] || null;
+  if (candidateRows.length === 0) return null;
+  candidateRows.sort((a, b) => b.date.localeCompare(a.date));
+  return candidateRows[0];
 }
 
 function buildDraftsAndInherited(dateStr, monthsMap) {
@@ -116,10 +113,7 @@ function AdminInputContent({ onUnauthorized }) {
       }
       const json = await res.json();
       if (res.ok && json?.monthData) {
-        return {
-          ...json.monthData,
-          lastActiveByLine: json.lastActiveByLine || {},
-        };
+        return json.monthData;
       }
       return null;
     },
@@ -246,10 +240,7 @@ function AdminInputContent({ onUnauthorized }) {
         const savedMonthKey = json.month || selectedMonth;
         setMonthsByKey((prev) => ({
           ...prev,
-          [savedMonthKey]: {
-            ...json.monthData,
-            lastActiveByLine: prev[savedMonthKey]?.lastActiveByLine || {},
-          },
+          [savedMonthKey]: json.monthData,
         }));
         setInheritedFields((prev) => ({
           ...prev,
