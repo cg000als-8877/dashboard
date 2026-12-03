@@ -8,6 +8,20 @@ const dataCache = {};
 const dataCacheTimestamps = {};
 const fetchPromises = {};
 
+export function clearKpiClientCache(month = null) {
+  if (month && dataCache[month]) {
+    delete dataCache[month];
+    delete dataCacheTimestamps[month];
+    delete fetchPromises[month];
+    return;
+  }
+  Object.keys(dataCache).forEach((k) => {
+    delete dataCache[k];
+    delete dataCacheTimestamps[k];
+    delete fetchPromises[k];
+  });
+}
+
 export function useKpiData(monthOverride) {
   const { selectedMonth } = useMonth();
   const targetMonth = (monthOverride && monthOverride !== 'undefined') 

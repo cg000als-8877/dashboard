@@ -25,6 +25,7 @@ const navItems = [
   { name: 'ANALYTICS', href: '/analytics' },
   { name: 'SIMULATOR', href: '/simulator' },
   { name: 'ARCHIVE', href: '/archive' },
+  { name: 'ENTRY', href: '/admin' },
   { name: 'PROFILE', fullText: 'BYZID PROFILE', href: 'https://baplprofile.vercel.app/', isExternal: true },
 ];
 

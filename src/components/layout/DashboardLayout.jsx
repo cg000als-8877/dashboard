@@ -48,7 +48,7 @@ export default function DashboardLayout({ children }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isBurgerOpen, setIsBurgerOpen] = useState(false);
   const [mobileThemeTab, setMobileThemeTab] = useState('palette'); // 'palette' | 'background'
-  const { isBarsHidden } = useIdle();
+  const { isBarsHidden, hideBars } = useIdle();
   const isHidden = isBarsHidden && !isMobileMenuOpen && !isBurgerOpen;
 
   let datePart = null;
@@ -90,7 +90,19 @@ export default function DashboardLayout({ children }) {
 
           <div className="flex items-center justify-between px-3.5 py-2.5 sm:py-3 relative">
             <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-surface)] to-transparent pointer-events-none"></div>
-            <Link href="/" className="flex items-center gap-2 relative z-10 cursor-pointer">
+            <button
+              type="button"
+              data-hide-bars-trigger
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsMobileMenuOpen(false);
+                setIsBurgerOpen(false);
+                hideBars();
+              }}
+              aria-label="Hide navigation bars"
+              title="Tap to hide top & bottom bars"
+              className="flex items-center gap-2 relative z-10 cursor-pointer text-left border-0 bg-transparent p-0 outline-none select-none active:opacity-75 transition-opacity"
+            >
               <div className="flex flex-col">
                 <span className="font-black text-[12px] sm:text-[13px] tracking-[0.1em] uppercase text-[var(--color-text-main)] leading-tight whitespace-nowrap [filter:var(--shadow-text)]">
                   BYZID APPARELS PVT LTD
@@ -106,7 +118,7 @@ export default function DashboardLayout({ children }) {
                   )}
                 </span>
               </div>
-            </Link>
+            </button>
             
             {/* Top Right Controls */}
             <div className="flex items-center gap-1.5 relative z-50">
@@ -292,6 +304,7 @@ export default function DashboardLayout({ children }) {
               </p>
               <div className="space-y-0.5">
                 {[
+                  { name: 'Data Entry', href: '/admin', icon: LayoutDashboard },
                   { name: 'Hourly Tracking', href: '/hourly', icon: Clock },
                   { name: 'Compare Days', href: '/compare', icon: GitCompare },
                   { name: 'Simulator', href: '/simulator', icon: Ship },
@@ -357,7 +370,7 @@ export default function DashboardLayout({ children }) {
                     }}
                     disabled={zoom <= 70}
                     title="Zoom Out (-5%)"
-                    className="w-6 h-6 rounded-md flex items-center justify-center bg-[var(--color-bg-card)] hover:bg-[var(--color-primary)] hover:text-white text-[var(--color-text-main)] font-black text-xs transition-all active:scale-90 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer shadow-xs select-none"
+                    className="w-6 h-6 rounded-md flex items-center justify-center bg-[var(--color-bg-card)] hover:bg-[var(--color-primary)] hover:text-[var(--color-on-primary)] text-[var(--color-text-main)] font-black text-xs transition-all active:scale-90 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer shadow-xs select-none"
                   >
                     <Minus size={12} strokeWidth={2.5} />
                   </button>
@@ -384,7 +397,7 @@ export default function DashboardLayout({ children }) {
                     }}
                     disabled={zoom >= 130}
                     title="Zoom In (+5%)"
-                    className="w-6 h-6 rounded-md flex items-center justify-center bg-[var(--color-bg-card)] hover:bg-[var(--color-primary)] hover:text-white text-[var(--color-text-main)] font-black text-xs transition-all active:scale-90 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer shadow-xs select-none"
+                    className="w-6 h-6 rounded-md flex items-center justify-center bg-[var(--color-bg-card)] hover:bg-[var(--color-primary)] hover:text-[var(--color-on-primary)] text-[var(--color-text-main)] font-black text-xs transition-all active:scale-90 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer shadow-xs select-none"
                   >
                     <Plus size={12} strokeWidth={2.5} />
                   </button>

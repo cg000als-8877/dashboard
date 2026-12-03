@@ -25,15 +25,114 @@ let cachedRunningMonth = null;
 const CACHE_TTL_MS = 10000; // 10s fresh cache
 
 /**
- * Determine the current running month based on active production records,
- * falling back to live-backup.json, or system date.
+ * Invalidate in-memory cache (called right after admin saves new data to Firestore).
+ */
+export function invalidateLiveCache(newRunningMonth = null) {
+  cachedLivePayload = null;
+  lastLiveFetchTime = 0;
+  if (newRunningMonth) {
+    cachedRunningMonth = newRunningMonth;
+  }
+}
+
+/**
+ * Check if a newly published active date is newer than lastNotifiedDate and send FCM push.
+ */
+export async function notifyIfNewProductionDate(dailyProduction) {
+  try {
+    if (!Array.isArray(dailyProduction) || dailyProduction.length === 0) return null;
+
+    const activeDates = dailyProduction
+      .filter(d => d.date && d.status === 'ACTIVE' && (Number(d.production_qty) > 0 || Number(d.total_income) > 0))
+      .map(d => d.date)
+      .sort();
+
+    if (activeDates.length === 0) return null;
+
+    const latestActiveDate = activeDates[activeDates.length - 1];
+    const trackerFilePath = path.join(process.cwd(), 'src', 'data', 'last-notified-day.json');
+    let lastNotifiedDate = null;
+
+    try {
+      const trackerFile = await fs.readFile(trackerFilePath, 'utf-8');
+      lastNotifiedDate = JSON.parse(trackerFile)?.date;
+    } catch (e) {}
+
+    const { db, sendPushNotification } = await import('@/lib/firebase');
+
+    if (db && !lastNotifiedDate) {
+      try {
+        const metaDoc = await db.collection('system_meta').doc('day_tracker').get();
+        if (metaDoc.exists) {
+          lastNotifiedDate = metaDoc.data()?.lastNotifiedDate;
+        }
+      } catch (e) {}
+    }
+
+    if (!lastNotifiedDate) {
+      await fs.writeFile(trackerFilePath, JSON.stringify({ date: latestActiveDate, initializedAt: new Date().toISOString() }, null, 2)).catch(() => {});
+      if (db) {
+        await db.collection('system_meta').doc('day_tracker').set({
+          lastNotifiedDate: latestActiveDate,
+          initializedAt: new Date().toISOString(),
+        }, { merge: true }).catch(() => {});
+      }
+      return { sent: false, reason: 'initialized', date: latestActiveDate };
+    }
+
+    if (latestActiveDate > lastNotifiedDate) {
+      const [y, m, d] = latestActiveDate.split('-');
+      const monthsNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const formattedDate = `${parseInt(d, 10)} ${monthsNames[parseInt(m, 10) - 1]} ${y}`;
+
+      const pushRes = await sendPushNotification({
+        title: `New Production Update (${formattedDate})`,
+        body: `Production data for ${formattedDate} has been updated. Tap to check the latest stats.`,
+        data: {
+          date: latestActiveDate,
+          url: '/',
+        },
+      });
+
+      await fs.writeFile(trackerFilePath, JSON.stringify({ date: latestActiveDate, notifiedAt: new Date().toISOString() }, null, 2)).catch(() => {});
+      if (db) {
+        await db.collection('system_meta').doc('day_tracker').set({
+          lastNotifiedDate: latestActiveDate,
+          lastNotifiedAt: new Date().toISOString(),
+        }, { merge: true }).catch(() => {});
+      }
+      return { sent: true, date: latestActiveDate, pushRes };
+    }
+
+    return { sent: false, reason: 'already-notified', date: latestActiveDate };
+  } catch (pushErr) {
+    console.error('Error during auto push notification check:', pushErr);
+    return { sent: false, error: pushErr.message };
+  }
+}
+
+/**
+ * Determine the current running month based on Firestore live_state,
+ * active production records in live-backup.json, or system date.
  */
 export async function getRunningMonth() {
   if (cachedRunningMonth) {
     return cachedRunningMonth;
   }
 
-  // Check live-backup.json on disk
+  // 1. Check Firestore system_meta/live_state first
+  try {
+    const { db } = await import('@/lib/firebase');
+    if (db) {
+      const liveMeta = await db.collection('system_meta').doc('live_state').get();
+      if (liveMeta.exists && liveMeta.data()?.runningMonth) {
+        cachedRunningMonth = liveMeta.data().runningMonth;
+        return cachedRunningMonth;
+      }
+    }
+  } catch (e) {}
+
+  // 2. Check live-backup.json on disk
   try {
     const backupPath = path.join(process.cwd(), 'src', 'data', 'live-backup.json');
     const content = await fs.readFile(backupPath, 'utf-8');
@@ -50,7 +149,7 @@ export async function getRunningMonth() {
     // Disk read failed or file missing
   }
 
-  // Fallback to current calendar month YYYY-MM
+  // 3. Fallback to current calendar month YYYY-MM
   const now = new Date();
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, '0');
@@ -59,8 +158,9 @@ export async function getRunningMonth() {
 }
 
 /**
- * Fetch and parse live production telemetry from Google Sheets,
- * with memory cache TTL and disk backup fallback.
+ * Fetch and parse live production telemetry:
+ * Serves from Firestore when system_meta/live_state is active (source === 'firestore'),
+ * otherwise falls back to Google Sheets + disk backup.
  */
 export async function getLiveProductionData(forceRefresh = false) {
   const now = Date.now();
@@ -69,6 +169,42 @@ export async function getLiveProductionData(forceRefresh = false) {
       payload: cachedLivePayload,
       runningMonth: cachedRunningMonth || (await getRunningMonth()),
     };
+  }
+
+  // Check if Firestore is the active live data backend
+  try {
+    const { db } = await import('@/lib/firebase');
+    if (db) {
+      const liveMeta = await db.collection('system_meta').doc('live_state').get();
+      if (liveMeta.exists && liveMeta.data()?.source === 'firestore' && liveMeta.data()?.runningMonth) {
+        const fsRunningMonth = liveMeta.data().runningMonth;
+        const monthDoc = await db.collection('monthly_archives').doc(fsRunningMonth).get();
+        if (monthDoc.exists) {
+          const docData = monthDoc.data();
+          if (docData?.lines && Array.isArray(docData?.dailyProduction)) {
+            const payload = {
+              lines: docData.lines,
+              dailyProduction: docData.dailyProduction,
+            };
+            cachedRunningMonth = fsRunningMonth;
+            cachedLivePayload = payload;
+            lastLiveFetchTime = Date.now();
+
+            // Keep disk backups synced (non-blocking best-effort)
+            try {
+              const backupPath = path.join(process.cwd(), 'src', 'data', 'live-backup.json');
+              await fs.writeFile(backupPath, JSON.stringify(payload, null, 2));
+              const archivePath = path.join(process.cwd(), 'src', 'data', `archive-${fsRunningMonth}.json`);
+              await fs.writeFile(archivePath, JSON.stringify(payload, null, 2));
+            } catch (e) {}
+
+            return { payload, runningMonth: fsRunningMonth };
+          }
+        }
+      }
+    }
+  } catch (fsErr) {
+    console.warn('Firestore live check failed, falling back:', fsErr.message);
   }
 
   const url = 'https://docs.google.com/spreadsheets/d/1sk_chMraCOx2frbK4RqUoU9M1XkGMAkjP2VgClhPJKo/export?format=xlsx';
@@ -386,80 +522,21 @@ export async function getLiveProductionData(forceRefresh = false) {
     }
   } catch (e) {}
 
-  // Auto-backup current month to Firebase
+  // Auto-backup current month to Firebase (only if not managed by Firestore Admin Entry)
   try {
     if (detectedMonth) {
       const { db } = await import('@/lib/firebase');
       if (db) {
-        await db.collection('monthly_archives').doc(detectedMonth).set(payload);
+        const existing = await db.collection('monthly_archives').doc(detectedMonth).get();
+        if (!existing.exists || existing.data()?.source !== 'firestore') {
+          await db.collection('monthly_archives').doc(detectedMonth).set(payload);
+        }
       }
     }
   } catch (firebaseError) {}
 
   // Push notifications for new production date
-  try {
-    if (dailyProduction.length > 0) {
-      const activeDates = dailyProduction
-        .filter(d => d.date && d.status === 'ACTIVE' && (Number(d.production_qty) > 0 || Number(d.total_income) > 0))
-        .map(d => d.date)
-        .sort();
-
-      if (activeDates.length > 0) {
-        const latestActiveDate = activeDates[activeDates.length - 1];
-        const trackerFilePath = path.join(process.cwd(), 'src', 'data', 'last-notified-day.json');
-        let lastNotifiedDate = null;
-
-        try {
-          const trackerFile = await fs.readFile(trackerFilePath, 'utf-8');
-          lastNotifiedDate = JSON.parse(trackerFile)?.date;
-        } catch (e) {}
-
-        const { db, sendPushNotification } = await import('@/lib/firebase');
-
-        if (db && !lastNotifiedDate) {
-          try {
-            const metaDoc = await db.collection('system_meta').doc('day_tracker').get();
-            if (metaDoc.exists) {
-              lastNotifiedDate = metaDoc.data()?.lastNotifiedDate;
-            }
-          } catch (e) {}
-        }
-
-        if (!lastNotifiedDate) {
-          await fs.writeFile(trackerFilePath, JSON.stringify({ date: latestActiveDate, initializedAt: new Date().toISOString() }, null, 2)).catch(() => {});
-          if (db) {
-            await db.collection('system_meta').doc('day_tracker').set({
-              lastNotifiedDate: latestActiveDate,
-              initializedAt: new Date().toISOString(),
-            }, { merge: true }).catch(() => {});
-          }
-        } else if (latestActiveDate > lastNotifiedDate) {
-          const [y, m, d] = latestActiveDate.split('-');
-          const monthsNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-          const formattedDate = `${parseInt(d, 10)} ${monthsNames[parseInt(m, 10) - 1]} ${y}`;
-
-          await sendPushNotification({
-            title: `📢 New Production Update (${formattedDate})`,
-            body: `Production data for ${formattedDate} has been updated. Tap to check the latest stats.`,
-            data: {
-              date: latestActiveDate,
-              url: '/',
-            },
-          });
-
-          await fs.writeFile(trackerFilePath, JSON.stringify({ date: latestActiveDate, notifiedAt: new Date().toISOString() }, null, 2)).catch(() => {});
-          if (db) {
-            await db.collection('system_meta').doc('day_tracker').set({
-              lastNotifiedDate: latestActiveDate,
-              lastNotifiedAt: new Date().toISOString(),
-            }, { merge: true }).catch(() => {});
-          }
-        }
-      }
-    }
-  } catch (pushErr) {
-    console.error('Error during auto push notification check:', pushErr);
-  }
+  await notifyIfNewProductionDate(dailyProduction);
 
   return { payload, runningMonth: detectedMonth };
 }

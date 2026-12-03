@@ -18,7 +18,7 @@ export const VISUAL_THEMES = [
 
 export const APPEARANCE_MODES = [
   { id: 'light', name: 'Light (Day)' },
-  { id: 'dark', name: 'Dark (Night)' }
+  { id: 'dark', name: 'Dark (Night)' },
 ];
 
 export const BG_EFFECTS = [
@@ -38,13 +38,12 @@ export const BG_EFFECTS = [
   { id: 'solid', name: 'Solid', tag: 'Solid', desc: 'Clean minimal background' },
 ];
 
-// Jungle Nebula is the default theme
 export function getScheduledDefaultTheme() {
   return 'bw';
 }
 
-export function getDefaultBgEffect() {
-  return 'starlight';
+export function getDefaultBgEffect(modeId = 'dark') {
+  return modeId === 'light' ? 'solid' : 'starlight';
 }
 
 const ThemeContext = createContext();
@@ -67,34 +66,45 @@ export function ThemeProvider({ children }) {
       localStorage.setItem('app-mode', 'dark');
       localStorage.setItem('theme', 'dark');
       localStorage.setItem('app-bg-effect', 'starlight');
+      localStorage.setItem('app-bg-effect-dark', 'starlight');
       setVisualThemeState('bw');
       setModeState('dark');
       setBgEffectState('starlight');
       return;
     }
 
-    // Persisted preferences (if user explicitly chooses something else later)
     let storedVisualTheme = localStorage.getItem('app-visual-theme');
     if (storedVisualTheme === 'ocean-dark') {
       storedVisualTheme = 'bw';
       localStorage.setItem('app-visual-theme', 'bw');
     }
     const storedMode = localStorage.getItem('app-mode');
+    const resolvedMode = storedMode || 'dark';
     const storedBgEffect = localStorage.getItem('app-bg-effect');
+    const storedModeBg = localStorage.getItem(
+      resolvedMode === 'light' ? 'app-bg-effect-light' : 'app-bg-effect-dark'
+    );
 
-    if (storedVisualTheme && (VISUAL_THEMES.some(t => t.id === storedVisualTheme) || storedVisualTheme === 'bw')) {
+    if (
+      storedVisualTheme &&
+      (VISUAL_THEMES.some((t) => t.id === storedVisualTheme) || storedVisualTheme === 'bw')
+    ) {
       setVisualThemeState(storedVisualTheme);
     } else {
       setVisualThemeState('bw');
     }
 
-    if (storedMode) {
-      setModeState(storedMode);
-    } else {
-      setModeState('dark');
-    }
+    setModeState(resolvedMode);
 
-    if (storedBgEffect && BG_EFFECTS.some(b => b.id === storedBgEffect)) {
+    // By default in Day (light) mode in any theme, keep background 'solid'
+    if (resolvedMode === 'light') {
+      const dayBg =
+        storedModeBg && BG_EFFECTS.some((b) => b.id === storedModeBg) ? storedModeBg : 'solid';
+      setBgEffectState(dayBg);
+      localStorage.setItem('app-bg-effect', dayBg);
+    } else if (storedModeBg && BG_EFFECTS.some((b) => b.id === storedModeBg)) {
+      setBgEffectState(storedModeBg);
+    } else if (storedBgEffect && BG_EFFECTS.some((b) => b.id === storedBgEffect)) {
       setBgEffectState(storedBgEffect);
     } else {
       setBgEffectState('starlight');
@@ -118,7 +128,7 @@ export function ThemeProvider({ children }) {
   }, [visualTheme, mode, bgEffect, mounted]);
 
   const setVisualTheme = (id) => {
-    if (VISUAL_THEMES.some(t => t.id === id)) {
+    if (VISUAL_THEMES.some((t) => t.id === id)) {
       setVisualThemeState(id);
       localStorage.setItem('app-visual-theme', id);
       sessionStorage.setItem('app-night-theme-overridden', 'true');
@@ -129,12 +139,24 @@ export function ThemeProvider({ children }) {
     setModeState(modeId);
     localStorage.setItem('app-mode', modeId);
     localStorage.setItem('theme', modeId); // legacy sync
+
+    // Default Day (light) mode to 'solid' across any theme unless overridden in Day mode
+    const modeStorageKey = modeId === 'light' ? 'app-bg-effect-light' : 'app-bg-effect-dark';
+    const savedForMode = localStorage.getItem(modeStorageKey);
+    const nextBg =
+      savedForMode && BG_EFFECTS.some((b) => b.id === savedForMode)
+        ? savedForMode
+        : getDefaultBgEffect(modeId);
+    setBgEffectState(nextBg);
+    localStorage.setItem('app-bg-effect', nextBg);
   };
 
   const setBgEffect = (bgId) => {
-    if (BG_EFFECTS.some(b => b.id === bgId)) {
+    if (BG_EFFECTS.some((b) => b.id === bgId)) {
       setBgEffectState(bgId);
       localStorage.setItem('app-bg-effect', bgId);
+      const modeStorageKey = mode === 'light' ? 'app-bg-effect-light' : 'app-bg-effect-dark';
+      localStorage.setItem(modeStorageKey, bgId);
     }
   };
 
@@ -143,19 +165,19 @@ export function ThemeProvider({ children }) {
   };
 
   return (
-    <ThemeContext.Provider 
-      value={{ 
-        visualTheme, 
-        setVisualTheme, 
-        mode, 
-        setMode, 
-        theme: mode, 
+    <ThemeContext.Provider
+      value={{
+        visualTheme,
+        setVisualTheme,
+        mode,
+        setMode,
+        theme: mode,
         toggleTheme,
         bgEffect,
         setBgEffect,
         BG_EFFECTS,
         VISUAL_THEMES,
-        APPEARANCE_MODES
+        APPEARANCE_MODES,
       }}
     >
       {children}

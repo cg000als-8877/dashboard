@@ -88,7 +88,7 @@ export function LineDetailsContent({
       <div className="p-8 text-center flex flex-col items-center justify-center min-h-[50vh]">
         <h1 className="text-2xl font-bold text-[var(--color-text-main)]">Line telemetry not found for Line {safeId}</h1>
         <p className="text-sm text-[var(--color-text-muted)] mt-2">No production records found for the requested line.</p>
-        <Link href={backUrl || '/lines'} className="mt-4 px-4 py-2 rounded-xl bg-[var(--color-primary)] text-white text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-opacity">
+        <Link href={backUrl || '/lines'} className="mt-4 px-4 py-2 rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-opacity">
           Return to Lines
         </Link>
       </div>

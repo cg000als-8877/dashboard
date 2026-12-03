@@ -1,6 +1,7 @@
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
+import { getAuth } from 'firebase-admin/auth';
 
 if (!getApps().length) {
   try {
@@ -28,6 +29,7 @@ if (!getApps().length) {
 
 export const db = getApps().length > 0 ? getFirestore() : null;
 export const messaging = getApps().length > 0 ? getMessaging() : null;
+export const auth = getApps().length > 0 ? getAuth() : null;
 
 if (db) {
   try {

@@ -18,11 +18,15 @@ export function IdleProvider({ children }) {
 
   // Reset bars to visible whenever user navigates to a new page
   useEffect(() => {
-    setIsBarsHidden(false);
+    const t = setTimeout(() => setIsBarsHidden(false), 0);
+    return () => clearTimeout(t);
   }, [pathname]);
 
   const toggleBars = useCallback(() => {
-    setIsBarsHidden((prev) => !prev);
+    setIsBarsHidden((prev) => {
+      if (typeof window !== 'undefined' && window.innerWidth >= 768) return false;
+      return !prev;
+    });
   }, []);
 
   const showBars = useCallback(() => {
@@ -30,34 +34,33 @@ export function IdleProvider({ children }) {
   }, []);
 
   const hideBars = useCallback(() => {
+    if (typeof window !== 'undefined' && window.innerWidth >= 768) return;
     setIsBarsHidden(true);
   }, []);
 
-  // Click anywhere on the screen to toggle bars (click once -> hides, click again -> appears)
+  // Only while bars are hidden on mobile: clicking anywhere on the screen brings both back.
   useEffect(() => {
-    const handleDocumentClick = (e) => {
-      // 1. Ignore clicks inside the top bar header or bottom navigation bar
-      if (e.target && e.target.closest && e.target.closest('header, nav, [data-no-bars-toggle]')) {
-        return;
-      }
+    if (!isBarsHidden) return;
 
-      // 2. Toggle bars on click anywhere on the screen
-      setIsBarsHidden((prev) => {
-        // If bars are currently visible and click is on an interactive button/link/input, let the action run without hiding bars
-        if (!prev && e.target && e.target.closest && e.target.closest('button, a, input, select, textarea, [role="button"]')) {
-          return prev;
-        }
-        // Otherwise, toggle (if hidden -> show, if visible -> hide)
-        return !prev;
-      });
+    const handleRestoreClick = (e) => {
+      if (e.target?.closest?.('[data-hide-bars-trigger]')) return;
+      setIsBarsHidden(false);
     };
 
-    document.addEventListener('click', handleDocumentClick, { capture: true });
+    const handleResize = () => {
+      if (window.innerWidth >= 768) {
+        setIsBarsHidden(false);
+      }
+    };
+
+    document.addEventListener('click', handleRestoreClick, { capture: true });
+    window.addEventListener('resize', handleResize);
 
     return () => {
-      document.removeEventListener('click', handleDocumentClick, { capture: true });
+      document.removeEventListener('click', handleRestoreClick, { capture: true });
+      window.removeEventListener('resize', handleResize);
     };
-  }, []);
+  }, [isBarsHidden]);
 
   return (
     <IdleContext.Provider value={{

@@ -1,17 +1,53 @@
 "use client";
 
-import React from 'react';
+import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { 
-  Home, 
-  Factory, 
-  History, 
-  BarChart3, 
-  MoreHorizontal, 
-  X 
+import {
+  Home,
+  Factory,
+  History,
+  BarChart3,
+  MoreHorizontal,
+  X,
 } from 'lucide-react';
 import { cn } from './Sidebar';
+
+const ANIM_DURATION_MS = 480;
+const BAR_HEIGHT = 50;
+const NOTCH_MAX_DEPTH = 27;
+const NOTCH_HALF_WIDTH = 44;
+const ORB_ARC_HEIGHT = 30;
+
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function easeOutCubic(t) {
+  return 1 - Math.pow(1 - t, 3);
+}
+
+function buildBarSvgPath(width, height, cx, depth) {
+  const w = Math.max(width, 1);
+  if (depth <= 0.1 || cx < 0) {
+    return `M 0,0 L ${w},0 L ${w},${height} L 0,${height} Z`;
+  }
+
+  const d = Math.min(depth, height - 8);
+  const left = cx - NOTCH_HALF_WIDTH;
+  const right = cx + NOTCH_HALF_WIDTH;
+
+  return [
+    `M 0,0`,
+    `L ${left.toFixed(2)},0`,
+    `C ${(cx - 28).toFixed(2)},0 ${(cx - 25).toFixed(2)},${d.toFixed(2)} ${cx.toFixed(2)},${d.toFixed(2)}`,
+    `C ${(cx + 25).toFixed(2)},${d.toFixed(2)} ${(cx + 28).toFixed(2)},0 ${right.toFixed(2)},0`,
+    `L ${w},0`,
+    `L ${w},${height}`,
+    `L 0,${height}`,
+    `Z`,
+  ].join(' ');
+}
 
 export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, isIdle = false }) {
   const pathname = usePathname();
@@ -20,153 +56,350 @@ export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, i
   const isLines = pathname === '/lines' || pathname.startsWith('/lines/');
   const isAnalytics = pathname === '/analytics' || pathname.startsWith('/analytics/');
   const isArchive = pathname === '/archive' || pathname.startsWith('/archive/');
-  const isOthers = isOthersOpen;
+  const isOthers = Boolean(isOthersOpen);
 
-  const navItems = [
-    {
-      id: 'home',
-      label: 'Home',
-      href: '/',
-      icon: Home,
-      isActive: isHome,
-      onClick: () => onOthersClose?.()
-    },
-    {
-      id: 'lines',
-      label: 'Lines',
-      href: '/lines',
-      icon: Factory,
-      isActive: isLines,
-      onClick: () => onOthersClose?.()
-    },
-    {
-      id: 'analytics',
-      label: 'Analytics',
-      href: '/analytics',
-      icon: BarChart3,
-      isActive: isAnalytics,
-      onClick: () => onOthersClose?.()
-    },
-    {
-      id: 'archive',
-      label: 'Archive',
-      href: '/archive',
-      icon: History,
-      isActive: isArchive,
-      onClick: () => onOthersClose?.()
-    },
-    {
-      id: 'others',
-      label: 'Others',
-      icon: isOthers ? X : MoreHorizontal,
-      isButton: true,
-      isActive: isOthers,
-      onClick: onToggleOthers
+  const navItems = useMemo(
+    () => [
+      {
+        id: 'home',
+        label: 'Home',
+        href: '/',
+        icon: Home,
+        isActive: !isOthers && isHome,
+        onClick: () => onOthersClose?.(),
+      },
+      {
+        id: 'lines',
+        label: 'Lines',
+        href: '/lines',
+        icon: Factory,
+        isActive: !isOthers && isLines,
+        onClick: () => onOthersClose?.(),
+      },
+      {
+        id: 'analytics',
+        label: 'Analytics',
+        href: '/analytics',
+        icon: BarChart3,
+        isActive: !isOthers && isAnalytics,
+        onClick: () => onOthersClose?.(),
+      },
+      {
+        id: 'archive',
+        label: 'Archive',
+        href: '/archive',
+        icon: History,
+        isActive: !isOthers && isArchive,
+        onClick: () => onOthersClose?.(),
+      },
+      {
+        id: 'others',
+        label: 'Others',
+        icon: isOthers ? X : MoreHorizontal,
+        isButton: true,
+        isActive: isOthers,
+        onClick: onToggleOthers,
+      },
+    ],
+    [isOthers, isHome, isLines, isAnalytics, isArchive, onOthersClose, onToggleOthers]
+  );
+
+  const activeIndex = navItems.findIndex((item) => item.isActive);
+
+  const navRef = useRef(null);
+  const svgRef = useRef(null);
+  const pathRef = useRef(null);
+  const orbRef = useRef(null);
+  const rafRef = useRef(null);
+
+  const widthRef = useRef(390);
+  const prevIndexRef = useRef(activeIndex);
+  const [orbIconIndex, setOrbIconIndex] = useState(activeIndex);
+  const [isSettled, setIsSettled] = useState(true);
+
+  const getColCenterX = useCallback(
+    (idx, width = widthRef.current) => ((idx + 0.5) * width) / navItems.length,
+    [navItems.length]
+  );
+
+  const applyFrameToDom = useCallback((cx, depth, orbX, orbOffsetY, orbVisible) => {
+    const w = widthRef.current;
+    if (svgRef.current) {
+      svgRef.current.setAttribute('viewBox', `0 0 ${w} ${BAR_HEIGHT}`);
     }
-  ];
+    if (pathRef.current) {
+      pathRef.current.setAttribute('d', buildBarSvgPath(w, BAR_HEIGHT, cx, depth));
+    }
+    if (orbRef.current) {
+      orbRef.current.style.transform = `translate3d(${(orbX - 19).toFixed(2)}px, ${orbOffsetY.toFixed(2)}px, 0) scale(${orbVisible ? 1 : 0.4})`;
+      orbRef.current.style.opacity = orbVisible ? '1' : '0';
+    }
+  }, []);
+
+  // Measure nav width responsively and snap cleanly while idle
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+
+    const updateWidth = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0) {
+        widthRef.current = rect.width;
+        if (!rafRef.current) {
+          if (activeIndex !== -1) {
+            const cx = getColCenterX(activeIndex, rect.width);
+            applyFrameToDom(cx, NOTCH_MAX_DEPTH, cx, 0, true);
+          } else {
+            applyFrameToDom(-1, 0, rect.width / 2, 16, false);
+          }
+        }
+      }
+    };
+
+    updateWidth();
+    const ro = new ResizeObserver(updateWidth);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [activeIndex, getColCenterX, applyFrameToDom]);
+
+  // 480ms requestAnimationFrame choreography when activeIndex changes
+  useEffect(() => {
+    const fromIdx = prevIndexRef.current;
+    const toIdx = activeIndex;
+
+    if (fromIdx === toIdx) {
+      if (toIdx !== -1) {
+        const cx = getColCenterX(toIdx);
+        applyFrameToDom(cx, NOTCH_MAX_DEPTH, cx, 0, true);
+      } else {
+        applyFrameToDom(-1, 0, widthRef.current / 2, 16, false);
+      }
+      return;
+    }
+
+    prevIndexRef.current = toIdx;
+
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+
+    const startTime = performance.now();
+    let swapped = false;
+
+    const timerStart = setTimeout(() => {
+      setIsSettled(false);
+      if (fromIdx === -1 && toIdx !== -1) {
+        setOrbIconIndex(toIdx);
+        swapped = true;
+      } else if (fromIdx !== -1) {
+        setOrbIconIndex(fromIdx);
+      }
+    }, 0);
+
+    const step = (now) => {
+      const elapsed = now - startTime;
+      const t = Math.min(elapsed / ANIM_DURATION_MS, 1);
+
+      const fromX =
+        fromIdx !== -1 ? getColCenterX(fromIdx) : getColCenterX(toIdx !== -1 ? toIdx : 2);
+      const toX =
+        toIdx !== -1 ? getColCenterX(toIdx) : getColCenterX(fromIdx !== -1 ? fromIdx : 2);
+
+      // Horizontal + parabolic vertical arc for the 38px floating orb
+      const moveProgress = easeInOutCubic(t);
+      const orbX = fromX + (toX - fromX) * moveProgress;
+      const arcLift = Math.sin(t * Math.PI) * ORB_ARC_HEIGHT;
+      const orbOffsetY = -arcLift;
+
+      // Swap orb icon cleanly mid-air at 50%
+      if (!swapped && t >= 0.5 && toIdx !== -1) {
+        swapped = true;
+        setOrbIconIndex(toIdx);
+      }
+
+      // Concave U-notch phase: 0..46% close old notch; 46%..100% open new notch
+      let notchCx = -1;
+      let notchDepth = 0;
+      if (t < 0.46) {
+        if (fromIdx !== -1) {
+          const p = t / 0.46;
+          notchCx = fromX;
+          notchDepth = NOTCH_MAX_DEPTH * (1 - easeInOutCubic(p));
+        }
+      } else if (toIdx !== -1) {
+        const p = (t - 0.46) / 0.54;
+        notchCx = toX;
+        notchDepth = NOTCH_MAX_DEPTH * easeOutCubic(p);
+      }
+
+      const orbVisible = toIdx !== -1 ? true : t < 0.65;
+      applyFrameToDom(notchCx, notchDepth, orbX, orbOffsetY, orbVisible);
+
+      if (t < 1) {
+        rafRef.current = requestAnimationFrame(step);
+      } else {
+        rafRef.current = null;
+        if (toIdx !== -1) {
+          applyFrameToDom(toX, NOTCH_MAX_DEPTH, toX, 0, true);
+        } else {
+          applyFrameToDom(-1, 0, toX, 16, false);
+        }
+        setIsSettled(true);
+      }
+    };
+
+    rafRef.current = requestAnimationFrame(step);
+
+    return () => {
+      clearTimeout(timerStart);
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    };
+  }, [activeIndex, getColCenterX, applyFrameToDom]);
+
+  const orbItem = orbIconIndex >= 0 ? navItems[orbIconIndex] : null;
+  const OrbIcon = orbItem?.icon || null;
 
   return (
     <>
-      {/* Progressive blur shield: makes website content totally blurred under the floating nav bar */}
-      <div 
+      {/* Subtle bottom progressive blur behind bar */}
+      <div
         aria-hidden="true"
         className={cn(
-          "md:hidden fixed bottom-0 inset-x-0 h-24 pointer-events-none select-none z-40 backdrop-blur-xl transition-all duration-500 ease-in-out",
-          isIdle ? "opacity-0 translate-y-8" : "opacity-100 translate-y-0"
+          'md:hidden fixed bottom-0 inset-x-0 h-20 pointer-events-none select-none z-40 backdrop-blur-md transition-all duration-500 ease-in-out',
+          isIdle ? 'opacity-0 translate-y-8' : 'opacity-100 translate-y-0'
         )}
         style={{
-          WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%)',
-          maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%)',
-          background: 'linear-gradient(to top, color-mix(in srgb, var(--color-bg-main) 70%, transparent) 0%, transparent 100%)'
+          WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)',
+          maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)',
+          background:
+            'linear-gradient(to top, color-mix(in srgb, var(--color-bg-main) 55%, transparent) 0%, transparent 100%)',
         }}
       />
 
-      {/* Floating Frosted Glass Mobile Navigation Bar */}
-      <div 
+      {/* Slim 50px Bottom-Docked Mobile Navigation Bar with Animated U-Notch & 38px Orb */}
+      <div
         className={cn(
-          "md:hidden fixed bottom-[calc(10px+env(safe-area-inset-bottom,0px))] inset-x-3.5 sm:inset-x-6 max-w-[430px] mx-auto z-50 select-none font-sans transition-all duration-500 ease-in-out",
-          isIdle ? "translate-y-[calc(100%+30px)] opacity-0 pointer-events-none" : "translate-y-0 opacity-100 pointer-events-auto"
+          'md:hidden fixed bottom-0 inset-x-0 z-50 select-none font-sans transition-all duration-500 ease-in-out',
+          isIdle
+            ? 'translate-y-[calc(100%+44px)] opacity-0 pointer-events-none'
+            : 'translate-y-0 opacity-100 pointer-events-auto'
         )}
+        style={{
+          filter: 'drop-shadow(0 -6px 18px rgba(0,0,0,0.18))',
+        }}
       >
-        <nav 
-          className="flex items-center justify-between w-full h-[54px] px-2 rounded-2xl shadow-xl transition-all"
-          style={{
-            backgroundColor: 'color-mix(in srgb, var(--color-bg-card) 84%, transparent)',
-            backdropFilter: 'blur(28px) saturate(190%)',
-            WebkitBackdropFilter: 'blur(28px) saturate(190%)',
-            boxShadow: '0 12px 36px -4px rgba(0,0,0,0.38), 0 4px 14px rgba(0,0,0,0.14), inset 0 1px 1px rgba(255,255,255,0.14)'
-          }}
-        >
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = item.isActive;
-
-            const content = isActive ? (
-              /* Active Page: borderless theme-tinted rounded rectangle matching website corner radius */
-              <div 
+        <div ref={navRef} className="relative w-full">
+          {/* Floating 38px Circular Orb inside U-Notch */}
+          <div
+            ref={orbRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 -top-[16px] z-30 w-[38px] h-[38px] rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] flex items-center justify-center shadow-[0_6px_16px_var(--color-primary-glow),0_4px_10px_rgba(0,0,0,0.22)] will-change-transform"
+            style={{
+              opacity: activeIndex !== -1 ? 1 : 0,
+              transform: 'translate3d(0px, 0px, 0)',
+            }}
+          >
+            {OrbIcon && (
+              <OrbIcon
+                size={18}
+                strokeWidth={2.2}
                 className={cn(
-                  "relative flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all duration-300 overflow-hidden",
-                  "bg-[var(--color-primary)]/18 dark:bg-[var(--color-primary)]/22",
-                  "text-[var(--color-primary)]",
-                  "shadow-[0_0_12px_var(--color-primary-glow)] animate-nav-active"
+                  'shrink-0',
+                  orbItem?.id === 'others' && isOthers && 'rotate-90 transition-transform duration-200'
                 )}
-              >
-                {/* Subtle luxury light sheen sweep (passes across without moving or breathing the pill) */}
-                <span 
-                  aria-hidden="true" 
-                  className="absolute inset-0 pointer-events-none -translate-x-full animate-nav-sheen bg-gradient-to-r from-transparent via-white/18 to-transparent" 
-                />
+              />
+            )}
+          </div>
 
-                <Icon 
-                  size={16} 
-                  strokeWidth={2.4} 
-                  className={cn(
-                    "shrink-0 transition-transform duration-200 relative z-10",
-                    item.id === 'others' && isOthers && "rotate-90"
-                  )} 
-                />
-                <span className="text-[10px] font-black uppercase tracking-wider leading-none select-none relative z-10 dark:drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
-                  {item.label}
-                </span>
-              </div>
-            ) : (
-              /* Inactive Pages: shows ONLY Icon, no label */
-              <div className="flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-200 text-slate-400 dark:text-[var(--color-text-muted)] hover:text-slate-700 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 active:scale-90">
-                <Icon 
-                  size={16} 
-                  strokeWidth={1.8} 
-                  className="shrink-0 transition-colors duration-200" 
-                />
-              </div>
-            );
+          {/* Dynamic Concave U-Notch Bar SVG Surface (50px height) */}
+          <svg
+            ref={svgRef}
+            viewBox={`0 0 390 ${BAR_HEIGHT}`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className="block w-full h-[50px] pointer-events-none"
+          >
+            <path
+              ref={pathRef}
+              d={buildBarSvgPath(390, BAR_HEIGHT, -1, 0)}
+              fill="var(--color-bg-card)"
+            />
+          </svg>
 
-            if (item.isButton) {
+          {/* Interactive Tab Slots */}
+          <nav className="absolute top-0 inset-x-0 h-[50px] z-20 grid grid-cols-5 items-center">
+            {navItems.map((item, idx) => {
+              const Icon = item.icon;
+              const isActive = item.isActive;
+              const hideOutlineIcon = idx === activeIndex;
+
+              const slotContent = (
+                <div className="relative flex flex-col items-center justify-center w-full h-full">
+                  {/* Bottom outline icon disappears INSTANTLY (transition: none) on active tab so landing orb never overlaps it */}
+                  <span
+                    style={{
+                      opacity: hideOutlineIcon ? 0 : undefined,
+                      transition: hideOutlineIcon ? 'none' : 'opacity 160ms ease',
+                    }}
+                    className={cn(
+                      'flex items-center justify-center text-[var(--color-text-muted)]',
+                      !hideOutlineIcon && 'opacity-55 hover:opacity-90'
+                    )}
+                  >
+                    <Icon size={19} strokeWidth={1.85} className="shrink-0" />
+                  </span>
+
+                  {/* Active label cleanly underneath the concave U-notch once settled */}
+                  <span
+                    className={cn(
+                      'absolute bottom-[5px] text-[9px] font-bold uppercase tracking-wider leading-none whitespace-nowrap text-[var(--color-primary)] pointer-events-none transition-opacity duration-200',
+                      isActive && isSettled ? 'opacity-100' : 'opacity-0'
+                    )}
+                  >
+                    {item.label}
+                  </span>
+                </div>
+              );
+
+              if (item.isButton) {
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={item.onClick}
+                    className="flex items-center justify-center h-full outline-none cursor-pointer border-0 bg-transparent"
+                    aria-label={item.label}
+                  >
+                    {slotContent}
+                  </button>
+                );
+              }
+
               return (
-                <button
+                <Link
                   key={item.id}
-                  type="button"
+                  href={item.href}
                   onClick={item.onClick}
-                  className="flex items-center justify-center p-0.5 outline-none cursor-pointer border-none bg-transparent"
+                  className="flex items-center justify-center h-full outline-none cursor-pointer"
                   aria-label={item.label}
                 >
-                  {content}
-                </button>
+                  {slotContent}
+                </Link>
               );
-            }
+            })}
+          </nav>
 
-            return (
-              <Link
-                key={item.id}
-                href={item.href}
-                onClick={item.onClick}
-                className="flex items-center justify-center p-0.5 outline-none cursor-pointer"
-                aria-label={item.label}
-              >
-                {content}
-              </Link>
-            );
-          })}
-        </nav>
+          {/* Safe-area bottom extension matching bar fill */}
+          <div
+            aria-hidden="true"
+            className="w-full bg-[var(--color-bg-card)]"
+            style={{ height: 'env(safe-area-inset-bottom, 0px)' }}
+          />
+        </div>
       </div>
     </>
   );
