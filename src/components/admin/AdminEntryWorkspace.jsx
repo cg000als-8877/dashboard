@@ -287,7 +287,7 @@ function AdminInputContent({ onUnauthorized }) {
                 <div className="relative flex-1 min-w-0">
                   <span
                     className={cn(
-                      'absolute -top-2 left-2.5 px-1.5 py-0.5 rounded-md text-[8px] font-black uppercase tracking-widest pointer-events-none z-10 leading-none',
+                      'absolute -top-2 left-2.5 px-1.5 py-0.5 rounded-md text-[8px] font-semibold uppercase tracking-wide pointer-events-none z-10 leading-none',
                       isDateSavedActive
                         ? 'bg-emerald-500 text-white'
                         : isDateHoliday
@@ -302,7 +302,7 @@ function AdminInputContent({ onUnauthorized }) {
                     aria-label="Production Date"
                     value={selectedDate}
                     onChange={(e) => e.target.value && selectDateAndLoad(e.target.value)}
-                    className="date-input-centered w-full min-w-0 h-9 px-3 rounded-xl bg-[var(--color-surface)] focus:bg-[var(--color-surface-hover)] text-xs sm:text-sm font-bold text-center text-[var(--color-text-main)] outline-none border-0"
+                    className="date-input-centered w-full min-w-0 h-9 px-3 rounded-xl bg-[var(--color-surface)] focus:bg-[var(--color-surface-hover)] text-xs sm:text-sm font-semibold text-center text-[var(--color-text-main)] outline-none border-0"
                   />
                   <Calendar
                     size={14}
@@ -324,8 +324,8 @@ function AdminInputContent({ onUnauthorized }) {
               {saveMessage && (
                 <div
                   className={cn(
-                    'px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between gap-2',
-                    saveMessage.type === 'success' && 'bg-[var(--color-success)]/15 text-[var(--color-success)]',
+                    'px-3 py-2 rounded-xl text-xs font-medium flex items-center justify-between gap-2',
+                    saveMessage.type === 'success' && 'bg-[var(--color-success)]/15 text-[var(--color-success-text)]',
                     saveMessage.type === 'error' && 'bg-[var(--color-danger)]/15 text-[var(--color-danger-text)]',
                     saveMessage.type === 'info' && 'bg-[var(--color-primary)]/15 text-[var(--color-primary)]'
                   )}
@@ -334,7 +334,7 @@ function AdminInputContent({ onUnauthorized }) {
                   {saveMessage.type === 'success' && (
                     <Link
                       href="/admin/summary"
-                      className="underline font-black uppercase tracking-wider text-[10px] shrink-0"
+                      className="underline font-semibold text-xs shrink-0"
                     >
                       Summary
                     </Link>
@@ -353,14 +353,14 @@ function AdminInputContent({ onUnauthorized }) {
                     type="button"
                     onClick={() => setActiveLineTab(id)}
                     className={cn(
-                      'h-9 px-1.5 rounded-xl flex items-center justify-center transition-all cursor-pointer min-w-0 active:scale-95',
+                      'h-9 px-1.5 rounded-xl flex items-center justify-center transition-colors cursor-pointer min-w-0',
                       isSelected
                         ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-sm'
                         : 'bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]'
                     )}
                   >
-                    <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider whitespace-nowrap">
-                      LINE {id}
+                    <span className="text-xs font-semibold whitespace-nowrap">
+                      Line {id}
                     </span>
                   </button>
                 );
@@ -374,9 +374,9 @@ function AdminInputContent({ onUnauthorized }) {
               type="button"
               onClick={handleSubmitActiveLine}
               disabled={saving}
-              className="h-8 px-6 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] font-extrabold text-[10px] uppercase tracking-widest inline-flex items-center justify-center transition-all active:scale-95 disabled:opacity-60 cursor-pointer shadow-sm"
+              className="h-9 px-6 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] font-semibold text-xs inline-flex items-center justify-center transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer shadow-sm"
             >
-              {saving ? 'Submitting...' : 'SUBMIT'}
+              {saving ? 'Saving...' : 'Submit'}
             </button>
           </div>
         }

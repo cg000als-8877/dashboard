@@ -48,10 +48,8 @@ export function LineInputBox({
   }, [wrapInputsCard]);
 
   const lineProfit = Math.round(calc?.net_profit || 0);
-  const inputBg = wrapInputsCard
-    ? 'bg-[var(--color-surface)] focus:bg-[var(--color-surface-hover)]'
-    : 'bg-[var(--color-bg-card)]/90 focus:bg-[var(--color-bg-card)]';
-  const fieldTone = (field, normalWeight = 'font-bold', inheritedWeight = 'font-semibold') =>
+  const inputBg = 'bg-[var(--color-surface)] focus:bg-[var(--color-surface-hover)]';
+  const fieldTone = (field, normalWeight = 'font-semibold', inheritedWeight = 'font-medium') =>
     inheritedFields?.[field]
       ? `italic ${inheritedWeight} text-[var(--color-text-secondary)]/65`
       : `not-italic ${normalWeight} text-[var(--color-text-main)]`;
@@ -60,13 +58,13 @@ export function LineInputBox({
     <>
       {topHeaderSlot}
 
-      <div className="space-y-2.5">
+      <div className="space-y-3">
         {/* Style & Item */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-2.5">
           <div>
             <label
               htmlFor={`line-${lineId}-style`}
-              className="block text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-secondary)] mb-1"
+              className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1"
             >
               Style
             </label>
@@ -86,7 +84,7 @@ export function LineInputBox({
           <div>
             <label
               htmlFor={`line-${lineId}-item`}
-              className="block text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-secondary)] mb-1"
+              className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1"
             >
               Item
             </label>
@@ -109,9 +107,9 @@ export function LineInputBox({
           <div>
             <label
               htmlFor={`line-${lineId}-mp`}
-              className="block text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)] mb-1 truncate"
+              className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1 truncate"
             >
-              Man Power
+              Man power
             </label>
             <input
               id={`line-${lineId}-mp`}
@@ -132,7 +130,7 @@ export function LineInputBox({
           <div>
             <label
               htmlFor={`line-${lineId}-contact`}
-              className="block text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)] mb-1 truncate"
+              className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1 truncate"
             >
               Contact OP
             </label>
@@ -155,9 +153,9 @@ export function LineInputBox({
           <div>
             <label
               htmlFor={`line-${lineId}-perhead`}
-              className="block text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)] mb-1 truncate"
+              className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1 truncate"
             >
-              Per Head BDT
+              Per head (BDT)
             </label>
             <input
               id={`line-${lineId}-perhead`}
@@ -181,9 +179,9 @@ export function LineInputBox({
           <div>
             <label
               htmlFor={`line-${lineId}-prod`}
-              className="block text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-secondary)] mb-1"
+              className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1"
             >
-              Production (PCS)
+              Production (pcs)
             </label>
             <input
               id={`line-${lineId}-prod`}
@@ -194,7 +192,7 @@ export function LineInputBox({
               value={draft.production_qty}
               onChange={(e) => onChangeField('production_qty', e.target.value)}
               className={cn(
-                'w-full h-11 px-3.5 rounded-xl text-base tabular-nums outline-none border-0 transition-colors',
+                'w-full h-10 px-3 rounded-xl text-sm sm:text-base tabular-nums outline-none border-0 transition-colors',
                 inputBg,
                 fieldTone('production_qty')
               )}
@@ -204,9 +202,9 @@ export function LineInputBox({
           <div>
             <label
               htmlFor={`line-${lineId}-cm`}
-              className="block text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-secondary)] mb-1"
+              className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1"
             >
-              CM Per Dozen
+              CM per dozen
             </label>
             <input
               id={`line-${lineId}-cm`}
@@ -217,7 +215,7 @@ export function LineInputBox({
               value={draft.cm_per_dzn}
               onChange={(e) => onChangeField('cm_per_dzn', e.target.value)}
               className={cn(
-                'w-full h-11 px-3.5 rounded-xl text-base tabular-nums outline-none border-0 transition-colors',
+                'w-full h-10 px-3 rounded-xl text-sm sm:text-base tabular-nums outline-none border-0 transition-colors',
                 inputBg,
                 fieldTone('cm_per_dzn')
               )}
@@ -226,7 +224,7 @@ export function LineInputBox({
         </div>
       </div>
 
-      {/* Optional Action Slot (e.g. Slim Pill SUBMIT inside top card) */}
+      {/* Optional Action Slot */}
       {actionSlot}
     </>
   );
@@ -242,60 +240,56 @@ export function LineInputBox({
               backgroundImage: CORNER_SHADE_PRESETS[shadeIndex].join(', '),
             }}
           />
-          <div className="relative z-10 space-y-3">{inputsAndActions}</div>
+          <div className="relative z-10 space-y-3.5">{inputsAndActions}</div>
         </div>
       ) : (
         inputsAndActions
       )}
 
-      {/* Card Container Around the 4 Calculated Result Boxes */}
-      <div className="bg-[var(--color-bg-card)] rounded-2xl p-3 sm:p-4 shadow-sm">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <div className="px-3 py-2 rounded-xl bg-[var(--color-surface)]/75">
-            <p className="text-[9px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
-              Total Cost
-            </p>
-            <p className="text-xs font-bold tabular-nums text-[var(--color-text-main)] mt-0.5">
-              {formatMoney(calc?.total_cost)}
-            </p>
-          </div>
+      {/* Flat Calculated Summary Strip */}
+      <div
+        className={cn(
+          'grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4',
+          wrapInputsCard
+            ? 'bg-[var(--color-bg-card)] rounded-2xl px-4 py-3.5 shadow-sm'
+            : 'bg-[var(--color-surface)] rounded-xl px-3.5 py-3'
+        )}
+      >
+        <div>
+          <p className="text-[11px] font-medium text-[var(--color-text-muted)]">Total cost</p>
+          <p className="text-sm font-semibold tabular-nums text-[var(--color-text-main)] mt-0.5">
+            {formatMoney(calc?.total_cost)}
+          </p>
+        </div>
 
-          <div className="px-3 py-2 rounded-xl bg-[var(--color-surface)]/75">
-            <p className="text-[9px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
-              Prod / Dozen
-            </p>
-            <p className="text-xs font-bold tabular-nums text-[var(--color-text-main)] mt-0.5">
-              {(calc?.production_dzn || 0).toFixed(2)} DZN
-            </p>
-          </div>
+        <div>
+          <p className="text-[11px] font-medium text-[var(--color-text-muted)]">Prod (dzn)</p>
+          <p className="text-sm font-semibold tabular-nums text-[var(--color-text-main)] mt-0.5">
+            {(calc?.production_dzn || 0).toFixed(2)} dzn
+          </p>
+        </div>
 
-          <div className="px-3 py-2 rounded-xl bg-[var(--color-surface)]/75">
-            <p className="text-[9px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
-              Total Income
-            </p>
-            <p className="text-xs font-bold tabular-nums text-[var(--color-success)] mt-0.5">
-              {formatMoney(calc?.total_income)}
-            </p>
-          </div>
+        <div>
+          <p className="text-[11px] font-medium text-[var(--color-text-muted)]">Total income</p>
+          <p className="text-sm font-semibold tabular-nums text-[var(--color-success-text)] mt-0.5">
+            {formatMoney(calc?.total_income)}
+          </p>
+        </div>
 
-          <div
+        <div>
+          <p className="text-[11px] font-medium text-[var(--color-text-muted)]">
+            {lineProfit >= 0 ? 'Profit' : 'Loss'}
+          </p>
+          <p
             className={cn(
-              'px-3 py-2 rounded-xl',
-              lineProfit >= 0 ? 'bg-[var(--color-success)]/12' : 'bg-[var(--color-danger)]/12'
+              'text-sm font-semibold tabular-nums mt-0.5',
+              lineProfit >= 0
+                ? 'text-[var(--color-success-text)]'
+                : 'text-[var(--color-danger-text)]'
             )}
           >
-            <p className="text-[9px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
-              Loss / Profit
-            </p>
-            <p
-              className={cn(
-                'text-xs font-black tabular-nums mt-0.5',
-                lineProfit >= 0 ? 'text-[var(--color-success)]' : 'text-[var(--color-danger)]'
-              )}
-            >
-              {formatMoney(lineProfit)}
-            </p>
-          </div>
+            {formatMoney(lineProfit)}
+          </p>
         </div>
       </div>
     </div>

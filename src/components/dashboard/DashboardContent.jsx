@@ -2111,40 +2111,50 @@ export function DashboardContent({ month, isArchive = false }) {
 
           return (
             <div className="mt-8 md:mt-12 mb-0 md:mb-8 relative z-10">
-              {/* Header Title & Date Subtitle */}
+              {/* Header Title & Date Subtitle (Kept center-aligned & uppercase per user) */}
               <div className="flex flex-col items-center justify-center mb-5 sm:mb-6 text-center">
-                <h2 className="text-[20px] sm:text-[23px] md:text-[27px] font-black tracking-tight uppercase text-[var(--color-text-main)] text-center leading-tight [filter:var(--shadow-text)]">
-                  Line Summary — {activeMonthName.toUpperCase()}
+                <h2 className="text-[20px] sm:text-[23px] md:text-[27px] font-bold tracking-tight uppercase text-[var(--color-text-main)] text-center leading-tight">
+                  LINE SUMMARY — {activeMonthName.toUpperCase()}
                 </h2>
                 <div className="mt-1 flex flex-col items-center justify-center text-center">
                   <DashboardDateRange dateInfo={activeDateInfo} workingDays={currentStatsForDate?.workingDays} />
                   {!isArchive && selectedCardMonth !== 'current' && (
-                    <p className="text-[9.5px] sm:text-[10.5px] text-[var(--color-text-muted)] font-medium tracking-normal mt-0.5 select-none">
+                    <p className="text-[10px] sm:text-xs text-[var(--color-text-muted)] font-medium mt-0.5 select-none">
                       Comparing {selectedCardMonth.slice(0, 3).toUpperCase()} (same days) with current month ({liveMonthShort})
                     </p>
                   )}
                 </div>
               </div>
 
-              {/* Line Cards: Desktop 2x2 Grid + Mobile Smooth Sliding Track with Scroll Dots */}
+              {/* Line Cards: Desktop 2x2 Grid + Mobile Carousel */}
               {(() => {
                 const linesOrder = ['A', 'B', 'C', 'D'];
                 const sortedActiveLines = [...activeLines].sort((a,b) => a.id.localeCompare(b.id));
                 const activeLineIndex = Math.max(0, linesOrder.indexOf(selectedMobileLine));
 
                 const renderCardInner = (line, isMobile = false) => {
-                  const lastDayDateFull = line.lastDayDate ? format(parseISO(line.lastDayDate), 'do MMMM, yyyy') : (dateComponents?.endDay ? `${dateComponents.endDay} ${dateComponents.month}, ${dateComponents.year}` : '1st September, 2026');
-                  const lastDayDateShort = line.lastDayDate ? format(parseISO(line.lastDayDate), 'd MMM').toUpperCase() : (dateComponents?.endDay ? `${parseInt(dateComponents.endDay, 10) || dateComponents.endDay} ${dateComponents.month.slice(0, 3)}`.toUpperCase() : '1 SEP');
-                  const isLiveCurrent = !isArchive && selectedCardMonth === 'current';
+                  const lastDayDateFull = line.lastDayDate ? format(parseISO(line.lastDayDate), 'd MMM yyyy') : (dateComponents?.endDay ? `${dateComponents.endDay} ${dateComponents.month}, ${dateComponents.year}` : '1 Sep 2026');
+                  const lastDayDateShort = line.lastDayDate ? format(parseISO(line.lastDayDate), 'd MMM') : (dateComponents?.endDay ? `${parseInt(dateComponents.endDay, 10) || dateComponents.endDay} ${dateComponents.month.slice(0, 3)}` : '1 Sep');
                   const isInactive = (line.totalProduction || 0) === 0 && (line.totalCost || 0) === 0;
                   const isProfitable = !isInactive && (line.netProfit || 0) >= 0;
 
+                  const recVal = isInactive ? 0 : parseFloat(line.monthCostRecovery || 0);
+                  const clampedRec = Math.min(100, Math.max(0, recVal));
+                  const donutRadius = 26;
+                  const donutCirc = 2 * Math.PI * donutRadius;
+                  const donutOffset = donutCirc * (1 - clampedRec / 100);
+                  const donutStrokeColor = isInactive
+                    ? 'var(--color-text-muted)'
+                    : recVal >= 100
+                      ? 'var(--color-success)'
+                      : 'var(--color-danger)';
+
                   return (
                     <Card className={cn(
-                      "relative overflow-hidden w-full p-0 flex flex-col transition-all duration-300 md:shadow-[0_3px_10px_rgba(0,0,0,0.2),0_1px_3px_rgba(0,0,0,0.12)] md:hover:shadow-[0_6px_16px_rgba(0,0,0,0.25)]",
+                      "relative overflow-hidden w-full p-0 flex flex-col shadow-sm",
                       isMobile ? "h-auto justify-start" : "h-full justify-between"
                     )}>
-                      {/* Top-Right Corner Ambient Red Breathing Glow (Mobile view only for critical lines) */}
+                      {/* Top-Right Corner Ambient Red Breathing Glow (Mobile critical lines) */}
                       {isMobile && !isInactive && !isProfitable && (
                         <div 
                           aria-hidden="true"
@@ -2155,212 +2165,196 @@ export function DashboardContent({ month, isArchive = false }) {
                           }}
                         />
                       )}
-                      <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-surface)] to-transparent pointer-events-none rounded-[inherit]"></div>
+
                       <div className={cn(
                         "flex flex-col relative z-10 flex-1",
                         isMobile 
-                          ? "gap-2 p-3 sm:p-5 pt-2.5 justify-start" 
-                          : "gap-3.5 p-3.5 sm:p-5 pt-4.5 justify-between"
+                          ? "gap-3 p-3.5 sm:p-5 justify-start" 
+                          : "gap-4 p-4 sm:p-5 justify-between"
                       )}>
-                        {/* Line Top Header: Name, Status Badge, Item, Month Efficiency */}
-                        <div className={cn(
-                          "flex justify-between",
-                          isMobile 
-                            ? "flex-col gap-0.5 pb-1.5" 
-                            : "flex-col sm:flex-row sm:items-center gap-2 pb-3"
-                        )}>
-                          <div className="flex items-center justify-between sm:justify-start gap-3">
-                            <h2 className="text-[20px] sm:text-[22px] md:text-[24px] font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-text-main)] to-[var(--color-text-secondary)] [filter:var(--shadow-text)]">
+                        {/* Header: Line Title, Item, & Status Badge */}
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <h3 className="text-lg sm:text-xl font-semibold text-[var(--color-text-main)] leading-tight">
                               {line.name}
-                            </h2>
-                            
-                            {isInactive ? (
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] text-[8.5px] md:text-[9px] font-bold uppercase tracking-widest bg-zinc-500/15 text-zinc-700 dark:text-zinc-400">
-                                Idle
-                              </span>
-                            ) : isProfitable ? (
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] text-[8.5px] md:text-[9px] font-bold uppercase tracking-widest bg-[var(--color-success-glow)] text-[var(--color-success-text)]">
-                                Optimal
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[9px] font-extrabold uppercase tracking-wider bg-rose-500/15 text-rose-600 dark:text-rose-400 cursor-default select-none">
-                                <Siren className="w-3 h-3 shrink-0" />
-                                <span>Critical</span>
-                              </span>
-                            )}
+                            </h3>
+                            <p className="text-xs font-medium text-[var(--color-primary)] mt-0.5 truncate">
+                              {isInactive ? 'Inactive' : toTitleCase(line.item || 'Mixed')}
+                            </p>
                           </div>
 
-                          <div className="flex items-center gap-1 text-[11px] md:text-xs">
-                            <span className="text-[var(--color-text-muted)] text-[10px] font-semibold uppercase">ITEM :</span>
-                            <span className="text-[var(--color-primary)] font-bold uppercase">
-                              {isInactive ? 'Standby / Idle' : (line.item || 'Unknown')}
+                          {isInactive ? (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-zinc-500/15 text-[var(--color-text-muted)] shrink-0">
+                              Idle
                             </span>
-                          </div>
+                          ) : isProfitable ? (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-[var(--color-success)]/15 text-[var(--color-success-text)] shrink-0">
+                              Optimal
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-rose-500/18 text-rose-600 dark:text-rose-400 shrink-0 select-none">
+                              <Siren className="w-3 h-3 shrink-0" />
+                              <span>Critical</span>
+                            </span>
+                          )}
                         </div>
 
-                        {/* Cost Recovery Progress Bar & Percentage */}
-                        <div className={cn(isMobile ? "space-y-1 mb-0.5" : "space-y-1.5 mb-2.5")}>
-                          <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-bold uppercase tracking-wider">
-                            <span className="text-[var(--color-text-muted)]">Cost Recovery</span>
-                            <span className={cn(
-                              "font-extrabold",
-                              isInactive 
-                                ? "text-[var(--color-text-muted)]"
-                                : parseFloat(line.monthCostRecovery || 0) >= 100 
-                                  ? "text-[var(--color-success-text)]" 
-                                  : "text-[var(--color-danger-text)]"
-                            )}>
-                              {line.monthCostRecovery || '0.0'}%
+                        {/* Monthly Totals + Cost Recovery Donut */}
+                        <div className="flex items-center gap-3.5 sm:gap-5">
+                          <div className="flex flex-col items-center shrink-0">
+                            <div className="relative w-[68px] h-[68px] flex items-center justify-center">
+                              <svg viewBox="0 0 64 64" className="w-full h-full -rotate-90">
+                                <circle
+                                  cx="32"
+                                  cy="32"
+                                  r={donutRadius}
+                                  fill="none"
+                                  stroke="color-mix(in srgb, var(--color-text-muted) 22%, transparent)"
+                                  strokeWidth="5.5"
+                                />
+                                {!isInactive && clampedRec > 0 && (
+                                  <circle
+                                    cx="32"
+                                    cy="32"
+                                    r={donutRadius}
+                                    fill="none"
+                                    stroke={donutStrokeColor}
+                                    strokeWidth="5.5"
+                                    strokeLinecap="round"
+                                    strokeDasharray={donutCirc}
+                                    strokeDashoffset={donutOffset}
+                                    className="transition-[stroke-dashoffset] duration-700"
+                                  />
+                                )}
+                              </svg>
+                              <span
+                                className={cn(
+                                  "absolute text-[11px] font-semibold tabular-nums",
+                                  isInactive
+                                    ? "text-[var(--color-text-muted)]"
+                                    : recVal >= 100
+                                      ? "text-[var(--color-success-text)]"
+                                      : "text-[var(--color-danger-text)]"
+                                )}
+                              >
+                                {isInactive ? '0%' : `${recVal.toFixed(1)}%`}
+                              </span>
+                            </div>
+                            <span className="text-[10px] font-medium text-[var(--color-text-muted)] mt-1">
+                              Recovery
                             </span>
                           </div>
 
-                          {/* Progress Bar towards 100% Cost Recovery */}
-                          <div className="w-full bg-[var(--color-surface)] h-2 rounded-full overflow-hidden relative">
-                            <div 
-                              className={cn(
-                                "h-full rounded-full transition-all duration-700",
-                                isInactive
-                                  ? "bg-zinc-600/30"
-                                  : parseFloat(line.monthCostRecovery || 0) >= 100 
-                                    ? "bg-[var(--color-success)]" 
-                                    : "bg-[var(--color-danger)]"
-                              )}
-                              style={{ width: `${isInactive ? 0 : Math.min(parseFloat(line.monthCostRecovery || 0), 100)}%` }}
-                            />
-                          </div>
-                        </div>
-
-                        {/* Cumulative Month Performance Grid */}
-                        <div>
-                          <div className={cn("grid grid-cols-2 lg:grid-cols-2 xl:grid-cols-4", isMobile ? "gap-1.5" : "gap-2")}>
-                            <div className={cn("bg-[var(--color-surface)] shadow-xs flex flex-col justify-between min-w-0", isMobile ? "p-1.5 rounded-lg" : "p-2 sm:p-2.5 xl:p-3 rounded-xl")}>
-                              <p className="text-[9px] text-[var(--color-text-muted)] font-medium uppercase tracking-wider mb-0.5 truncate">Production</p>
-                              <p className="text-xs sm:text-sm md:text-xs xl:text-sm 2xl:text-base font-black text-[var(--color-text-main)] truncate flex items-baseline">
-                                <AnimatedNumber value={line.totalProduction} />
-                                <span className="text-[9px] sm:text-[10px] font-semibold text-[var(--color-text-muted)] ml-1">PCS</span>
-                              </p>
-                            </div>
-                            
-                            <div className={cn("bg-[var(--color-surface)] shadow-xs flex flex-col justify-between min-w-0", isMobile ? "p-1.5 rounded-lg" : "p-2 sm:p-2.5 xl:p-3 rounded-xl")}>
-                              <p className="text-[9px] text-[var(--color-text-muted)] font-medium uppercase tracking-wider mb-0.5 truncate">Income</p>
-                              <p className="text-xs sm:text-sm md:text-xs xl:text-sm 2xl:text-base font-black text-[var(--color-primary)] truncate flex items-baseline">
-                                <span className="text-[9.5px] sm:text-[10px] font-semibold opacity-75 mr-0.5 shrink-0">BDT</span>
-                                <AnimatedNumber value={Math.round(line.totalIncome)} />
+                          <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 flex-1 min-w-0">
+                            <div>
+                              <p className="text-[11px] text-[var(--color-text-muted)]">Production</p>
+                              <p className="text-xs sm:text-sm font-semibold tabular-nums text-[var(--color-text-main)] truncate mt-0.5">
+                                <AnimatedNumber value={line.totalProduction} />{' '}
+                                <span className="text-[10px] font-normal text-[var(--color-text-muted)]">pcs</span>
                               </p>
                             </div>
 
-                            <div className={cn("bg-[var(--color-surface)] shadow-xs flex flex-col justify-between min-w-0", isMobile ? "p-1.5 rounded-lg" : "p-2 sm:p-2.5 xl:p-3 rounded-xl")}>
-                              <p className="text-[9px] text-[var(--color-text-muted)] font-medium uppercase tracking-wider mb-0.5 truncate">Cost</p>
-                              <p className="text-xs sm:text-sm md:text-xs xl:text-sm 2xl:text-base font-black text-[var(--color-text-main)] truncate flex items-baseline">
-                                <span className="text-[9.5px] sm:text-[10px] font-semibold opacity-75 mr-0.5 shrink-0">BDT</span>
-                                <AnimatedNumber value={Math.round(line.totalCost)} />
+                            <div>
+                              <p className="text-[11px] text-[var(--color-text-muted)]">Income</p>
+                              <p className="text-xs sm:text-sm font-semibold tabular-nums text-[var(--color-primary)] truncate mt-0.5">
+                                BDT <AnimatedNumber value={Math.round(line.totalIncome)} />
                               </p>
                             </div>
 
-                            <div className={cn(
-                              "shadow-xs flex flex-col justify-between min-w-0",
-                              isMobile ? "p-1.5 rounded-lg" : "p-2 sm:p-2.5 xl:p-3 rounded-xl",
-                              isInactive
-                                ? 'bg-[var(--color-surface)]'
-                                : isProfitable 
-                                  ? 'bg-[var(--color-success-glow)]/40' 
-                                  : 'bg-[var(--color-danger-glow)]/40'
-                            )}>
-                              <p className="text-[9px] text-[var(--color-text-muted)] font-medium uppercase tracking-wider mb-0.5 truncate">
-                                {isInactive ? 'Net Balance' : isProfitable ? 'Net Profit' : 'Net Loss'}
+                            <div>
+                              <p className="text-[11px] text-[var(--color-text-muted)]">Cost</p>
+                              <p className="text-xs sm:text-sm font-semibold tabular-nums text-[var(--color-text-main)] truncate mt-0.5">
+                                BDT <AnimatedNumber value={Math.round(line.totalCost)} />
+                              </p>
+                            </div>
+
+                            <div>
+                              <p className="text-[11px] text-[var(--color-text-muted)]">
+                                {isInactive ? 'Net balance' : isProfitable ? 'Net profit' : 'Net loss'}
                               </p>
                               <p className={cn(
-                                "text-xs sm:text-sm md:text-xs xl:text-sm 2xl:text-base font-black [filter:var(--shadow-text)] truncate flex items-baseline",
+                                "text-xs sm:text-sm font-semibold tabular-nums truncate mt-0.5",
                                 isInactive
                                   ? 'text-[var(--color-text-muted)]'
-                                  : isProfitable 
-                                    ? 'text-[var(--color-success-text)]' 
+                                  : isProfitable
+                                    ? 'text-[var(--color-success-text)]'
                                     : 'text-[var(--color-danger-text)]'
                               )}>
-                                <span className="text-[9.5px] sm:text-[10px] font-semibold opacity-75 mr-0.5 shrink-0">BDT</span>
-                                <AnimatedNumber value={Math.round(line.netProfit || 0)} />
+                                BDT <AnimatedNumber value={Math.round(line.netProfit || 0)} />
                               </p>
                             </div>
                           </div>
                         </div>
 
-                        {/* Last Recorded Day Input & Cost Recovery Efficiency */}
-                        <div className={cn("bg-[var(--color-surface)]", isMobile ? "p-2 rounded-lg" : "p-2 sm:p-2.5 md:p-3 rounded-xl")}>
-                          <div className={cn("flex items-center justify-between gap-1", isMobile ? "mb-1" : "mb-2")}>
-                            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)] truncate">
-                              <span className="md:hidden">Last Day Input ({lastDayDateShort})</span>
-                              <span className="hidden md:inline">Last Day Input ({lastDayDateFull})</span>
+                        {/* Last Recorded Day Input (Single clean tonal block, zero nested mini-cards) */}
+                        <div className="bg-[var(--color-surface)] rounded-xl p-3 space-y-2.5">
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="font-medium text-[var(--color-text-secondary)] truncate">
+                              Last day ({isMobile ? lastDayDateShort : lastDayDateFull})
                             </span>
-                            <span className="text-[9px] sm:text-[10px] md:text-[10.5px] font-bold text-[var(--color-text-muted)] shrink-0">
-                              Cost Recovery: <span className={cn("font-extrabold", isInactive ? "text-[var(--color-text-muted)]" : (parseFloat(line.lastDayCostRecovery || 0) >= 100 ? "text-[var(--color-success-text)]" : "text-[var(--color-danger-text)]"))}>
+                            <span className="font-medium text-[var(--color-text-muted)] shrink-0 tabular-nums">
+                              Recovery{' '}
+                              <span className={cn(
+                                "font-semibold",
+                                isInactive
+                                  ? "text-[var(--color-text-muted)]"
+                                  : parseFloat(line.lastDayCostRecovery || 0) >= 100
+                                    ? "text-[var(--color-success-text)]"
+                                    : "text-[var(--color-danger-text)]"
+                              )}>
                                 <AnimatedNumber value={parseFloat(line.lastDayCostRecovery || 0)} suffix="%" decimals={1} />
                               </span>
                             </span>
                           </div>
 
-                          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-1.5 sm:gap-2">
-                            {/* 1. Total Workers */}
-                            <div className={cn("bg-[var(--color-bg-card)] text-center min-w-0 flex flex-col justify-center", isMobile ? "p-1 rounded-md" : "p-1.5 sm:p-2 rounded-lg")}>
-                              <p className="text-[8px] sm:text-[9px] text-[var(--color-text-muted)] font-medium uppercase truncate">Workers</p>
-                              <p className="text-[11px] sm:text-xs md:text-sm font-bold text-[var(--color-text-main)] truncate">
-                                <AnimatedNumber value={line.lastDayWorkers || 0} /> <span className="text-[8.5px] sm:text-[9px] text-[var(--color-text-muted)]">PERS</span>
+                          <div className="grid grid-cols-3 gap-x-2.5 gap-y-2">
+                            <div>
+                              <p className="text-[10.5px] text-[var(--color-text-muted)] truncate">Workers</p>
+                              <p className="text-xs font-semibold tabular-nums text-[var(--color-text-main)] truncate mt-0.5">
+                                <AnimatedNumber value={line.lastDayWorkers || 0} />
                               </p>
                             </div>
 
-                            {/* 2. CM per Dozen */}
-                            <div className={cn("bg-[var(--color-bg-card)] text-center min-w-0 flex flex-col justify-center", isMobile ? "p-1 rounded-md" : "p-1.5 sm:p-2 rounded-lg")}>
-                              <p className="text-[8px] sm:text-[9px] text-[var(--color-text-muted)] font-medium uppercase truncate">CM / Dozen</p>
-                              <p className="text-[11px] sm:text-xs md:text-sm font-bold text-[var(--color-text-main)] truncate flex items-center justify-center">
-                                <span className="text-[8.5px] sm:text-[9.5px] font-semibold opacity-75 mr-0.5">BDT</span>
-                                <AnimatedNumber value={line.lastDayCmPerDzn || 0} />
+                            <div>
+                              <p className="text-[10.5px] text-[var(--color-text-muted)] truncate">CM / dozen</p>
+                              <p className="text-xs font-semibold tabular-nums text-[var(--color-text-main)] truncate mt-0.5">
+                                BDT <AnimatedNumber value={line.lastDayCmPerDzn || 0} />
                               </p>
                             </div>
 
-                            {/* 3. Day Output (PCS + DZN) */}
-                            <div className={cn("bg-[var(--color-bg-card)] text-center min-w-0 flex flex-col justify-center", isMobile ? "p-1 rounded-md" : "p-1.5 sm:p-2 rounded-lg")}>
-                              <p className="text-[8px] sm:text-[9px] text-[var(--color-text-muted)] font-medium uppercase truncate">Day Output</p>
-                              <p className="text-[11px] sm:text-xs md:text-sm font-bold text-[var(--color-text-main)] truncate">
-                                <AnimatedNumber value={line.lastDayOutput || 0} /> <span className="text-[8.5px] sm:text-[9px] text-[var(--color-text-muted)]">PCS</span>
+                            <div>
+                              <p className="text-[10.5px] text-[var(--color-text-muted)] truncate">Output</p>
+                              <p className="text-xs font-semibold tabular-nums text-[var(--color-text-main)] truncate mt-0.5">
+                                <AnimatedNumber value={line.lastDayOutput || 0} /> pcs
                               </p>
-                              {line.lastDayProdDzn > 0 && (
-                                <p className="text-[7.5px] sm:text-[8px] text-[var(--color-text-muted)] font-mono -mt-0.5 truncate">
-                                  ({Number(line.lastDayProdDzn).toFixed(1)} DZN)
-                                </p>
-                              )}
                             </div>
 
-                            {/* 4. Day Cost */}
-                            <div className={cn("bg-[var(--color-bg-card)] text-center min-w-0 flex flex-col justify-center", isMobile ? "p-1 rounded-md" : "p-1.5 sm:p-2 rounded-lg")}>
-                              <p className="text-[8px] sm:text-[9px] text-[var(--color-text-muted)] font-medium uppercase truncate">Day Cost</p>
-                              <p className="text-[11px] sm:text-xs md:text-sm font-bold text-[var(--color-text-main)] truncate flex items-center justify-center">
-                                <span className="text-[8.5px] sm:text-[9.5px] font-semibold opacity-75 mr-0.5">BDT</span>
+                            <div>
+                              <p className="text-[10.5px] text-[var(--color-text-muted)] truncate">Day cost</p>
+                              <p className="text-xs font-semibold tabular-nums text-[var(--color-text-main)] truncate mt-0.5">
                                 <AnimatedNumber value={Math.round(line.lastDayCost || 0)} />
                               </p>
                             </div>
 
-                            {/* 5. Day Income */}
-                            <div className={cn("bg-[var(--color-bg-card)] text-center min-w-0 flex flex-col justify-center", isMobile ? "p-1 rounded-md" : "p-1.5 sm:p-2 rounded-lg")}>
-                              <p className="text-[8px] sm:text-[9px] text-[var(--color-text-muted)] font-medium uppercase truncate">Day Income</p>
-                              <p className="text-[11px] sm:text-xs md:text-sm font-bold text-[var(--color-primary)] truncate flex items-center justify-center">
-                                <span className="text-[8.5px] sm:text-[9.5px] font-semibold opacity-75 mr-0.5">BDT</span>
+                            <div>
+                              <p className="text-[10.5px] text-[var(--color-text-muted)] truncate">Day income</p>
+                              <p className="text-xs font-semibold tabular-nums text-[var(--color-primary)] truncate mt-0.5">
                                 <AnimatedNumber value={Math.round(line.lastDayIncome || 0)} />
                               </p>
                             </div>
 
-                            {/* 6. Day Net */}
-                            <div className={cn("bg-[var(--color-bg-card)] text-center min-w-0 flex flex-col justify-center", isMobile ? "p-1 rounded-md" : "p-1.5 sm:p-2 rounded-lg")}>
-                              <p className="text-[8px] sm:text-[9px] text-[var(--color-text-muted)] font-medium uppercase truncate">
-                                Day Net {isInactive ? 'Bal' : (line.lastDayProfit >= 0 ? 'Profit' : 'Loss')}
+                            <div>
+                              <p className="text-[10.5px] text-[var(--color-text-muted)] truncate">
+                                {isInactive ? 'Day net' : line.lastDayProfit >= 0 ? 'Day profit' : 'Day loss'}
                               </p>
                               <p className={cn(
-                                "text-[11px] sm:text-xs md:text-sm font-bold truncate flex items-center justify-center",
+                                "text-xs font-semibold tabular-nums truncate mt-0.5",
                                 isInactive || ((line.lastDayOutput || 0) === 0 && (line.lastDayCost || 0) === 0)
-                                    ? "text-[var(--color-text-muted)]"
-                                    : line.lastDayProfit >= 0 
-                                      ? "text-[var(--color-success-text)]" 
-                                      : "text-[var(--color-danger-text)]"
+                                  ? "text-[var(--color-text-muted)]"
+                                  : line.lastDayProfit >= 0
+                                    ? "text-[var(--color-success-text)]"
+                                    : "text-[var(--color-danger-text)]"
                               )}>
-                                <span className="text-[8.5px] sm:text-[9.5px] font-semibold opacity-75 mr-0.5">BDT</span>
                                 <AnimatedNumber value={Math.round(line.lastDayProfit || 0)} />
                               </p>
                             </div>
@@ -2376,13 +2370,10 @@ export function DashboardContent({ month, isArchive = false }) {
                                 ? `/archive/${selectedPastMonth.archiveKey}/lines/${line.id}`
                                 : `/lines/${line.id}`
                           }
-                          className={cn(
-                            "w-full px-4 font-bold uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer select-none group bg-[var(--color-primary)] hover:opacity-90 text-[var(--color-on-primary,white)] shadow-md",
-                            isMobile ? "py-2 rounded-lg text-xs mt-0" : "py-2.5 rounded-xl text-xs sm:text-sm mt-0.5"
-                          )}
+                          className="w-full px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer select-none group bg-[var(--color-primary)] hover:opacity-90 text-[var(--color-on-primary,white)] transition-opacity"
                         >
-                          <span>View Full Details</span>
-                          <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
+                          <span>View full details</span>
+                          <ArrowRight size={15} className="group-hover:translate-x-0.5 transition-transform" />
                         </Link>
                       </div>
                     </Card>
@@ -2400,7 +2391,7 @@ export function DashboardContent({ month, isArchive = false }) {
                       ))}
                     </div>
 
-                    {/* Mobile View: Smooth Touch Carousel + Minimal Animated Arrows + Scroll Indicator Dots */}
+                    {/* Mobile View: Carousel + Clean Segmented Tabs */}
                     {(() => {
                       const activeLineIds = sortedActiveLines.length > 0 ? sortedActiveLines.map(l => l.id) : linesOrder;
 
@@ -2421,21 +2412,15 @@ export function DashboardContent({ month, isArchive = false }) {
                       return (
                         <div className="md:hidden flex flex-col gap-3 -mx-2 sm:mx-0">
                           <div className="relative w-full">
-                            {/* Minimal Left Animated Arrow (Theme Adaptive) */}
                             <button
                               type="button"
                               onClick={handlePrevLine}
-                              className="absolute -left-1 sm:-left-2 top-1/2 -translate-y-1/2 z-20 w-7 h-10 flex items-center justify-center bg-transparent border-none outline-none cursor-pointer select-none active:scale-75 transition-all p-0 text-[var(--color-primary)]"
+                              className="absolute -left-1 top-1/2 -translate-y-1/2 z-20 w-7 h-10 flex items-center justify-center bg-transparent border-none outline-none cursor-pointer select-none p-0 text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] transition-colors"
                               aria-label="Previous Line"
                             >
-                              <ChevronLeft 
-                                size={22} 
-                                strokeWidth={2.4} 
-                                className="animate-arrow-nudge-left drop-shadow-[0_0_8px_var(--color-primary-glow)]" 
-                              />
+                              <ChevronLeft size={20} strokeWidth={2.2} />
                             </button>
 
-                            {/* Carousel Touch Track */}
                             <div 
                               className="w-full overflow-hidden touch-pan-y select-none"
                               onTouchStart={handleTouchStart}
@@ -2453,23 +2438,18 @@ export function DashboardContent({ month, isArchive = false }) {
                               </div>
                             </div>
 
-                            {/* Minimal Right Animated Arrow (Theme Adaptive) */}
                             <button
                               type="button"
                               onClick={handleNextLine}
-                              className="absolute -right-1 sm:-right-2 top-1/2 -translate-y-1/2 z-20 w-7 h-10 flex items-center justify-center bg-transparent border-none outline-none cursor-pointer select-none active:scale-75 transition-all p-0 text-[var(--color-primary)]"
+                              className="absolute -right-1 top-1/2 -translate-y-1/2 z-20 w-7 h-10 flex items-center justify-center bg-transparent border-none outline-none cursor-pointer select-none p-0 text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] transition-colors"
                               aria-label="Next Line"
                             >
-                              <ChevronRight 
-                                size={22} 
-                                strokeWidth={2.4} 
-                                className="animate-arrow-nudge-right drop-shadow-[0_0_8px_var(--color-primary-glow)]" 
-                              />
+                              <ChevronRight size={20} strokeWidth={2.2} />
                             </button>
                           </div>
 
-                          {/* Segmented Line Tabs (Dot-free & instant jump) */}
-                          <div className="flex items-center justify-center gap-1.5 pt-1">
+                          {/* Segmented Line Tabs */}
+                          <div className="flex items-center justify-center gap-1.5 pt-0.5">
                             {linesOrder.map(lineId => {
                               const isSelected = selectedMobileLine === lineId;
                               return (
@@ -2478,10 +2458,10 @@ export function DashboardContent({ month, isArchive = false }) {
                                   type="button"
                                   onClick={() => setSelectedMobileLine(lineId)}
                                   className={cn(
-                                    "px-3 py-1.5 rounded-xl text-[10px] font-extrabold uppercase tracking-wider transition-all duration-200 cursor-pointer border-0 outline-none select-none active:scale-95",
+                                    "px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer border-0 outline-none select-none",
                                     isSelected 
                                       ? "bg-[var(--color-primary)] text-[var(--color-on-primary,white)] shadow-sm" 
-                                      : "bg-[var(--color-surface)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface-hover)]"
+                                      : "bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface-hover)]"
                                   )}
                                   aria-label={`Select Line ${lineId}`}
                                 >

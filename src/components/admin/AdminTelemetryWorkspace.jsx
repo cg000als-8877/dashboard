@@ -6,7 +6,6 @@ import { useSearchParams } from 'next/navigation';
 import { format, parseISO } from 'date-fns';
 import { X, Check, Pencil, Trash2 } from 'lucide-react';
 import { cn } from '@/components/layout/Sidebar';
-import { Card } from '@/components/ui/Card';
 import { clearKpiClientCache } from '@/utils/useKpiData';
 import { LINE_IDS, computeLineRecord } from '@/lib/lineFormula';
 import { AdminShell } from '@/components/admin/AdminShell';
@@ -18,6 +17,15 @@ import {
   formatNum,
 } from '@/lib/adminClientUtils';
 
+function toTitleCase(str) {
+  if (!str) return '';
+  return String(str)
+    .toLowerCase()
+    .split(/\s+/)
+    .map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : ''))
+    .join(' ');
+}
+
 function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
   const searchParams = useSearchParams();
   const initialLine = (searchParams.get('line') || 'A').toUpperCase();
@@ -28,7 +36,6 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
   const [monthData, setMonthData] = useState(null);
   const [error, setError] = useState('');
 
-  // Modal state for clicking any day row to edit inputs
   const [editingDate, setEditingDate] = useState(null);
   const [editingDraft, setEditingDraft] = useState(() => createBlankLineDraft('A'));
   const [savingDay, setSavingDay] = useState(false);
@@ -46,12 +53,12 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
         return;
       }
       const json = await res.json();
-      if (!res.ok) throw new Error(json?.error || 'Failed to load line telemetry');
+      if (!res.ok) throw new Error(json?.error || 'Failed to load line data');
       const activeMonth = json.month || json.runningMonth;
       if (activeMonth) onSelectMonth(activeMonth);
       setMonthData(json.monthData);
     } catch (err) {
-      setError(err.message || 'Could not load line telemetry.');
+      setError(err.message || 'Could not load line data.');
     }
   }, [onSelectMonth, onUnauthorized]);
 
@@ -68,7 +75,6 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
       .filter((r) => r.line_id === activeLineId)
       .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
-    // Show only entered active days or explicit holidays
     const rows = allLineRows.filter(
       (r) => r.status === 'ACTIVE' || r.explicit_holiday === true
     );
@@ -80,7 +86,11 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
     const totalNet = Math.round(totalIncome - totalCost);
 
     const items = Array.from(
-      new Set(activeRows.map((r) => String(r.item || '').trim().toUpperCase()).filter(Boolean))
+      new Set(
+        activeRows
+          .map((r) => toTitleCase(String(r.item || '').trim()))
+          .filter(Boolean)
+      )
     );
 
     return {
@@ -142,7 +152,7 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
         setMonthData(json.monthData);
       }
       clearKpiClientCache();
-      setSaveBanner(`Updated LINE ${activeLineId} for ${editingDate}`);
+      setSaveBanner(`Updated Line ${activeLineId} for ${editingDate}`);
       setEditingDate(null);
     } catch (err) {
       setError(err.message || 'Update failed.');
@@ -178,7 +188,7 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
         setMonthData(json.monthData);
       }
       clearKpiClientCache();
-      setSaveBanner(`Deleted LINE ${activeLineId} data for ${targetDate}`);
+      setSaveBanner(`Deleted Line ${activeLineId} entry for ${targetDate}`);
       if (editingDate === targetDate) {
         setEditingDate(null);
       }
@@ -191,7 +201,7 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
 
   return (
     <div className="space-y-3 sm:space-y-4">
-      {/* Card-Free 4 Side-by-Side Line Pills */}
+      {/* 4 Side-by-Side Line Pills */}
       <div className="grid grid-cols-4 gap-1.5">
         {LINE_IDS.map((id) => {
           const isSelected = activeLineId === id;
@@ -201,102 +211,118 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
               type="button"
               onClick={() => setActiveLineId(id)}
               className={cn(
-                'h-9 px-1.5 rounded-xl flex items-center justify-center transition-all cursor-pointer min-w-0 active:scale-95',
+                'h-9 px-1.5 rounded-xl flex items-center justify-center transition-colors cursor-pointer min-w-0',
                 isSelected
                   ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-sm'
                   : 'bg-[var(--color-bg-card)]/90 hover:bg-[var(--color-bg-card-hover)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]'
               )}
             >
-              <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider whitespace-nowrap">
-                LINE {id}
-              </span>
+              <span className="text-xs font-semibold whitespace-nowrap">Line {id}</span>
             </button>
           );
         })}
       </div>
 
       {saveBanner && (
-        <div className="px-3 py-2 rounded-xl bg-[var(--color-success)]/15 text-[var(--color-success)] text-xs font-semibold">
+        <div className="px-3.5 py-2 rounded-xl bg-[var(--color-success)]/15 text-[var(--color-success-text)] text-xs font-medium">
           {saveBanner}
         </div>
       )}
       {error && (
-        <div className="px-3 py-2 rounded-xl bg-[var(--color-danger)]/15 text-[var(--color-danger-text)] text-xs font-semibold">
+        <div className="px-3.5 py-2 rounded-xl bg-[var(--color-danger)]/15 text-[var(--color-danger-text)] text-xs font-medium">
           {error}
         </div>
       )}
 
       {lineSummary && (
         <>
-          {/* Line Header Summary Cards — Distinct theme-tinted fill for Day & Night modes */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-            {[
-              {
-                label: 'Days Active',
-                value: `${lineSummary.activeDays} Days`,
-                valueClass: 'text-sm sm:text-base font-black text-[var(--color-text-main)]',
-              },
-              {
-                label: 'Net Profit/Loss',
-                value: formatNum(lineSummary.totalNet),
-                valueClass: cn(
-                  'text-sm sm:text-base font-black tabular-nums',
-                  lineSummary.totalNet >= 0
-                    ? 'text-[var(--color-success-text)]'
-                    : 'text-[var(--color-danger-text)]'
-                ),
-              },
-              {
-                label: 'Production',
-                value: formatNum(lineSummary.totalProd),
-                valueClass: 'text-sm sm:text-base font-black tabular-nums text-[var(--color-text-main)]',
-              },
-              {
-                label: 'Total Cost',
-                value: formatNum(lineSummary.totalCost),
-                valueClass: 'text-sm sm:text-base font-black tabular-nums text-[var(--color-text-main)]',
-              },
-              {
-                label: 'Total Income',
-                value: formatNum(lineSummary.totalIncome),
-                valueClass: 'text-sm sm:text-base font-black tabular-nums text-[var(--color-primary)]',
-              },
-              {
-                label: 'Item',
-                value: lineSummary.items.join(', ') || 'None',
-                valueClass: 'text-xs sm:text-sm font-bold text-[var(--color-primary)] truncate',
-              },
-            ].map((item) => (
-              <Card
-                key={item.label}
-                className="p-3"
-                style={{
-                  backgroundColor:
-                    'color-mix(in srgb, var(--color-primary) 13%, var(--color-bg-card))',
-                }}
-              >
-                <p className="text-[9.5px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">
-                  {item.label}
+          {/* Unified Theme-Tinted Line Summary Card (Distinct from day cards below) */}
+          <div
+            className="rounded-2xl p-4 shadow-sm space-y-3"
+            style={{
+              backgroundColor:
+                'color-mix(in srgb, var(--color-primary) 13%, var(--color-bg-card))',
+            }}
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div className="flex items-baseline gap-2 min-w-0">
+                <span className="text-sm font-semibold text-[var(--color-text-main)]">
+                  Line {activeLineId}
+                </span>
+                <span className="text-xs font-medium text-[var(--color-primary)] truncate">
+                  {lineSummary.items.join(', ') || 'No item'}
+                </span>
+              </div>
+              <span className="text-xs text-[var(--color-text-secondary)]">
+                {lineSummary.activeDays} {lineSummary.activeDays === 1 ? 'day' : 'days'} active
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <p className="text-[11px] font-medium text-[var(--color-text-secondary)]">
+                  Production
                 </p>
-                <p className={cn('mt-0.5', item.valueClass)}>{item.value}</p>
-              </Card>
-            ))}
+                <p className="text-base font-semibold tabular-nums text-[var(--color-text-main)] mt-0.5">
+                  {formatNum(lineSummary.totalProd)}{' '}
+                  <span className="text-xs font-normal text-[var(--color-text-secondary)]">
+                    pcs
+                  </span>
+                </p>
+              </div>
+
+              <div>
+                <p className="text-[11px] font-medium text-[var(--color-text-secondary)]">
+                  Total cost
+                </p>
+                <p className="text-base font-semibold tabular-nums text-[var(--color-text-main)] mt-0.5">
+                  {formatNum(lineSummary.totalCost)}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-[11px] font-medium text-[var(--color-text-secondary)]">
+                  Total income
+                </p>
+                <p className="text-base font-semibold tabular-nums text-[var(--color-primary)] mt-0.5">
+                  {formatNum(lineSummary.totalIncome)}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-[11px] font-medium text-[var(--color-text-secondary)]">
+                  {lineSummary.totalNet >= 0 ? 'Net profit' : 'Net loss'}
+                </p>
+                <p
+                  className={cn(
+                    'text-base font-semibold tabular-nums mt-0.5',
+                    lineSummary.totalNet >= 0
+                      ? 'text-[var(--color-success-text)]'
+                      : 'text-[var(--color-danger-text)]'
+                  )}
+                >
+                  {formatNum(lineSummary.totalNet)}
+                </p>
+              </div>
+            </div>
           </div>
 
           {/* Mobile Cards View (Tap Any Day to Edit) */}
-          <div className="md:hidden space-y-2">
-            <p className="text-center text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-muted)] px-1">
+          <div className="md:hidden space-y-2.5">
+            <p className="text-center text-xs font-medium text-[var(--color-text-muted)] px-1">
               {lineSummary.rows.length > 0
-                ? `Tap any day to edit Line ${activeLineId}`
-                : `No days entered yet for Line ${activeLineId}`}
+                ? `Tap a day to edit Line ${activeLineId}`
+                : `No days entered for Line ${activeLineId} yet`}
             </p>
+
             {lineSummary.rows.length === 0 && (
-              <Card className="p-6 text-center">
+              <div className="rounded-2xl bg-[var(--color-bg-card)] p-6 text-center shadow-sm">
                 <p className="text-xs font-medium text-[var(--color-text-muted)]">
                   No production entries recorded for Line {activeLineId} yet.
                 </p>
-              </Card>
+              </div>
             )}
+
             {lineSummary.rows.map((row) => {
               const isHol = row.status !== 'ACTIVE';
               let prettyDate = row.date;
@@ -317,17 +343,17 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
                         openEditModal(row);
                       }
                     }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--color-surface)]/80 hover:bg-[var(--color-surface)] flex items-center justify-between text-left cursor-pointer transition-colors"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-emerald-500/[0.08] flex items-center justify-between text-left cursor-pointer transition-colors"
                   >
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
+                    <span className="text-xs font-medium text-[var(--color-text-main)]">
                       {prettyDate}
                     </span>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-primary)]">
-                        HOLIDAY
+                      <span className="text-xs font-medium text-[var(--color-text-muted)] mr-1">
+                        Holiday
                       </span>
-                      <span className="w-6 h-6 rounded-lg bg-[var(--color-bg-card)]/80 flex items-center justify-center text-[var(--color-text-muted)]">
-                        <Pencil size={11} />
+                      <span className="w-7 h-7 rounded-lg bg-[var(--color-bg-card)]/80 flex items-center justify-center text-[var(--color-text-secondary)]">
+                        <Pencil size={12} />
                       </span>
                       <button
                         type="button"
@@ -338,9 +364,9 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
                         disabled={deletingDate === row.date}
                         aria-label={`Delete ${prettyDate}`}
                         title="Delete day data"
-                        className="w-6 h-6 rounded-lg bg-[var(--color-danger)]/12 hover:bg-[var(--color-danger)]/22 text-[var(--color-danger-text)] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+                        className="w-7 h-7 rounded-lg bg-[var(--color-danger)]/14 hover:bg-[var(--color-danger)]/22 text-[var(--color-danger-text)] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
                       >
-                        <Trash2 size={11} />
+                        <Trash2 size={12} />
                       </button>
                     </div>
                   </div>
@@ -350,6 +376,9 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
               const isProfit = (row.net_profit || 0) >= 0;
               const mp = row.factory_workers ?? row.worker_count ?? 0;
               const op = Number(row.contact_op) || 0;
+              const itemText = toTitleCase(row.item || '') || '-';
+              const styleText = row.style && row.style !== '-' ? row.style : '';
+
               return (
                 <div
                   key={row.date}
@@ -362,24 +391,27 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
                       openEditModal(row);
                     }
                   }}
-                  className="group w-full text-left bg-[var(--color-bg-card)] hover:bg-[var(--color-bg-card-hover)] rounded-2xl p-3 shadow-sm transition-all active:scale-[0.99] cursor-pointer"
+                  className="group w-full text-left bg-[var(--color-bg-card)] hover:bg-[var(--color-bg-card-hover)] rounded-2xl p-3.5 shadow-sm transition-colors cursor-pointer space-y-2.5"
                 >
-                  {/* Top Row: Only Date and Loss/Profit + Edit & Delete Icons */}
-                  <div className="flex items-center justify-between gap-2 mb-2.5">
-                    <span className="px-2 py-0.5 rounded-lg bg-[var(--color-surface)] text-[10px] font-black text-[var(--color-primary)] whitespace-nowrap">
+                  {/* Header: Date, Net Profit/Loss, Edit & Delete */}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="px-2 py-0.5 rounded-md bg-[var(--color-surface)] text-xs font-medium text-[var(--color-primary)] whitespace-nowrap">
                       {prettyDate}
                     </span>
+
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span
                         className={cn(
-                          'text-xs font-black tabular-nums whitespace-nowrap',
-                          isProfit ? 'text-[var(--color-success)]' : 'text-[var(--color-danger)]'
+                          'text-xs font-semibold tabular-nums whitespace-nowrap',
+                          isProfit
+                            ? 'text-[var(--color-success-text)]'
+                            : 'text-[var(--color-danger-text)]'
                         )}
                       >
                         {formatMoney(row.net_profit)}
                       </span>
-                      <span className="w-6 h-6 rounded-lg bg-[var(--color-surface)]/90 group-hover:text-[var(--color-primary)] text-[var(--color-text-muted)] flex items-center justify-center transition-colors">
-                        <Pencil size={11} />
+                      <span className="w-7 h-7 rounded-lg bg-[var(--color-surface)] group-hover:text-[var(--color-primary)] text-[var(--color-text-muted)] flex items-center justify-center transition-colors">
+                        <Pencil size={12} />
                       </span>
                       <button
                         type="button"
@@ -390,79 +422,68 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
                         disabled={deletingDate === row.date}
                         aria-label={`Delete ${prettyDate}`}
                         title="Delete day data"
-                        className="w-6 h-6 rounded-lg bg-[var(--color-danger)]/12 hover:bg-[var(--color-danger)]/22 text-[var(--color-danger-text)] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+                        className="w-7 h-7 rounded-lg bg-[var(--color-danger)]/14 hover:bg-[var(--color-danger)]/22 text-[var(--color-danger-text)] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
                       >
-                        <Trash2 size={11} />
+                        <Trash2 size={12} />
                       </button>
                     </div>
                   </div>
 
-                  {/* Expanded Telemetry Stat Cards */}
-                  <div className="grid grid-cols-3 gap-1.5">
-                    <div className="col-span-2 px-2.5 py-1.5 rounded-lg bg-[var(--color-surface)]/80">
-                      <p className="text-[8.5px] font-bold uppercase text-[var(--color-text-muted)]">
-                        Item
-                      </p>
-                      <p className="text-xs font-bold text-[var(--color-text-main)] truncate mt-0.5">
-                        {row.item || '-'}
-                      </p>
-                    </div>
-                    <div className="px-2.5 py-1.5 rounded-lg bg-[var(--color-surface)]/80">
-                      <p className="text-[8.5px] font-bold uppercase text-[var(--color-text-muted)]">
-                        Style
-                      </p>
-                      <p className="text-xs font-semibold text-[var(--color-text-secondary)] truncate mt-0.5">
-                        {row.style || '-'}
+                  {/* Full-width Item & Optional Style Row */}
+                  <div className="flex items-baseline justify-between gap-2 px-0.5">
+                    <span className="text-xs font-semibold text-[var(--color-text-main)]">
+                      {itemText}
+                    </span>
+                    {styleText && (
+                      <span className="text-[11px] text-[var(--color-text-muted)] shrink-0">
+                        {styleText}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Clean Open 3x2 Stat Grid (No nested mini cards) */}
+                  <div className="grid grid-cols-3 gap-x-3 gap-y-2.5 px-0.5">
+                    <div>
+                      <p className="text-[11px] text-[var(--color-text-muted)]">Production</p>
+                      <p className="text-xs font-semibold tabular-nums text-[var(--color-text-main)] mt-0.5">
+                        {formatNum(row.production_qty)}{' '}
+                        <span className="font-normal text-[var(--color-text-muted)]">pcs</span>
                       </p>
                     </div>
 
-                    <div className="px-2.5 py-1.5 rounded-lg bg-[var(--color-surface)]/80">
-                      <p className="text-[8.5px] font-bold uppercase text-[var(--color-text-muted)]">
-                        Man Power
-                      </p>
-                      <p className="text-xs font-bold tabular-nums text-[var(--color-text-main)] mt-0.5">
-                        {mp}{op > 0 ? ` +${op}` : ''}
-                      </p>
-                    </div>
-                    <div className="px-2.5 py-1.5 rounded-lg bg-[var(--color-surface)]/80">
-                      <p className="text-[8.5px] font-bold uppercase text-[var(--color-text-muted)]">
-                        Per Head
-                      </p>
-                      <p className="text-xs font-bold tabular-nums text-[var(--color-text-main)] mt-0.5">
-                        {formatNum(row.per_head_cost)}
-                      </p>
-                    </div>
-                    <div className="px-2.5 py-1.5 rounded-lg bg-[var(--color-surface)]/80">
-                      <p className="text-[8.5px] font-bold uppercase text-[var(--color-text-muted)]">
-                        CM / Dzn
-                      </p>
-                      <p className="text-xs font-bold tabular-nums text-[var(--color-text-main)] mt-0.5">
-                        {formatNum(row.cm_per_dzn)}
-                      </p>
-                    </div>
-
-                    <div className="px-2.5 py-1.5 rounded-lg bg-[var(--color-surface)]/80">
-                      <p className="text-[8.5px] font-bold uppercase text-[var(--color-text-muted)]">
-                        Prod
-                      </p>
-                      <p className="text-xs font-black tabular-nums text-[var(--color-text-main)] mt-0.5">
-                        {formatNum(row.production_qty)} pcs
-                      </p>
-                    </div>
-                    <div className="px-2.5 py-1.5 rounded-lg bg-[var(--color-surface)]/80">
-                      <p className="text-[8.5px] font-bold uppercase text-[var(--color-text-muted)]">
-                        Cost
-                      </p>
-                      <p className="text-xs font-bold tabular-nums text-[var(--color-text-main)] mt-0.5">
+                    <div>
+                      <p className="text-[11px] text-[var(--color-text-muted)]">Cost</p>
+                      <p className="text-xs font-semibold tabular-nums text-[var(--color-text-main)] mt-0.5">
                         {formatNum(row.total_cost)}
                       </p>
                     </div>
-                    <div className="px-2.5 py-1.5 rounded-lg bg-[var(--color-surface)]/80">
-                      <p className="text-[8.5px] font-bold uppercase text-[var(--color-text-muted)]">
-                        Income
-                      </p>
-                      <p className="text-xs font-bold tabular-nums text-[var(--color-primary)] mt-0.5">
+
+                    <div>
+                      <p className="text-[11px] text-[var(--color-text-muted)]">Income</p>
+                      <p className="text-xs font-semibold tabular-nums text-[var(--color-primary)] mt-0.5">
                         {formatNum(row.total_income)}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-[11px] text-[var(--color-text-muted)]">Man power</p>
+                      <p className="text-xs font-semibold tabular-nums text-[var(--color-text-main)] mt-0.5">
+                        {mp}
+                        {op > 0 ? ` +${op}` : ''}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-[11px] text-[var(--color-text-muted)]">Per head</p>
+                      <p className="text-xs font-semibold tabular-nums text-[var(--color-text-main)] mt-0.5">
+                        {formatNum(row.per_head_cost)}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-[11px] text-[var(--color-text-muted)]">CM / dzn</p>
+                      <p className="text-xs font-semibold tabular-nums text-[var(--color-text-main)] mt-0.5">
+                        {formatNum(row.cm_per_dzn)}
                       </p>
                     </div>
                   </div>
@@ -471,14 +492,14 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
             })}
           </div>
 
-          {/* Desktop Table View (Click Any Row to Edit) */}
-          <Card className="hidden md:block p-4">
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-muted)]">
-                Sheet Telemetry — Click any day row to edit its inputs
+          {/* Desktop Table View */}
+          <div className="hidden md:block rounded-2xl bg-[var(--color-bg-card)] overflow-hidden shadow-sm">
+            <div className="flex items-center justify-between px-4 py-3">
+              <p className="text-xs font-medium text-[var(--color-text-muted)]">
+                Click any row to edit Line {activeLineId}
               </p>
-              <span className="text-[10px] font-bold uppercase text-[var(--color-text-secondary)]">
-                {lineSummary.rows.length} Days
+              <span className="text-xs font-medium text-[var(--color-text-secondary)]">
+                {lineSummary.rows.length} {lineSummary.rows.length === 1 ? 'day' : 'days'}
               </span>
             </div>
 
@@ -488,45 +509,107 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
                   No production entries recorded for Line {activeLineId} yet.
                 </p>
               ) : (
-              <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="text-[9.5px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] bg-[var(--color-surface)]">
-                    <th className="py-2.5 px-2.5 rounded-l-xl">Date</th>
-                    <th className="py-2.5 px-2.5">Style</th>
-                    <th className="py-2.5 px-2.5">Item</th>
-                    <th className="py-2.5 px-2.5 text-right">MP</th>
-                    <th className="py-2.5 px-2.5 text-right">OP</th>
-                    <th className="py-2.5 px-2.5 text-right">Per Head</th>
-                    <th className="py-2.5 px-2.5 text-right">Cost</th>
-                    <th className="py-2.5 px-2.5 text-right">Prod</th>
-                    <th className="py-2.5 px-2.5 text-right">Dzn</th>
-                    <th className="py-2.5 px-2.5 text-right">CM</th>
-                    <th className="py-2.5 px-2.5 text-right">Income</th>
-                    <th className="py-2.5 px-2.5 text-right">Profit/Loss</th>
-                    <th className="py-2.5 px-2.5 text-right rounded-r-xl">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {lineSummary.rows.map((row) => {
-                    const isHol = row.status !== 'ACTIVE';
-                    const isProfit = (row.net_profit || 0) >= 0;
-                    if (isHol) {
+                <table className="w-full text-left border-collapse text-xs tabular-nums">
+                  <thead>
+                    <tr className="bg-[var(--color-bg-card-hover)] text-[var(--color-text-secondary)]">
+                      <th className="py-2.5 px-3 font-semibold">Date</th>
+                      <th className="py-2.5 px-3 font-semibold">Style</th>
+                      <th className="py-2.5 px-3 font-semibold">Item</th>
+                      <th className="py-2.5 px-3 text-right font-semibold">MP</th>
+                      <th className="py-2.5 px-3 text-right font-semibold">OP</th>
+                      <th className="py-2.5 px-3 text-right font-semibold">Per head</th>
+                      <th className="py-2.5 px-3 text-right font-semibold">Cost</th>
+                      <th className="py-2.5 px-3 text-right font-semibold">Prod</th>
+                      <th className="py-2.5 px-3 text-right font-semibold">Dzn</th>
+                      <th className="py-2.5 px-3 text-right font-semibold">CM</th>
+                      <th className="py-2.5 px-3 text-right font-semibold">Income</th>
+                      <th className="py-2.5 px-3 text-right font-semibold">Net</th>
+                      <th className="py-2.5 px-3 text-right font-semibold">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {lineSummary.rows.map((row, idx) => {
+                      const isHol = row.status !== 'ACTIVE';
+                      const isProfit = (row.net_profit || 0) >= 0;
+                      const stripeBg = idx % 2 === 1 ? 'bg-[var(--color-bg-main)]/35' : '';
+
+                      if (isHol) {
+                        return (
+                          <tr
+                            key={row.date}
+                            onClick={() => openEditModal(row)}
+                            className="cursor-pointer bg-emerald-500/[0.08] transition-colors"
+                          >
+                            <td className="py-2 px-3 font-medium text-[var(--color-text-main)] whitespace-nowrap">
+                              {row.date}
+                            </td>
+                            <td colSpan={11} className="py-2 px-3 text-[var(--color-text-muted)]">
+                              Holiday — click to edit
+                            </td>
+                            <td className="py-2 px-3 text-right">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleDeleteSingleDay(row.date);
+                                }}
+                                disabled={deletingDate === row.date}
+                                aria-label={`Delete ${row.date}`}
+                                title="Delete day data"
+                                className="w-7 h-7 rounded-lg bg-[var(--color-danger)]/14 hover:bg-[var(--color-danger)]/22 text-[var(--color-danger-text)] inline-flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      }
+
                       return (
                         <tr
                           key={row.date}
                           onClick={() => openEditModal(row)}
-                          className="cursor-pointer hover:bg-[var(--color-surface)]/70 transition-colors"
+                          className={cn(
+                            'cursor-pointer hover:bg-[var(--color-bg-card-hover)]/60 transition-colors',
+                            stripeBg
+                          )}
                         >
-                          <td className="py-2 px-2.5 rounded-l-xl font-bold text-[var(--color-text-muted)] whitespace-nowrap">
+                          <td className="py-2 px-3 font-medium text-[var(--color-primary)] whitespace-nowrap">
                             {row.date}
                           </td>
-                          <td
-                            colSpan={11}
-                            className="py-2 px-2.5 text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]"
-                          >
-                            HOLIDAY — Click to edit
+                          <td className="py-2 px-3 text-[var(--color-text-secondary)]">
+                            {row.style || '-'}
                           </td>
-                          <td className="py-2 px-2.5 rounded-r-xl text-right">
+                          <td className="py-2 px-3 font-medium text-[var(--color-text-main)]">
+                            {toTitleCase(row.item || '') || '-'}
+                          </td>
+                          <td className="py-2 px-3 text-right">
+                            {row.factory_workers ?? row.worker_count ?? 0}
+                          </td>
+                          <td className="py-2 px-3 text-right">{row.contact_op ?? 0}</td>
+                          <td className="py-2 px-3 text-right">{formatNum(row.per_head_cost)}</td>
+                          <td className="py-2 px-3 text-right">{formatNum(row.total_cost)}</td>
+                          <td className="py-2 px-3 text-right font-semibold">
+                            {formatNum(row.production_qty)}
+                          </td>
+                          <td className="py-2 px-3 text-right">
+                            {(row.production_dzn || 0).toFixed(2)}
+                          </td>
+                          <td className="py-2 px-3 text-right">{formatNum(row.cm_per_dzn)}</td>
+                          <td className="py-2 px-3 text-right font-semibold text-[var(--color-success-text)]">
+                            {formatNum(row.total_income)}
+                          </td>
+                          <td
+                            className={cn(
+                              'py-2 px-3 text-right font-semibold',
+                              isProfit
+                                ? 'text-[var(--color-success-text)]'
+                                : 'text-[var(--color-danger-text)]'
+                            )}
+                          >
+                            {formatNum(row.net_profit)}
+                          </td>
+                          <td className="py-2 px-3 text-right">
                             <button
                               type="button"
                               onClick={(e) => {
@@ -536,152 +619,90 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
                               disabled={deletingDate === row.date}
                               aria-label={`Delete ${row.date}`}
                               title="Delete day data"
-                              className="w-7 h-7 rounded-lg bg-[var(--color-danger)]/12 hover:bg-[var(--color-danger)]/22 text-[var(--color-danger-text)] inline-flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+                              className="w-7 h-7 rounded-lg bg-[var(--color-danger)]/14 hover:bg-[var(--color-danger)]/22 text-[var(--color-danger-text)] inline-flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
                             >
                               <Trash2 size={13} />
                             </button>
                           </td>
                         </tr>
                       );
-                    }
-                    return (
-                      <tr
-                        key={row.date}
-                        onClick={() => openEditModal(row)}
-                        className="cursor-pointer hover:bg-[var(--color-surface)]/70 transition-colors"
-                      >
-                        <td className="py-2 px-2.5 rounded-l-xl font-bold text-[var(--color-primary)] whitespace-nowrap">
-                          {row.date}
-                        </td>
-                        <td className="py-2 px-2.5 text-[var(--color-text-secondary)]">
-                          {row.style || '-'}
-                        </td>
-                        <td className="py-2 px-2.5 font-semibold text-[var(--color-text-main)]">
-                          {row.item || '-'}
-                        </td>
-                        <td className="py-2 px-2.5 text-right tabular-nums">
-                          {row.factory_workers ?? row.worker_count ?? 0}
-                        </td>
-                        <td className="py-2 px-2.5 text-right tabular-nums">
-                          {row.contact_op ?? 0}
-                        </td>
-                        <td className="py-2 px-2.5 text-right tabular-nums">
-                          {formatNum(row.per_head_cost)}
-                        </td>
-                        <td className="py-2 px-2.5 text-right tabular-nums">
-                          {formatNum(row.total_cost)}
-                        </td>
-                        <td className="py-2 px-2.5 text-right tabular-nums font-bold">
-                          {formatNum(row.production_qty)}
-                        </td>
-                        <td className="py-2 px-2.5 text-right tabular-nums">
-                          {(row.production_dzn || 0).toFixed(2)}
-                        </td>
-                        <td className="py-2 px-2.5 text-right tabular-nums">
-                          {formatNum(row.cm_per_dzn)}
-                        </td>
-                        <td className="py-2 px-2.5 text-right tabular-nums text-[var(--color-success)] font-semibold">
-                          {formatNum(row.total_income)}
-                        </td>
-                        <td
-                          className={cn(
-                            'py-2 px-2.5 text-right tabular-nums font-black',
-                            isProfit ? 'text-[var(--color-success)]' : 'text-[var(--color-danger)]'
-                          )}
-                        >
-                          {formatNum(row.net_profit)}
-                        </td>
-                        <td className="py-2 px-2.5 rounded-r-xl text-right">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDeleteSingleDay(row.date);
-                            }}
-                            disabled={deletingDate === row.date}
-                            aria-label={`Delete ${row.date}`}
-                            title="Delete day data"
-                            className="w-7 h-7 rounded-lg bg-[var(--color-danger)]/12 hover:bg-[var(--color-danger)]/22 text-[var(--color-danger-text)] inline-flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                    })}
+                  </tbody>
+                </table>
               )}
             </div>
-          </Card>
+          </div>
         </>
       )}
 
-      {/* Click-to-Edit Day Modal (Portaled to document.body above nav bars) */}
-      {editingDate && typeof document !== 'undefined' && createPortal(
-        <div className="fixed inset-0 z-[120] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-          <div className="w-full max-w-xl bg-[var(--color-bg-main)] rounded-2xl p-3 sm:p-4 shadow-2xl max-h-[calc(100dvh-24px)] overflow-y-auto space-y-3">
-            <div className="flex items-center justify-between px-1">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-primary)]">
-                  EDIT DAY RECORD
-                </p>
-                <p className="text-sm font-black text-[var(--color-text-main)]">
-                  LINE {activeLineId} — {editingDate}
-                </p>
+      {/* Click-to-Edit Day Modal */}
+      {editingDate &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[120] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
+            onClick={() => setEditingDate(null)}
+          >
+            <div
+              className="w-full max-w-lg bg-[var(--color-bg-card)] rounded-2xl p-4 sm:p-5 shadow-2xl max-h-[calc(100dvh-24px)] overflow-y-auto space-y-3.5"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm sm:text-base font-semibold text-[var(--color-text-main)]">
+                  Line {activeLineId},{' '}
+                  {(() => {
+                    try {
+                      return format(parseISO(editingDate), 'dd MMM yyyy');
+                    } catch {
+                      return editingDate;
+                    }
+                  })()}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setEditingDate(null)}
+                  aria-label="Close editor"
+                  className="w-8 h-8 rounded-xl bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] cursor-pointer transition-colors"
+                >
+                  <X size={15} />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setEditingDate(null)}
-                aria-label="Close editor"
-                className="w-9 h-9 rounded-xl bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] flex items-center justify-center text-[var(--color-text-main)] cursor-pointer"
-              >
-                <X size={16} />
-              </button>
-            </div>
 
-            <LineInputBox
-              lineId={activeLineId}
-              draft={editingDraft}
-              calc={liveModalCalc}
-              onChangeField={(field, val) =>
-                setEditingDraft((prev) => ({ ...prev, status: 'ACTIVE', [field]: val }))
-              }
-            />
+              <LineInputBox
+                lineId={activeLineId}
+                draft={editingDraft}
+                calc={liveModalCalc}
+                onChangeField={(field, val) =>
+                  setEditingDraft((prev) => ({ ...prev, status: 'ACTIVE', [field]: val }))
+                }
+              />
 
-            <div className="flex items-center gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => handleDeleteSingleDay(editingDate)}
-                disabled={deletingDate === editingDate || savingDay}
-                aria-label="Delete day data"
-                title="Delete day data"
-                className="h-11 px-3.5 rounded-xl bg-[var(--color-danger)]/15 hover:bg-[var(--color-danger)]/25 text-[var(--color-danger-text)] text-xs font-black uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap transition-colors"
-              >
-                <Trash2 size={14} />
-                <span>{deletingDate === editingDate ? 'Deleting...' : 'Delete'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setEditingDate(null)}
-                className="h-11 px-4 rounded-xl bg-[var(--color-surface)] text-[var(--color-text-secondary)] text-xs font-black uppercase tracking-wider cursor-pointer whitespace-nowrap"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveSingleDay}
-                disabled={savingDay || deletingDate === editingDate}
-                className="flex-1 h-11 px-5 rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] font-black text-xs uppercase tracking-widest inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 whitespace-nowrap"
-              >
-                <Check size={15} />
-                <span>{savingDay ? 'Saving...' : 'Save'}</span>
-              </button>
+              <div className="flex items-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => handleDeleteSingleDay(editingDate)}
+                  disabled={deletingDate === editingDate || savingDay}
+                  aria-label="Delete day data"
+                  title="Delete day data"
+                  className="h-10 px-4 rounded-xl bg-[var(--color-danger)]/14 hover:bg-[var(--color-danger)]/22 text-[var(--color-danger-text)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap transition-colors"
+                >
+                  <Trash2 size={14} />
+                  <span>{deletingDate === editingDate ? 'Deleting...' : 'Delete'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveSingleDay}
+                  disabled={savingDay || deletingDate === editingDate}
+                  className="flex-1 h-10 px-5 rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-90 disabled:opacity-60 whitespace-nowrap transition-opacity"
+                >
+                  <Check size={15} />
+                  <span>{savingDay ? 'Saving...' : 'Save changes'}</span>
+                </button>
+              </div>
             </div>
-          </div>
-        </div>,
-        document.body
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
