@@ -289,17 +289,17 @@ export default function DashboardLayout({ children }) {
                 onClick={toggleVisual}
                 aria-expanded={showVisual}
                 className={cn(
-                  "w-full flex items-center justify-center gap-1.5 px-2.5 pt-1 pb-1.5 rounded-t-none rounded-b-2xl bg-[var(--color-surface)]/55 hover:bg-[var(--color-surface-hover)]/65 transition-colors duration-150 active:opacity-80 cursor-pointer select-none border-0 outline-none",
+                  "w-full flex items-center justify-center gap-1 px-2.5 py-0.5 rounded-t-none rounded-b-2xl bg-[var(--color-surface)]/55 hover:bg-[var(--color-surface-hover)]/65 transition-colors duration-150 active:opacity-80 cursor-pointer select-none border-0 outline-none",
                   showVisual
                     ? "text-[var(--color-primary)]"
                     : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]"
                 )}
               >
-                <span className="text-[10.5px] italic font-medium leading-none">
+                <span className="text-[9px] italic font-medium leading-tight">
                   {showVisual ? 'Hide visual condition' : 'See visual condition'}
                 </span>
                 <ChevronDown
-                  size={12}
+                  size={10}
                   strokeWidth={2}
                   className={cn(
                     "shrink-0 transition-transform duration-300",
@@ -444,7 +444,7 @@ export default function DashboardLayout({ children }) {
           className={cn(
             "flex-1 overflow-y-auto w-full px-3.5 sm:px-5 md:px-8 pb-[calc(76px+env(safe-area-inset-bottom,0px))] md:pb-8 md:pt-8 relative z-10 hide-scrollbar md:[scrollbar-width:auto]",
             isDashboard
-              ? "pt-[calc(94px+env(safe-area-inset-top,0px))] dashboard-stroke-free"
+              ? "pt-[calc(88px+env(safe-area-inset-top,0px))] dashboard-stroke-free"
               : "pt-[calc(70px+env(safe-area-inset-top,0px))] non-dashboard-stroke-free"
           )}
         >
