@@ -1339,22 +1339,6 @@ export function DashboardContent({ month, isArchive = false }) {
             });
             const renderedActiveLines = activeLinesToRender.length > 0 ? activeLinesToRender : ['A', 'B', 'C'];
 
-            // Calculate line loss and max loss across rendered lines for dynamic red heat map effect
-            const getLineLoss = (lData) => {
-              if (!lData) return 0;
-              if (typeof lData.netProfit === 'number' && lData.netProfit < 0) return Math.abs(lData.netProfit);
-              const diff = (lData.totalCost || 0) - (lData.totalIncome || 0);
-              return diff > 0 ? diff : 0;
-            };
-
-            const maxLineLoss = Math.max(
-              ...renderedActiveLines.map(id => {
-                const ld = currentActiveLines?.find(l => l.id?.toUpperCase() === id);
-                return getLineLoss(ld);
-              }),
-              1
-            );
-
             const recoveryPercent = (displayStats?.totalCost || 0) > 0 
               ? (((displayStats?.totalIncome || 0) / displayStats.totalCost) * 100) 
               : 0;
@@ -1642,31 +1626,20 @@ export function DashboardContent({ month, isArchive = false }) {
                       </p>
                     </div>
 
-                    {/* Lines Badges List (Borderless tonal heat bars proportional to loss share) */}
+                    {/* Lines Badges List */}
                     <div className="flex flex-col gap-1.5 pt-1">
                       {renderedActiveLines.map((lineId) => {
                         const lineData = currentActiveLines?.find(l => l.id?.toUpperCase() === lineId);
                         const itemDesc = (lineData?.items && lineData.items.length > 0 ? lineData.items.join(', ') : null) || lineData?.item || lineData?.lastActiveDay?.item || lineData?.today?.item || DEFAULT_LINE_ITEMS[lineId] || 'Polo Shirt';
                         const totalProd = lineData?.totalProduction || 0;
-                        const lineLoss = getLineLoss(lineData);
-                        const lossRatio = maxLineLoss > 0 ? Math.min(1, Math.max(0, lineLoss / maxLineLoss)) : 0;
                         const activeBreakdown = lineData?.itemBreakdown?.filter(ib => (ib.qty || 0) > 0) || [];
                         const hasMultipleItems = activeBreakdown.length > 1;
-
-                        const fillStop = Math.round(28 + lossRatio * 68);
-                        const peakAlpha = (0.08 + Math.pow(lossRatio, 1.35) * 0.24).toFixed(3);
-                        const midAlpha = (parseFloat(peakAlpha) * 0.45).toFixed(3);
 
                         return (
                           <div
                             key={lineId}
                             className="rounded-xl transition-all min-w-0 flex items-center justify-between p-2.5 gap-2 relative overflow-hidden"
-                            style={{
-                              backgroundColor: 'var(--color-surface)',
-                              backgroundImage: lineLoss > 0
-                                ? `linear-gradient(270deg, rgba(239, 68, 68, ${peakAlpha}) 0%, rgba(239, 68, 68, ${midAlpha}) ${Math.round(fillStop * 0.55)}%, rgba(239, 68, 68, 0) ${fillStop}%)`
-                                : 'linear-gradient(270deg, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0) 60%)'
-                            }}
+                            style={{ backgroundColor: 'var(--color-surface)' }}
                           >
                             {/* Line Info: Line Name & Item Breakdown */}
                             <div className="min-w-0 flex-1 pr-1">
@@ -1883,7 +1856,7 @@ export function DashboardContent({ month, isArchive = false }) {
                             Production Lines
                           </h4>
                           <p className="text-[var(--color-text-muted)] font-medium mt-1 truncate" style={{ fontSize: 'var(--font-pc-card-sub)' }}>
-                            Active floor output & loss share
+                            Active floor output
                           </p>
                         </div>
                         <p className="font-black text-[var(--color-text-main)] tracking-tight tabular-nums leading-none shrink-0 [filter:var(--shadow-text)]" style={{ fontSize: 'var(--font-pc-sub-metric)' }}>
@@ -1891,32 +1864,21 @@ export function DashboardContent({ month, isArchive = false }) {
                         </p>
                       </div>
 
-                      {/* Lines Badges List: Proportional Loss Share Fill (Compact, zero wasted gap) */}
+                      {/* Lines Badges List */}
                       <div className="flex flex-col gap-2 xl:gap-2.5 flex-1 justify-center my-auto pt-2.5">
                         {renderedActiveLines.map((lineId) => {
                           const lineData = currentActiveLines?.find(l => l.id?.toUpperCase() === lineId);
                           const itemDesc = (lineData?.items && lineData.items.length > 0 ? lineData.items.join(', ') : null) || lineData?.item || lineData?.lastActiveDay?.item || lineData?.today?.item || DEFAULT_LINE_ITEMS[lineId] || 'Polo Shirt';
                           const workers = lineData?.lastDay?.worker_count || lineData?.averageWorkers || 0;
                           const output = lineData?.totalProduction || 0;
-                          const lineLoss = getLineLoss(lineData);
-                          const lossRatio = maxLineLoss > 0 ? Math.min(1, Math.max(0, lineLoss / maxLineLoss)) : 0;
                           const activeBreakdown = lineData?.itemBreakdown?.filter(ib => (ib.qty || 0) > 0) || [];
                           const hasMultipleItems = activeBreakdown.length > 1;
-
-                          const fillStop = Math.round(28 + lossRatio * 68);
-                          const peakAlpha = (0.08 + Math.pow(lossRatio, 1.35) * 0.24).toFixed(3);
-                          const midAlpha = (parseFloat(peakAlpha) * 0.45).toFixed(3);
 
                           return (
                             <div
                               key={lineId}
                               className="flex items-center justify-between gap-2.5 p-2.5 xl:px-3 xl:py-2.5 rounded-xl transition-all relative overflow-hidden"
-                              style={{
-                                backgroundColor: 'var(--color-surface)',
-                                backgroundImage: lineLoss > 0
-                                  ? `linear-gradient(270deg, rgba(239, 68, 68, ${peakAlpha}) 0%, rgba(239, 68, 68, ${midAlpha}) ${Math.round(fillStop * 0.55)}%, rgba(239, 68, 68, 0) ${fillStop}%)`
-                                  : 'linear-gradient(270deg, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0) 60%)'
-                              }}
+                              style={{ backgroundColor: 'var(--color-surface)' }}
                             >
                               <div className="flex items-center gap-2.5 min-w-0 flex-1">
                                 <div className="w-8 h-8 rounded-xl flex items-center justify-center text-xs xl:text-sm font-black shrink-0 tracking-tight bg-[var(--color-primary)]/15 text-[var(--color-primary)]">

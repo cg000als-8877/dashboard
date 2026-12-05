@@ -3238,3 +3238,72 @@ input[type="date"].date-input-centered::-webkit-calendar-picker-indicator {
   margin: 0;
   cursor: pointer;
 }
+
+/* Bottom Navigation Active Orb Icon Micro-Animations */
+@keyframes navOrbBreathe {
+  0%, 100% {
+    transform: scale(0.93);
+  }
+  50% {
+    transform: scale(1.13);
+  }
+}
+
+@keyframes navOrbFlip {
+  0%, 38% {
+    transform: perspective(180px) rotateY(0deg) scale(1);
+  }
+  55% {
+    transform: perspective(180px) rotateY(180deg) scale(1.08);
+  }
+  72%, 100% {
+    transform: perspective(180px) rotateY(360deg) scale(1);
+  }
+}
+
+@keyframes navOrbPulse {
+  0%, 100% {
+    transform: translateY(0) scale(0.94);
+  }
+  50% {
+    transform: translateY(-1.5px) scale(1.12);
+  }
+}
+
+@keyframes navOrbRewind {
+  0%, 42% {
+    transform: rotate(0deg) scale(1);
+  }
+  76%, 100% {
+    transform: rotate(-360deg) scale(1);
+  }
+}
+
+.animate-nav-breathe {
+  animation: navOrbBreathe 2.5s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.animate-nav-flip {
+  animation: navOrbFlip 3.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  transform-origin: center;
+}
+
+.animate-nav-pulse {
+  animation: navOrbPulse 2.4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.animate-nav-rewind {
+  animation: navOrbRewind 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-nav-breathe,
+  .animate-nav-flip,
+  .animate-nav-pulse,
+  .animate-nav-rewind {
+    animation: none;
+  }
+}

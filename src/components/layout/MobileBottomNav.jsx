@@ -14,10 +14,18 @@ import {
 import { cn } from './Sidebar';
 
 const ANIM_DURATION_MS = 480;
-const BAR_HEIGHT = 50;
-const NOTCH_MAX_DEPTH = 27;
-const NOTCH_HALF_WIDTH = 44;
-const ORB_ARC_HEIGHT = 30;
+const BAR_HEIGHT = 48;
+const NOTCH_MAX_DEPTH = 26;
+const NOTCH_HALF_WIDTH = 35;
+const ORB_ARC_HEIGHT = 28;
+
+const ACTIVE_ICON_ANIM = {
+  home: 'animate-nav-breathe',
+  lines: 'animate-nav-flip',
+  analytics: 'animate-nav-pulse',
+  archive: 'animate-nav-rewind',
+  others: 'animate-nav-breathe',
+};
 
 function easeInOutCubic(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -40,8 +48,8 @@ function buildBarSvgPath(width, height, cx, depth) {
   return [
     `M 0,0`,
     `L ${left.toFixed(2)},0`,
-    `C ${(cx - 28).toFixed(2)},0 ${(cx - 25).toFixed(2)},${d.toFixed(2)} ${cx.toFixed(2)},${d.toFixed(2)}`,
-    `C ${(cx + 25).toFixed(2)},${d.toFixed(2)} ${(cx + 28).toFixed(2)},0 ${right.toFixed(2)},0`,
+    `C ${(cx - 23).toFixed(2)},0 ${(cx - 21).toFixed(2)},${d.toFixed(2)} ${cx.toFixed(2)},${d.toFixed(2)}`,
+    `C ${(cx + 21).toFixed(2)},${d.toFixed(2)} ${(cx + 23).toFixed(2)},0 ${right.toFixed(2)},0`,
     `L ${w},0`,
     `L ${w},${height}`,
     `L 0,${height}`,
@@ -289,39 +297,48 @@ export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, i
             : 'translate-y-0 opacity-100 pointer-events-auto'
         )}
         style={{
-          filter: 'drop-shadow(0 -6px 18px rgba(0,0,0,0.18))',
+          filter: 'drop-shadow(0 -6px 18px var(--shadow-color, rgba(0, 0, 0, 0.18)))',
         }}
       >
         <div ref={navRef} className="relative w-full">
-          {/* Floating 38px Circular Orb inside U-Notch */}
+          {/* Floating 38px Circular Orb inside Tight U-Notch */}
           <div
             ref={orbRef}
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 -top-[16px] z-30 w-[38px] h-[38px] rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] flex items-center justify-center shadow-[0_6px_16px_var(--color-primary-glow),0_4px_10px_rgba(0,0,0,0.22)] will-change-transform"
+            className="pointer-events-none absolute left-0 -top-[14px] z-30 w-[38px] h-[38px] rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] flex items-center justify-center shadow-[0_4px_14px_var(--color-primary-glow),0_3px_10px_var(--shadow-color,rgba(0,0,0,0.18))] will-change-transform"
             style={{
               opacity: activeIndex !== -1 ? 1 : 0,
               transform: 'translate3d(0px, 0px, 0)',
             }}
           >
             {OrbIcon && (
-              <OrbIcon
-                size={18}
-                strokeWidth={2.2}
+              <span
                 className={cn(
-                  'shrink-0',
-                  orbItem?.id === 'others' && isOthers && 'rotate-90 transition-transform duration-200'
+                  'inline-flex items-center justify-center',
+                  isSettled && activeIndex !== -1 && orbIconIndex === activeIndex && orbItem?.id
+                    ? ACTIVE_ICON_ANIM[orbItem.id]
+                    : ''
                 )}
-              />
+              >
+                <OrbIcon
+                  size={18}
+                  strokeWidth={2.2}
+                  className={cn(
+                    'shrink-0',
+                    orbItem?.id === 'others' && isOthers && 'rotate-90 transition-transform duration-200'
+                  )}
+                />
+              </span>
             )}
           </div>
 
-          {/* Dynamic Concave U-Notch Bar SVG Surface (50px height) */}
+          {/* Dynamic Concave U-Notch Bar SVG Surface (48px height) */}
           <svg
             ref={svgRef}
             viewBox={`0 0 390 ${BAR_HEIGHT}`}
             preserveAspectRatio="none"
             aria-hidden="true"
-            className="block w-full h-[50px] pointer-events-none"
+            className="block w-full h-[48px] pointer-events-none"
           >
             <path
               ref={pathRef}
@@ -331,7 +348,7 @@ export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, i
           </svg>
 
           {/* Interactive Tab Slots */}
-          <nav className="absolute top-0 inset-x-0 h-[50px] z-20 grid grid-cols-5 items-center">
+          <nav className="absolute top-0 inset-x-0 h-[48px] z-20 grid grid-cols-5 items-center">
             {navItems.map((item, idx) => {
               const Icon = item.icon;
               const isActive = item.isActive;
@@ -346,17 +363,17 @@ export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, i
                       transition: hideOutlineIcon ? 'none' : 'opacity 160ms ease',
                     }}
                     className={cn(
-                      'flex items-center justify-center text-[var(--color-text-muted)]',
-                      !hideOutlineIcon && 'opacity-55 hover:opacity-90'
+                      'flex items-center justify-center text-[var(--color-text-secondary)]',
+                      !hideOutlineIcon && 'opacity-75 hover:opacity-100'
                     )}
                   >
                     <Icon size={19} strokeWidth={1.85} className="shrink-0" />
                   </span>
 
-                  {/* Active label cleanly underneath the concave U-notch once settled */}
+                  {/* Active label cleanly tucked under the U-notch once settled */}
                   <span
                     className={cn(
-                      'absolute bottom-[5px] text-[9px] font-bold uppercase tracking-wider leading-none whitespace-nowrap text-[var(--color-primary)] pointer-events-none transition-opacity duration-200',
+                      'absolute bottom-[8px] text-[9px] font-bold uppercase tracking-wider leading-none whitespace-nowrap text-[var(--color-primary)] pointer-events-none transition-opacity duration-200',
                       isActive && isSettled ? 'opacity-100' : 'opacity-0'
                     )}
                   >
