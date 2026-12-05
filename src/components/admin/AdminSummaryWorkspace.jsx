@@ -1,22 +1,47 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
 import { cn } from '@/components/layout/Sidebar';
-import { Card } from '@/components/ui/Card';
-import { CostRecoveryPie } from '@/components/dashboard/CostRecoveryPie';
-import { createKpiEngine } from '@/utils/kpiEngine';
 import { AdminShell } from '@/components/admin/AdminShell';
-import { DEFAULT_LINES } from '@/lib/lineFormula';
-import { formatMoney, formatNum } from '@/lib/adminClientUtils';
+import { formatNum } from '@/lib/adminClientUtils';
+
+function formatSignedNum(value) {
+  const rounded = Math.round(Number(value) || 0);
+  if (rounded < 0) return `-${Math.abs(rounded).toLocaleString()}`;
+  return rounded.toLocaleString();
+}
+
+function formatLedgerDate(dateStr) {
+  try {
+    return format(parseISO(dateStr), 'd-MMM-yy');
+  } catch {
+    return dateStr;
+  }
+}
+
+function getAllDatesForMonth(monthStr, existingDates) {
+  const dateSet = new Set(existingDates);
+  if (monthStr && /^\d{4}-\d{2}$/.test(monthStr)) {
+    const [yearStr, monStr] = monthStr.split('-');
+    const year = parseInt(yearStr, 10);
+    const mon = parseInt(monStr, 10);
+    const daysInMonth = new Date(year, mon, 0).getDate();
+    for (let day = 1; day <= daysInMonth; day++) {
+      dateSet.add(`${yearStr}-${monStr}-${String(day).padStart(2, '0')}`);
+    }
+  }
+  return Array.from(dateSet).sort((a, b) => a.localeCompare(b));
+}
 
 function AdminSummaryContent({ selectedMonth, onSelectMonth, onUnauthorized }) {
   const [monthData, setMonthData] = useState(null);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
 
   const loadCurrentMonth = useCallback(async () => {
     setError('');
+    setLoading(true);
     try {
       const res = await fetch(`/api/admin/daily?_t=${Date.now()}`, {
         cache: 'no-store',
@@ -32,6 +57,8 @@ function AdminSummaryContent({ selectedMonth, onSelectMonth, onUnauthorized }) {
       setMonthData(json.monthData);
     } catch (err) {
       setError(err.message || 'Could not load summary.');
+    } finally {
+      setLoading(false);
     }
   }, [onSelectMonth, onUnauthorized]);
 
@@ -42,27 +69,88 @@ function AdminSummaryContent({ selectedMonth, onSelectMonth, onUnauthorized }) {
     return () => clearTimeout(t);
   }, [loadCurrentMonth]);
 
-  const summary = useMemo(() => {
+  const ledger = useMemo(() => {
     if (!monthData?.dailyProduction) return null;
-    const engine = createKpiEngine({
-      lines: monthData.lines || DEFAULT_LINES,
-      dailyProduction: monthData.dailyProduction,
-    });
-    const stats = engine.getOverallStats();
-    const linesPerf = engine.getLinePerformance();
 
-    const recoveryPct =
-      stats.totalCost > 0 ? Math.min(Math.round((stats.totalIncome / stats.totalCost) * 100), 999) : 0;
+    const byDate = {};
+    monthData.dailyProduction.forEach((row) => {
+      if (!row?.date) return;
+      if (!byDate[row.date]) byDate[row.date] = [];
+      byDate[row.date].push(row);
+    });
+
+    const targetMonth =
+      selectedMonth && /^\d{4}-\d{2}$/.test(selectedMonth)
+        ? selectedMonth
+        : Object.keys(byDate)[0]?.slice(0, 7) || '';
+
+    const allDates = getAllDatesForMonth(targetMonth, Object.keys(byDate));
+
+    let totalCost = 0;
+    let totalIncome = 0;
+    let activeDays = 0;
+
+    const rows = allDates.map((dateStr) => {
+      const dayRows = byDate[dateStr] || [];
+      const activeRows = dayRows.filter((r) => r.status === 'ACTIVE');
+
+      const cost = activeRows.reduce((sum, r) => sum + (Number(r.total_cost) || 0), 0);
+      const income = activeRows.reduce((sum, r) => sum + (Number(r.total_income) || 0), 0);
+      const profit = income - cost;
+
+      const roundedCost = Math.round(cost);
+      const roundedIncome = Math.round(income);
+      const roundedProfit = Math.round(profit);
+
+      totalCost += roundedCost;
+      totalIncome += roundedIncome;
+      if (activeRows.length > 0) activeDays += 1;
+
+      let isFriday = false;
+      try {
+        isFriday = parseISO(dateStr).getDay() === 5;
+      } catch {}
+
+      const isExplicitHoliday =
+        activeRows.length === 0 && dayRows.some((r) => r.explicit_holiday === true);
+
+      const noteSet = new Set();
+      dayRows.forEach((r) => {
+        const txt = String(r.remarks || r.note || '').trim();
+        if (txt) noteSet.add(txt);
+      });
+
+      const remarks =
+        noteSet.size > 0
+          ? Array.from(noteSet).join(', ')
+          : isExplicitHoliday && !isFriday
+            ? 'Holiday'
+            : '';
+
+      return {
+        date: dateStr,
+        label: formatLedgerDate(dateStr),
+        cost: roundedCost,
+        income: roundedIncome,
+        profit: roundedProfit,
+        hasActivity: activeRows.length > 0,
+        isHolidayRow: isFriday || isExplicitHoliday,
+        remarks,
+      };
+    });
+
+    const totalNet = totalIncome - totalCost;
 
     return {
-      stats,
-      linesPerf,
-      recoveryPct,
-      isProfitable: stats.netProfit >= 0,
+      rows,
+      totalCost,
+      totalIncome,
+      totalNet,
+      activeDays,
     };
-  }, [monthData]);
+  }, [monthData, selectedMonth]);
 
-  let monthTitle = selectedMonth || 'Loading...';
+  let monthTitle = selectedMonth || 'Loading';
   if (selectedMonth && /^\d{4}-\d{2}$/.test(selectedMonth)) {
     try {
       monthTitle = format(parseISO(`${selectedMonth}-01`), 'MMMM yyyy');
@@ -70,159 +158,137 @@ function AdminSummaryContent({ selectedMonth, onSelectMonth, onUnauthorized }) {
   }
 
   return (
-    <div className="space-y-3 sm:space-y-4">
-      {/* Centered Card-Free Month Header */}
-      <div className="text-center py-1">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-primary)]">
-          OVERALL REPORT & HOME SUMMARY
+    <div className="space-y-2 sm:space-y-3">
+      <div className="text-center py-0.5">
+        <p className="text-[11px] sm:text-xs font-medium text-[var(--color-text-muted)]">
+          Daily line costing report
         </p>
-        <h1 className="text-lg sm:text-xl font-black tracking-tight text-[var(--color-text-main)] mt-0.5">
+        <h1 className="text-base sm:text-xl font-semibold tracking-tight text-[var(--color-text-main)]">
           {monthTitle}
         </h1>
       </div>
 
       {error && (
-        <Card className="p-4 text-xs font-semibold text-[var(--color-danger-text)]">{error}</Card>
+        <div className="rounded-xl bg-[var(--color-danger)]/12 px-4 py-3 text-xs font-medium text-[var(--color-danger-text)]">
+          {error}
+        </div>
       )}
 
-      {summary && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
-            {/* Left Metrics Column */}
-            <div className="lg:col-span-5 flex flex-col gap-3">
-              <Card
-                className={cn(
-                  'p-4 sm:p-5',
-                  summary.isProfitable
-                    ? 'bg-gradient-to-br from-emerald-500/12 via-[var(--color-bg-card)] to-[var(--color-bg-card)]'
-                    : 'bg-gradient-to-br from-red-500/12 via-[var(--color-bg-card)] to-[var(--color-bg-card)]'
-                )}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-secondary)]">
-                    {summary.isProfitable ? 'NET PROFIT' : 'NET LOSS'}
-                  </p>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
-                    {summary.stats.workingDays} {summary.stats.workingDays === 1 ? 'DAY' : 'DAYS'}
-                  </span>
-                </div>
-                <p
+      {loading && !ledger && !error && (
+        <div className="rounded-xl sm:rounded-2xl bg-[var(--color-bg-card)] px-4 py-10 text-center text-xs font-medium text-[var(--color-text-muted)]">
+          Loading monthly ledger
+        </div>
+      )}
+
+      {ledger && (
+        <div className="rounded-xl sm:rounded-2xl bg-[var(--color-bg-card)] overflow-hidden shadow-sm">
+          <table className="w-full table-fixed border-collapse text-[clamp(10px,2.7vw,13px)] leading-tight tabular-nums">
+            <thead>
+              <tr className="bg-[var(--color-bg-card-hover)] text-[var(--color-text-secondary)] text-[clamp(9.5px,2.5vw,12px)]">
+                <th className="w-[24%] sm:w-[20%] md:w-[17%] py-2 px-2 sm:py-2.5 sm:px-4 text-left font-semibold whitespace-nowrap">
+                  Date
+                </th>
+                <th className="w-[24%] sm:w-[25%] md:w-[20%] py-2 px-1.5 sm:py-2.5 sm:px-4 text-right font-semibold whitespace-nowrap">
+                  <span className="sm:hidden">Cost</span>
+                  <span className="hidden sm:inline">Total Cost (BDT)</span>
+                </th>
+                <th className="w-[24%] sm:w-[25%] md:w-[20%] py-2 px-1.5 sm:py-2.5 sm:px-4 text-right font-semibold whitespace-nowrap">
+                  <span className="sm:hidden">Income</span>
+                  <span className="hidden sm:inline">Total Income (BDT)</span>
+                </th>
+                <th className="w-[28%] sm:w-[30%] md:w-[23%] py-2 px-2 sm:py-2.5 sm:px-4 text-right font-semibold whitespace-nowrap">
+                  <span className="sm:hidden">Profit / Loss</span>
+                  <span className="hidden sm:inline">Profit / Loss (BDT)</span>
+                </th>
+                <th className="hidden md:table-cell md:w-[20%] py-2.5 px-4 text-left font-semibold whitespace-nowrap">
+                  Remarks
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {ledger.rows.map((row, idx) => {
+                const rowBg = row.isHolidayRow
+                  ? 'bg-emerald-500/[0.11]'
+                  : idx % 2 === 1
+                    ? 'bg-[var(--color-bg-main)]/35'
+                    : '';
+
+                const profitColor =
+                  !row.hasActivity && row.profit === 0
+                    ? 'text-[var(--color-text-muted)]'
+                    : row.profit >= 0
+                      ? 'text-[var(--color-success-text)]'
+                      : 'text-[var(--color-danger-text)]';
+
+                return (
+                  <tr key={row.date} className={rowBg}>
+                    <td className="py-[4px] sm:py-1.5 px-2 sm:px-4 text-left font-medium text-[var(--color-text-main)] whitespace-nowrap">
+                      {row.label}
+                    </td>
+                    <td
+                      className={cn(
+                        'py-[4px] sm:py-1.5 px-1.5 sm:px-4 text-right whitespace-nowrap',
+                        row.hasActivity
+                          ? 'font-medium text-[var(--color-text-main)]'
+                          : 'text-[var(--color-text-muted)]'
+                      )}
+                    >
+                      {formatNum(row.cost)}
+                    </td>
+                    <td
+                      className={cn(
+                        'py-[4px] sm:py-1.5 px-1.5 sm:px-4 text-right whitespace-nowrap',
+                        row.hasActivity
+                          ? 'font-medium text-[var(--color-text-main)]'
+                          : 'text-[var(--color-text-muted)]'
+                      )}
+                    >
+                      {formatNum(row.income)}
+                    </td>
+                    <td
+                      className={cn(
+                        'py-[4px] sm:py-1.5 px-2 sm:px-4 text-right whitespace-nowrap',
+                        row.hasActivity ? 'font-semibold' : 'font-normal',
+                        profitColor
+                      )}
+                    >
+                      {formatSignedNum(row.profit)}
+                    </td>
+                    <td className="hidden md:table-cell py-1.5 px-4 text-left text-[var(--color-text-muted)] truncate">
+                      {row.remarks}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td className="py-2 sm:py-2.5 px-2 sm:px-4 text-left font-semibold bg-[var(--color-bg-card-hover)] text-[var(--color-text-main)] whitespace-nowrap">
+                  Total
+                </td>
+                <td className="py-2 sm:py-2.5 px-1.5 sm:px-4 text-right font-semibold bg-[var(--color-warning)]/18 text-[var(--color-warning-text,var(--color-warning))] whitespace-nowrap">
+                  {formatNum(ledger.totalCost)}
+                </td>
+                <td className="py-2 sm:py-2.5 px-1.5 sm:px-4 text-right font-semibold bg-[var(--color-primary)]/18 text-[var(--color-primary)] whitespace-nowrap">
+                  {formatNum(ledger.totalIncome)}
+                </td>
+                <td
                   className={cn(
-                    'text-2xl sm:text-3xl md:text-4xl font-black tracking-tight tabular-nums mt-1.5',
-                    summary.isProfitable ? 'text-[var(--color-success)]' : 'text-[var(--color-danger)]'
+                    'py-2 sm:py-2.5 px-2 sm:px-4 text-right font-semibold whitespace-nowrap',
+                    ledger.totalNet >= 0
+                      ? 'bg-[var(--color-success)]/20 text-[var(--color-success-text)]'
+                      : 'bg-[var(--color-danger)]/20 text-[var(--color-danger-text)]'
                   )}
                 >
-                  {formatMoney(summary.stats.netProfit)}
-                </p>
-                <div className="flex items-center justify-between text-xs font-semibold text-[var(--color-text-secondary)] mt-3 pt-2 bg-black/5 dark:bg-white/4 px-3 py-2 rounded-xl">
-                  <span>Average daily {summary.isProfitable ? 'profit' : 'loss'}</span>
-                  <span
-                    className={cn(
-                      'font-black tabular-nums',
-                      summary.isProfitable ? 'text-[var(--color-success)]' : 'text-[var(--color-danger)]'
-                    )}
-                  >
-                    {formatMoney(summary.stats.averageDailyProfit)} / day
-                  </span>
-                </div>
-              </Card>
-
-              <div className="grid grid-cols-2 gap-3">
-                <Card className="p-3.5 sm:p-4">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-secondary)]">
-                    Total Income
-                  </p>
-                  <p className="text-lg sm:text-2xl font-black tabular-nums text-[var(--color-success)] mt-1">
-                    {formatMoney(summary.stats.totalIncome)}
-                  </p>
-                  <p className="text-[10px] font-medium text-[var(--color-text-muted)] mt-1">
-                    {formatNum(summary.stats.totalProduction)} pcs
-                  </p>
-                </Card>
-
-                <Card className="p-3.5 sm:p-4">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-secondary)]">
-                    Total Cost
-                  </p>
-                  <p className="text-lg sm:text-2xl font-black tabular-nums text-[var(--color-text-main)] mt-1">
-                    {formatMoney(summary.stats.totalCost)}
-                  </p>
-                  <p className="text-[10px] font-medium text-[var(--color-text-muted)] mt-1">
-                    {summary.recoveryPct}% recovered
-                  </p>
-                </Card>
-              </div>
-            </div>
-
-            {/* Center: Liquid Recovery Jars */}
-            <div className="lg:col-span-4 flex items-center justify-center p-2">
-              <CostRecoveryPie
-                percentage={summary.recoveryPct}
-                isProfitable={summary.isProfitable}
-                totalIncome={summary.stats.totalIncome}
-                totalCost={summary.stats.totalCost}
-                netProfit={summary.stats.netProfit}
-                hideFooter={true}
-              />
-            </div>
-
-            {/* Right: 4 Lines Breakdown */}
-            <Card className="lg:col-span-3 p-3.5 sm:p-4">
-              <div className="flex items-baseline justify-between mb-2.5">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-secondary)]">
-                  Production Lines
-                </p>
-                <p className="text-xs font-black text-[var(--color-text-main)]">
-                  {summary.stats.activeLinesCount} of {summary.stats.totalLinesCount}{' '}
-                  <span className="text-[var(--color-success)] text-[10px] uppercase">Active</span>
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                {summary.linesPerf.map((line) => {
-                  const isActive = line.daysActive > 0;
-                  const isLineProfit = line.netProfit >= 0;
-                  return (
-                    <Link
-                      key={line.id}
-                      href={`/admin/telemetry?line=${line.id}&month=${selectedMonth}`}
-                      className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[var(--color-surface)]/80 hover:bg-[var(--color-surface)] transition-colors"
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="w-7 h-7 rounded-lg bg-[var(--color-bg-card)] flex items-center justify-center text-xs font-black text-[var(--color-primary)] shrink-0">
-                          {line.id}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-[var(--color-text-main)] truncate">
-                            {line.name}
-                          </p>
-                          <p className="text-[10px] text-[var(--color-text-muted)] truncate">
-                            {isActive ? line.item || 'Active' : 'Off'}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="text-right shrink-0">
-                        <p className="text-xs font-black tabular-nums text-[var(--color-text-main)]">
-                          {formatNum(line.totalProduction)} PCS
-                        </p>
-                        <p
-                          className={cn(
-                            'text-[10px] font-bold tabular-nums',
-                            !isActive
-                              ? 'text-[var(--color-text-muted)]'
-                              : isLineProfit
-                                ? 'text-[var(--color-success)]'
-                                : 'text-[var(--color-danger)]'
-                          )}
-                        >
-                          {isActive ? formatMoney(line.netProfit) : 'Off'}
-                        </p>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </Card>
-          </div>
+                  {formatSignedNum(ledger.totalNet)}
+                </td>
+                <td className="hidden md:table-cell py-2.5 px-4 text-left text-xs font-medium bg-[var(--color-bg-card-hover)] text-[var(--color-text-muted)] whitespace-nowrap">
+                  {ledger.activeDays} {ledger.activeDays === 1 ? 'active day' : 'active days'}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
       )}
     </div>
   );

@@ -19,7 +19,6 @@ import { useTheme } from '@/components/ThemeProvider';
 
 const navItems = [
   { name: 'HOME', href: '/' },
-  { name: 'HOURLY', href: '/hourly' },
   { name: 'LINES', href: '/lines', isLines: true },
   { name: 'COMPARE', href: '/compare' },
   { name: 'ANALYTICS', href: '/analytics' },

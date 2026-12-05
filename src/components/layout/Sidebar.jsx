@@ -11,7 +11,6 @@ import {
   History, 
   Sun, 
   Moon, 
-  Clock, 
   ChevronLeft, 
   ChevronRight, 
   ChevronDown,
@@ -35,7 +34,6 @@ export function cn(...inputs) {
 
 const navItems = [
   { name: 'Home', key: 'navDashboard', href: '/', icon: Home },
-  { name: 'Hourly', key: 'navHourly', href: '/hourly', icon: Clock },
   { name: 'Lines', key: 'navLines', href: '/lines', icon: Factory, isExpandable: true },
   { name: 'Compare', key: 'navCompare', href: '/compare', icon: GitCompare },
   { name: 'Analytics', key: 'navAnalytics', href: '/analytics', icon: BarChart3 },

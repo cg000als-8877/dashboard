@@ -15,6 +15,13 @@ const BACKEND_TABS = [
   { label: 'Summary', href: '/admin/summary' },
 ];
 
+const ADMIN_CARD_RED_WASHES = [
+  'radial-gradient(ellipse 42% 95% at 8% 15%, rgba(239, 68, 68, 0.20) 0%, rgba(239, 68, 68, 0.06) 48%, transparent 78%)',
+  'radial-gradient(ellipse 32% 80% at 38% 92%, rgba(220, 38, 38, 0.14) 0%, rgba(220, 38, 38, 0.04) 50%, transparent 78%)',
+  'radial-gradient(ellipse 28% 70% at 64% 8%, rgba(244, 63, 94, 0.13) 0%, transparent 72%)',
+  'radial-gradient(ellipse 38% 95% at 94% 80%, rgba(239, 68, 68, 0.22) 0%, rgba(239, 68, 68, 0.06) 48%, transparent 78%)',
+];
+
 export function AdminShell({ children }) {
   const pathname = usePathname();
   const { isBarsHidden } = useIdle();
@@ -260,7 +267,10 @@ export function AdminShell({ children }) {
             : 'translate-y-0 opacity-100 pointer-events-auto max-h-14 mb-2.5'
         )}
       >
-        <div className="bg-[var(--color-bg-card)]/95 rounded-xl px-3 py-1.5 shadow-sm flex items-center justify-between gap-2">
+        <div
+          className="bg-[var(--color-bg-card)]/95 rounded-xl px-3 py-1.5 shadow-sm flex items-center justify-between gap-2"
+          style={{ backgroundImage: ADMIN_CARD_RED_WASHES.join(', ') }}
+        >
           <div className="flex items-center gap-2 min-w-0">
             <span className="px-1.5 py-[2px] rounded text-[7px] font-black uppercase tracking-widest leading-none shrink-0 bg-[var(--color-primary)] text-[var(--color-on-primary)]">
               ADMIN

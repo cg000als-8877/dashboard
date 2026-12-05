@@ -10,7 +10,7 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useKpiData } from '@/utils/useKpiData';
 import { format, parseISO } from 'date-fns';
-import { Clock, Home, LayoutDashboard, Factory, BarChart3, Ship, History, Palette, Sun, Moon, GitCompare, Globe, ExternalLink, Check, Sparkles, Minus, Plus } from 'lucide-react';
+import { Home, LayoutDashboard, Factory, BarChart3, Ship, History, Palette, Sun, Moon, GitCompare, Globe, ExternalLink, Check, Sparkles, Minus, Plus } from 'lucide-react';
 import { useMonth } from '@/components/providers/MonthProvider';
 import { useTheme } from '@/components/ThemeProvider';
 import { useZoom } from '@/components/providers/ZoomProvider';
@@ -20,7 +20,6 @@ import { useIdle } from '@/components/providers/IdleProvider';
 
 const navItems = [
   { name: 'Home', key: 'navDashboard', href: '/', icon: Home },
-  { name: 'Hourly', key: 'navHourly', href: '/hourly', icon: Clock },
   { name: 'Lines', key: 'navLines', href: '/lines', icon: Factory },
   { name: 'Compare', key: 'navCompare', href: '/compare', icon: GitCompare },
   { name: 'Analytics', key: 'navAnalytics', href: '/analytics', icon: BarChart3 },
@@ -305,7 +304,6 @@ export default function DashboardLayout({ children }) {
               <div className="space-y-0.5">
                 {[
                   { name: 'Data Entry', href: '/admin', icon: LayoutDashboard },
-                  { name: 'Hourly Tracking', href: '/hourly', icon: Clock },
                   { name: 'Compare Days', href: '/compare', icon: GitCompare },
                   { name: 'Simulator', href: '/simulator', icon: Ship },
                   { name: 'Byzid Profile', href: 'https://baplprofile.vercel.app/', icon: Globe, isExternal: true, color: '#38BDF8' },
