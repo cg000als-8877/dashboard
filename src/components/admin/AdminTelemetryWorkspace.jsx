@@ -228,68 +228,59 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
 
       {lineSummary && (
         <>
-          {/* Line Header Summary Cards (Matching Frontend LineDetailsContent) */}
+          {/* Line Header Summary Cards — Distinct theme-tinted fill for Day & Night modes */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-            <Card className="p-3">
-              <p className="text-[9.5px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
-                Days Active
-              </p>
-              <p className="text-sm sm:text-base font-black text-[var(--color-text-main)] mt-0.5">
-                {lineSummary.activeDays} Days
-              </p>
-            </Card>
-
-            <Card className="p-3">
-              <p className="text-[9.5px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
-                Net Profit/Loss
-              </p>
-              <p
-                className={cn(
-                  'text-sm sm:text-base font-black tabular-nums mt-0.5',
+            {[
+              {
+                label: 'Days Active',
+                value: `${lineSummary.activeDays} Days`,
+                valueClass: 'text-sm sm:text-base font-black text-[var(--color-text-main)]',
+              },
+              {
+                label: 'Net Profit/Loss',
+                value: formatNum(lineSummary.totalNet),
+                valueClass: cn(
+                  'text-sm sm:text-base font-black tabular-nums',
                   lineSummary.totalNet >= 0
-                    ? 'text-[var(--color-success)]'
-                    : 'text-[var(--color-danger)]'
-                )}
+                    ? 'text-[var(--color-success-text)]'
+                    : 'text-[var(--color-danger-text)]'
+                ),
+              },
+              {
+                label: 'Production',
+                value: formatNum(lineSummary.totalProd),
+                valueClass: 'text-sm sm:text-base font-black tabular-nums text-[var(--color-text-main)]',
+              },
+              {
+                label: 'Total Cost',
+                value: formatNum(lineSummary.totalCost),
+                valueClass: 'text-sm sm:text-base font-black tabular-nums text-[var(--color-text-main)]',
+              },
+              {
+                label: 'Total Income',
+                value: formatNum(lineSummary.totalIncome),
+                valueClass: 'text-sm sm:text-base font-black tabular-nums text-[var(--color-primary)]',
+              },
+              {
+                label: 'Item',
+                value: lineSummary.items.join(', ') || 'None',
+                valueClass: 'text-xs sm:text-sm font-bold text-[var(--color-primary)] truncate',
+              },
+            ].map((item) => (
+              <Card
+                key={item.label}
+                className="p-3"
+                style={{
+                  backgroundColor:
+                    'color-mix(in srgb, var(--color-primary) 13%, var(--color-bg-card))',
+                }}
               >
-                {formatNum(lineSummary.totalNet)}
-              </p>
-            </Card>
-
-            <Card className="p-3">
-              <p className="text-[9.5px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
-                Production
-              </p>
-              <p className="text-sm sm:text-base font-black tabular-nums text-[var(--color-text-main)] mt-0.5">
-                {formatNum(lineSummary.totalProd)}
-              </p>
-            </Card>
-
-            <Card className="p-3">
-              <p className="text-[9.5px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
-                Total Cost
-              </p>
-              <p className="text-sm sm:text-base font-black tabular-nums text-[var(--color-text-main)] mt-0.5">
-                {formatNum(lineSummary.totalCost)}
-              </p>
-            </Card>
-
-            <Card className="p-3">
-              <p className="text-[9.5px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
-                Total Income
-              </p>
-              <p className="text-sm sm:text-base font-black tabular-nums text-[var(--color-primary)] mt-0.5">
-                {formatNum(lineSummary.totalIncome)}
-              </p>
-            </Card>
-
-            <Card className="p-3">
-              <p className="text-[9.5px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
-                Item
-              </p>
-              <p className="text-xs sm:text-sm font-bold text-[var(--color-primary)] mt-0.5 truncate">
-                {lineSummary.items.join(', ') || 'None'}
-              </p>
-            </Card>
+                <p className="text-[9.5px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">
+                  {item.label}
+                </p>
+                <p className={cn('mt-0.5', item.valueClass)}>{item.value}</p>
+              </Card>
+            ))}
           </div>
 
           {/* Mobile Cards View (Tap Any Day to Edit) */}
