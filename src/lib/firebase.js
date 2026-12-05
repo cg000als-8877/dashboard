@@ -1,14 +1,24 @@
-import { initializeApp, getApps, cert } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
-import { getMessaging } from 'firebase-admin/messaging';
-import { getAuth } from 'firebase-admin/auth';
+import { createRequire } from 'module';
 
-if (!getApps().length) {
-  try {
+const require = createRequire(import.meta.url);
+
+let dbInstance = null;
+let messagingInstance = null;
+let authInstance = null;
+
+try {
+  const { initializeApp, getApps, cert } = require('firebase-admin/app');
+  const { getFirestore } = require('firebase-admin/firestore');
+  const { getMessaging } = require('firebase-admin/messaging');
+  const { getAuth } = require('firebase-admin/auth');
+
+  if (!getApps().length) {
     const projectId = process.env.FIREBASE_PROJECT_ID;
     const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
     // Replace literal \n with actual newlines if they are escaped in the environment variable
-    const privateKey = process.env.FIREBASE_PRIVATE_KEY ? process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n') : undefined;
+    const privateKey = process.env.FIREBASE_PRIVATE_KEY
+      ? process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n')
+      : undefined;
 
     if (projectId && clientEmail && privateKey) {
       initializeApp({
@@ -18,26 +28,32 @@ if (!getApps().length) {
           privateKey,
         }),
       });
-      console.log("Firebase Admin Initialized successfully.");
+      console.log('Firebase Admin Initialized successfully.');
     } else {
-      console.warn("Firebase environment variables are missing. Firebase features will be disabled.");
+      console.warn('Firebase environment variables are missing. Firebase features will be disabled.');
     }
-  } catch (error) {
-    console.error('Firebase admin initialization error', error.stack);
   }
+
+  if (getApps().length > 0) {
+    dbInstance = getFirestore();
+    messagingInstance = getMessaging();
+    authInstance = getAuth();
+
+    if (dbInstance) {
+      try {
+        dbInstance.settings({ ignoreUndefinedProperties: true });
+      } catch {
+        // Ignore if already configured by Firestore instance
+      }
+    }
+  }
+} catch (error) {
+  console.error('Firebase admin initialization error:', error?.stack || error);
 }
 
-export const db = getApps().length > 0 ? getFirestore() : null;
-export const messaging = getApps().length > 0 ? getMessaging() : null;
-export const auth = getApps().length > 0 ? getAuth() : null;
-
-if (db) {
-  try {
-    db.settings({ ignoreUndefinedProperties: true });
-  } catch (e) {
-    // Ignore if already configured by Firestore instance
-  }
-}
+export const db = dbInstance;
+export const messaging = messagingInstance;
+export const auth = authInstance;
 
 /**
  * Sends a push notification to all subscribed Android app devices & stored FCM tokens.

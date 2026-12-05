@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { cookies } from 'next/headers';
+import googleServices from '../../android/app/google-services.json';
 
 export const ADMIN_SESSION_COOKIE = 'ba_admin_session';
 export const REMEMBER_ME_TTL_SECONDS = 60 * 60 * 24 * 365 * 10; // 10 years (never auto-logs out)
@@ -80,8 +81,17 @@ export async function getAdminSessionFromCookies() {
   }
 }
 
+function getFirebaseWebApiKey() {
+  return (
+    process.env.FIREBASE_WEB_API_KEY ||
+    process.env.NEXT_PUBLIC_FIREBASE_API_KEY ||
+    googleServices?.client?.[0]?.api_key?.[0]?.current_key ||
+    ''
+  );
+}
+
 export async function signInWithFirebasePassword(email, password) {
-  const apiKey = process.env.FIREBASE_WEB_API_KEY || process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+  const apiKey = getFirebaseWebApiKey();
   if (!apiKey) {
     throw new Error('FIREBASE_WEB_API_KEY is missing on the server.');
   }
