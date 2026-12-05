@@ -3,336 +3,328 @@
 import React, { useState, useMemo } from 'react';
 import { cn } from '@/components/layout/Sidebar';
 
-// Available Intelligence Categories
 const CATEGORIES = [
-  { id: 'all', label: 'All Telemetry' },
-  { id: 'finance', label: 'Financials' },
-  { id: 'production', label: 'Production' },
-  { id: 'lines', label: 'Line Performance' },
-  { id: 'strategy', label: 'Executive Strategy' },
+  { id: 'all', label: 'All' },
+  { id: 'finance', label: 'Finance' },
+  { id: 'lines', label: 'Lines' },
+  { id: 'production', label: 'Output' },
 ];
 
-/**
- * Parses raw insight HTML string into a structured intelligence card object.
- * Preserves high-contrast theme typography across both Light (Day) and Dark (Night) modes.
- */
-function parseInsightItem(rawHtml, index) {
-  const match = rawHtml.match(/^<strong>([^:]+):<\/strong>\s*(.*)$/i);
-  const rawTitle = match ? match[1].trim() : 'INTELLIGENCE INSIGHT';
-  const rawBody = match ? match[2].trim() : rawHtml;
-
-  // Clean body HTML ensuring any raw pure-white classes adapt to theme text colors
-  const cleanBodyHtml = rawBody
-    .replace(/text-white/g, 'text-[var(--color-text-main)]');
-
-  let category = 'finance';
-  let tag = 'FINANCE';
-  let iconName = 'Flame';
-  let badgeType = 'warning';
-  let badgeLabel = 'ADVISORY';
-  let highlightMetric = '';
-  let metricColor = 'text-[var(--color-primary)]';
-
-  const upper = rawTitle.toUpperCase();
-
-  if (upper.includes('LOSS ALERT') || upper.includes('CRITICAL')) {
-    category = 'finance';
-    tag = 'DEFICIT';
-    iconName = 'AlertOctagon';
-    badgeType = 'danger';
-    badgeLabel = 'CRITICAL';
-    metricColor = 'text-rose-600 dark:text-rose-400';
-    const m = rawBody.match(/BDT\s*([0-9,]+)/i);
-    if (m) highlightMetric = `-BDT ${m[1]}`;
-  } else if (upper.includes('SURPLUS')) {
-    category = 'finance';
-    tag = 'REVENUE';
-    iconName = 'TrendingUp';
-    badgeType = 'success';
-    badgeLabel = 'SURPLUS';
-    metricColor = 'text-emerald-600 dark:text-emerald-400';
-    const m = rawBody.match(/\+BDT\s*([0-9,]+)/i);
-    if (m) highlightMetric = `+BDT ${m[1]}`;
-  } else if (upper.includes('CASH BURN')) {
-    category = 'finance';
-    tag = 'CASH FLOW';
-    iconName = 'Flame';
-    badgeType = 'danger';
-    badgeLabel = 'RUN RATE';
-    metricColor = 'text-rose-600 dark:text-rose-400';
-    const m = rawBody.match(/-BDT\s*([0-9,]+)\s*\/\s*day/i);
-    if (m) highlightMetric = `-BDT ${m[1]} / day`;
-  } else if (upper.includes('PROFIT RUN-RATE')) {
-    category = 'finance';
-    tag = 'CASH FLOW';
-    iconName = 'TrendingUp';
-    badgeType = 'success';
-    badgeLabel = 'YIELD RATE';
-    metricColor = 'text-emerald-600 dark:text-emerald-400';
-    const m = rawBody.match(/\+BDT\s*([0-9,]+)\s*\/\s*day/i);
-    if (m) highlightMetric = `+BDT ${m[1]} / day`;
-  } else if (upper.includes('COST RECOVERY GAP') || upper.includes('RECOVERY')) {
-    category = 'finance';
-    tag = 'RECOVERY';
-    iconName = 'Target';
-    badgeType = 'warning';
-    badgeLabel = 'BENCHMARK';
-    metricColor = 'text-amber-600 dark:text-amber-400';
-    const m = rawBody.match(/([0-9.]+)%/);
-    if (m) highlightMetric = `${m[1]}% Overall`;
-  } else if (upper.includes('VOLUME LEADERSHIP')) {
-    category = 'production';
-    tag = 'VOLUME';
-    iconName = 'Trophy';
-    badgeType = 'primary';
-    badgeLabel = 'TOP PRODUCER';
-    metricColor = 'text-[var(--color-primary)]';
-    const m = rawBody.match(/([0-9,]+)\s*PCS/i);
-    if (m) highlightMetric = `${m[1]} PCS`;
-  } else if (upper.includes('HIGHEST DEFICIT') || upper.includes('DEFICIT CONTRIBUTOR')) {
-    category = 'lines';
-    tag = 'LINE DEFICIT';
-    iconName = 'AlertTriangle';
-    badgeType = 'danger';
-    badgeLabel = 'HIGH DEFICIT';
-    metricColor = 'text-rose-600 dark:text-rose-400';
-    const lineMatch = rawBody.match(/LINE\s*([A-D])/i);
-    const amtMatch = rawBody.match(/-BDT\s*([0-9,]+)/i);
-    if (lineMatch && amtMatch) highlightMetric = `Line ${lineMatch[1]} (-BDT ${amtMatch[1]})`;
-    else if (lineMatch) highlightMetric = `Line ${lineMatch[1]}`;
-  } else if (upper.includes('OVERHEAD CONCENTRATION')) {
-    category = 'finance';
-    tag = 'EXPENSES';
-    iconName = 'PieChart';
-    badgeType = 'warning';
-    badgeLabel = 'OVERHEAD';
-    metricColor = 'text-amber-600 dark:text-amber-400';
-    const m = rawBody.match(/BDT\s*([0-9,]+)/i);
-    if (m) highlightMetric = `BDT ${m[1]}`;
-  } else if (upper.includes('CM REVENUE SPREAD') || upper.includes('PRICING')) {
-    category = 'lines';
-    tag = 'UNIT MARGIN';
-    iconName = 'DollarSign';
-    badgeType = 'success';
-    badgeLabel = 'HIGH YIELD';
-    metricColor = 'text-emerald-600 dark:text-emerald-400';
-    const m = rawBody.match(/BDT\s*([0-9,]+)\/Dzn/i);
-    if (m) highlightMetric = `BDT ${m[1]} / Dzn`;
-  } else if (upper.includes('LINE EFFICIENCY SPREAD')) {
-    category = 'lines';
-    tag = 'DISPARITY';
-    iconName = 'Activity';
-    badgeType = 'info';
-    badgeLabel = 'FLOOR SPREAD';
-    metricColor = 'text-sky-600 dark:text-sky-400';
-    highlightMetric = 'Spread Variance';
-  } else if (upper.includes('LATEST DAY PRODUCTION')) {
-    category = 'production';
-    tag = 'DAILY OUTPUT';
-    iconName = 'Calendar';
-    badgeType = 'primary';
-    badgeLabel = 'LATEST SHIFT';
-    metricColor = 'text-[var(--color-primary)]';
-    const m = rawBody.match(/([0-9,]+)\s*PCS/i);
-    if (m) highlightMetric = `${m[1]} PCS`;
-  } else if (upper.includes('BREAKEVEN')) {
-    category = 'production';
-    tag = 'TARGET';
-    iconName = 'Zap';
-    badgeType = 'success';
-    badgeLabel = 'BREAKEVEN';
-    metricColor = 'text-emerald-600 dark:text-emerald-400';
-    const m = rawBody.match(/\+([0-9,]+)\s*PCS\/day/i);
-    if (m) highlightMetric = `+${m[1]} PCS / day`;
-  } else if (upper.includes('ACTIVE LINE CAPACITY') || upper.includes('CAPACITY')) {
-    category = 'production';
-    tag = 'FLOOR STATUS';
-    iconName = 'Cpu';
-    badgeType = 'info';
-    badgeLabel = 'CAPACITY';
-    metricColor = 'text-sky-600 dark:text-sky-400';
-    const m = rawBody.match(/([0-9]+)\s*of\s*([0-9]+)\s*lines/i);
-    if (m) highlightMetric = `${m[1]} / ${m[2]} Lines Active`;
-  } else if (upper.includes('STRATEGIC DIRECTIVE') || upper.includes('DIRECTIVE')) {
-    category = 'strategy';
-    tag = 'EXECUTIVE';
-    iconName = 'Compass';
-    badgeType = 'primary';
-    badgeLabel = 'ACTION PLAN';
-    metricColor = 'text-[var(--color-primary)]';
-    highlightMetric = 'Executive Priority';
-  }
-
-  // Format title to title-case for clean reading
-  const displayTitle = rawTitle
+function toTitleCase(str) {
+  if (!str) return '';
+  return String(str)
     .toLowerCase()
-    .replace(/(?:^|\s)\w/g, c => c.toUpperCase());
-
-  // Also include in secondary categories if strategic
-  const secondaryCategories = [];
-  if (upper.includes('DIRECTIVE') || upper.includes('BREAKEVEN') || upper.includes('CRITICAL') || upper.includes('GAP')) {
-    secondaryCategories.push('strategy');
-  }
-  if (upper.includes('CAPACITY')) {
-    secondaryCategories.push('lines');
-  }
-
-  return {
-    id: `insight-${index}`,
-    rawTitle,
-    displayTitle,
-    bodyHtml: cleanBodyHtml,
-    primaryCategory: category,
-    categories: [category, ...secondaryCategories],
-    tag,
-    iconName,
-    badgeType,
-    badgeLabel,
-    highlightMetric,
-    metricColor
-  };
+    .split(/\s+/)
+    .map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : ''))
+    .join(' ');
 }
 
-export function SystemIntelligenceCards({ insights = [] }) {
+function formatLineLabel(name) {
+  return String(name || '')
+    .replace(/^LINE\s*([A-D])/i, (_, ch) => `Line ${ch.toUpperCase()}`)
+    .trim();
+}
+
+function buildTakeawaysFromMetrics(stats, lines, dailyTrends) {
+  const activeLines = (lines || []).filter(
+    (l) => (l.totalProduction || 0) > 0 || (l.totalCost || 0) > 0
+  );
+
+  const items = [];
+  const totalCost = Math.round(stats.totalCost || 0);
+  const totalIncome = Math.round(stats.totalIncome || 0);
+  const netProfit = Math.round(stats.netProfit || 0);
+  const workingDays = stats.workingDays || 0;
+  const avgDailyProfit = Math.round(stats.averageDailyProfit || 0);
+  const totalProd = Math.round(stats.totalProduction || 0);
+
+  // 1. Overall balance
+  items.push({
+    id: 'net-balance',
+    category: 'finance',
+    label: netProfit >= 0 ? 'Net profit' : 'Net loss',
+    value: `${netProfit >= 0 ? '+BDT ' : '-BDT '}${Math.abs(netProfit).toLocaleString()}`,
+    tone: netProfit >= 0 ? 'success' : 'danger',
+    note: `BDT ${totalIncome.toLocaleString()} income against BDT ${totalCost.toLocaleString()} cost`,
+  });
+
+  // 2. Daily run rate
+  items.push({
+    id: 'daily-rate',
+    category: 'finance',
+    label: avgDailyProfit >= 0 ? 'Daily profit average' : 'Daily loss average',
+    value: `${avgDailyProfit >= 0 ? '+BDT ' : '-BDT '}${Math.abs(avgDailyProfit).toLocaleString()} / day`,
+    tone: avgDailyProfit >= 0 ? 'success' : 'danger',
+    note: `Across ${workingDays} active ${workingDays === 1 ? 'day' : 'days'}`,
+  });
+
+  // 3. Cost recovery ratio
+  const recoveryPct = totalCost > 0 ? (totalIncome / totalCost) * 100 : 0;
+  items.push({
+    id: 'recovery-rate',
+    category: 'finance',
+    label: 'Cost recovery',
+    value: `${recoveryPct.toFixed(1)}%`,
+    tone: recoveryPct >= 100 ? 'success' : 'warning',
+    note:
+      recoveryPct >= 100
+        ? 'Revenue covers full operating cost'
+        : `${Math.max(0, 100 - recoveryPct).toFixed(1)}% below breakeven`,
+  });
+
+  if (activeLines.length > 0) {
+    // 4. Highest output line
+    const byProd = [...activeLines].sort(
+      (a, b) => (b.totalProduction || 0) - (a.totalProduction || 0)
+    );
+    const topProdLine = byProd[0];
+    const prodShare = totalProd > 0 ? Math.round(((topProdLine.totalProduction || 0) / totalProd) * 100) : 0;
+    items.push({
+      id: 'top-volume',
+      category: 'production',
+      label: 'Top volume line',
+      value: `${formatLineLabel(topProdLine.name)} (${Math.round(topProdLine.totalProduction || 0).toLocaleString()} pcs)`,
+      tone: 'primary',
+      note: `${toTitleCase(topProdLine.item || 'Active')} accounts for ${prodShare}% of factory output`,
+    });
+
+    // 5. Highest deficit or highest profit line
+    const byProfit = [...activeLines].sort((a, b) => (a.netProfit || 0) - (b.netProfit || 0));
+    const lowestProfitLine = byProfit[0];
+    if ((lowestProfitLine.netProfit || 0) < 0) {
+      const rec =
+        lowestProfitLine.totalCost > 0
+          ? ((lowestProfitLine.totalIncome / lowestProfitLine.totalCost) * 100).toFixed(1)
+          : '0.0';
+      items.push({
+        id: 'largest-loss',
+        category: 'lines',
+        label: 'Largest loss line',
+        value: `${formatLineLabel(lowestProfitLine.name)} (-BDT ${Math.abs(Math.round(lowestProfitLine.netProfit || 0)).toLocaleString()})`,
+        tone: 'danger',
+        note: `${toTitleCase(lowestProfitLine.item || 'Active')} at ${rec}% cost recovery`,
+      });
+    } else {
+      const bestLine = byProfit[byProfit.length - 1];
+      items.push({
+        id: 'top-profit-line',
+        category: 'lines',
+        label: 'Top earning line',
+        value: `${formatLineLabel(bestLine.name)} (+BDT ${Math.round(bestLine.netProfit || 0).toLocaleString()})`,
+        tone: 'success',
+        note: `${toTitleCase(bestLine.item || 'Active')} leads net profit`,
+      });
+    }
+
+    // 6. Highest cost concentration
+    const byCost = [...activeLines].sort((a, b) => (b.totalCost || 0) - (a.totalCost || 0));
+    const topCostLine = byCost[0];
+    const costShare = totalCost > 0 ? Math.round(((topCostLine.totalCost || 0) / totalCost) * 100) : 0;
+    items.push({
+      id: 'cost-share',
+      category: 'finance',
+      label: 'Highest cost line',
+      value: `${formatLineLabel(topCostLine.name)} (BDT ${Math.round(topCostLine.totalCost || 0).toLocaleString()})`,
+      tone: 'warning',
+      note: `${costShare}% of total factory expenditure`,
+    });
+
+    // 7. CM rate spread across active lines
+    const withCm = activeLines.filter((l) => parseFloat(l.averageCm || 0) > 0);
+    if (withCm.length > 0) {
+      const byCm = [...withCm].sort(
+        (a, b) => parseFloat(b.averageCm || 0) - parseFloat(a.averageCm || 0)
+      );
+      const bestCm = byCm[0];
+      const lowCm = byCm[byCm.length - 1];
+      items.push({
+        id: 'cm-spread',
+        category: 'lines',
+        label: 'Highest CM rate',
+        value: `BDT ${Math.round(parseFloat(bestCm.averageCm || 0)).toLocaleString()} / dzn`,
+        tone: 'success',
+        note:
+          byCm.length > 1 && bestCm.id !== lowCm.id
+            ? `${formatLineLabel(bestCm.name)} vs BDT ${Math.round(parseFloat(lowCm.averageCm || 0)).toLocaleString()}/dzn on ${formatLineLabel(lowCm.name)}`
+            : `On ${formatLineLabel(bestCm.name)} (${toTitleCase(bestCm.item || 'Active')})`,
+      });
+    }
+
+    // 8. Active line recovery spread (only active lines, not idle lines at 0%)
+    if (activeLines.length > 1) {
+      const withRec = activeLines.map((l) => ({
+        ...l,
+        recPct: l.totalCost > 0 ? (l.totalIncome / l.totalCost) * 100 : 0,
+      }));
+      withRec.sort((a, b) => a.recPct - b.recPct);
+      const minRec = withRec[0];
+      const maxRec = withRec[withRec.length - 1];
+      items.push({
+        id: 'recovery-spread',
+        category: 'lines',
+        label: 'Active recovery range',
+        value: `${minRec.recPct.toFixed(1)}% - ${maxRec.recPct.toFixed(1)}%`,
+        tone: 'primary',
+        note: `${formatLineLabel(minRec.name)} lowest vs ${formatLineLabel(maxRec.name)} highest among active lines`,
+      });
+    }
+  }
+
+  // 9. Latest shift summary
+  if (Array.isArray(dailyTrends) && dailyTrends.length > 0) {
+    const latest = dailyTrends[dailyTrends.length - 1];
+    if ((latest.production || 0) > 0 || (latest.cost || 0) > 0) {
+      items.push({
+        id: 'latest-shift',
+        category: 'production',
+        label: 'Latest shift output',
+        value: `${Math.round(latest.production || 0).toLocaleString()} pcs`,
+        tone: 'primary',
+        note: `${latest.date}: BDT ${Math.round(latest.income || 0).toLocaleString()} income vs BDT ${Math.round(latest.cost || 0).toLocaleString()} cost`,
+      });
+    }
+  }
+
+  // 10. Breakeven daily volume target (only when net negative)
+  if (netProfit < 0 && totalProd > 0 && workingDays > 0) {
+    const avgIncomePerPcs = totalIncome / totalProd;
+    const extraDailyPcs = avgIncomePerPcs > 0 ? Math.round(Math.abs(netProfit) / workingDays / avgIncomePerPcs) : 0;
+    if (extraDailyPcs > 0) {
+      items.push({
+        id: 'breakeven-target',
+        category: 'production',
+        label: 'Breakeven gap',
+        value: `+${extraDailyPcs.toLocaleString()} pcs / day`,
+        tone: 'warning',
+        note: 'Additional daily pieces needed to cover current cost at active CM rates',
+      });
+    }
+  }
+
+  // 11. Active floor lines
+  items.push({
+    id: 'active-lines',
+    category: 'lines',
+    label: 'Active lines',
+    value: `${activeLines.length} of ${Math.max(lines?.length || 0, 4)}`,
+    tone: 'neutral',
+    note:
+      activeLines.length > 0
+        ? activeLines.map((l) => `${formatLineLabel(l.name)} (${toTitleCase(l.item || 'Active')})`).join(', ')
+        : 'No active production lines recorded',
+  });
+
+  return items;
+}
+
+function buildFallbackFromRawInsights(insights = []) {
+  return insights.map((rawHtml, idx) => {
+    const cleanText = String(rawHtml || '').replace(/<[^>]+>/g, '').trim();
+    const colonIdx = cleanText.indexOf(':');
+    const rawTitle = colonIdx > 0 ? cleanText.slice(0, colonIdx).trim() : `Note ${idx + 1}`;
+    const body = colonIdx > 0 ? cleanText.slice(colonIdx + 1).trim() : cleanText;
+
+    const lower = rawTitle.toLowerCase();
+    let category = 'finance';
+    if (lower.includes('line') || lower.includes('deficit') || lower.includes('cm')) category = 'lines';
+    else if (lower.includes('volume') || lower.includes('output') || lower.includes('breakeven')) category = 'production';
+
+    return {
+      id: `fallback-${idx}`,
+      category,
+      label: toTitleCase(rawTitle),
+      value: '',
+      tone: 'neutral',
+      note: body,
+    };
+  });
+}
+
+const VALUE_TONE_CLASSES = {
+  danger: 'text-[var(--color-danger-text)]',
+  success: 'text-[var(--color-success-text)]',
+  warning: 'text-[var(--color-warning-text,var(--color-warning))]',
+  primary: 'text-[var(--color-primary)]',
+  neutral: 'text-[var(--color-text-main)]',
+};
+
+export function SystemIntelligenceCards({
+  insights = [],
+  stats = null,
+  lines = null,
+  dailyTrends = [],
+}) {
   const [activeTab, setActiveTab] = useState('all');
 
-  const parsedItems = useMemo(() => {
-    return insights.map((item, idx) => parseInsightItem(item, idx));
-  }, [insights]);
+  const takeaways = useMemo(() => {
+    if (stats && lines) {
+      return buildTakeawaysFromMetrics(stats, lines, dailyTrends);
+    }
+    return buildFallbackFromRawInsights(insights);
+  }, [stats, lines, dailyTrends, insights]);
 
-  // Filter items by active category tab
   const filteredItems = useMemo(() => {
-    if (activeTab === 'all') return parsedItems;
-    return parsedItems.filter(item => item.categories.includes(activeTab));
-  }, [parsedItems, activeTab]);
+    if (activeTab === 'all') return takeaways;
+    return takeaways.filter((item) => item.category === activeTab);
+  }, [takeaways, activeTab]);
 
-  // Compute category counts
-  const categoryCounts = useMemo(() => {
-    const counts = { all: parsedItems.length };
-    CATEGORIES.forEach(cat => {
-      if (cat.id !== 'all') {
-        counts[cat.id] = parsedItems.filter(item => item.categories.includes(cat.id)).length;
-      }
-    });
-    return counts;
-  }, [parsedItems]);
-
-  if (!insights || insights.length === 0) return null;
+  if (takeaways.length === 0) return null;
 
   return (
-    <div className="w-full">
-      {/* Outer Container: borderless, flush on mobile to span full card width matching other Home page cards */}
-      <div className="bg-transparent sm:bg-[var(--color-bg-card)] rounded-none sm:rounded-3xl p-0 sm:p-6 md:p-7 shadow-none sm:shadow-sm transition-all duration-300 border-none outline-none">
-        
-        {/* Header Bar */}
-        <div className="flex items-center justify-between gap-3 mb-3.5 sm:mb-6 px-0.5">
-          <div className="flex flex-col items-start text-left">
-            <h3 className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-[var(--color-text-secondary)] leading-none">
-              System Intelligence
-            </h3>
-            <p className="text-[10px] sm:text-xs text-[var(--color-text-muted)] font-medium mt-1">
-              Autonomous diagnostic telemetry & tactical executive actions
-            </p>
-          </div>
+    <div className="space-y-3 sm:space-y-4">
+      {/* Clean Single-Row Filter Bar */}
+      <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[var(--color-bg-card)] shadow-sm select-none">
+        {CATEGORIES.map((cat) => {
+          const isSelected = activeTab === cat.id;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setActiveTab(cat.id)}
+              aria-pressed={isSelected}
+              className={cn(
+                'py-1.5 px-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer outline-none text-center whitespace-nowrap',
+                isSelected
+                  ? 'bg-[var(--color-primary)] text-[var(--color-on-primary,white)] shadow-xs'
+                  : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface)]'
+              )}
+            >
+              {cat.label}
+            </button>
+          );
+        })}
+      </div>
 
-          <div className="px-2.5 py-1 rounded-full bg-[var(--color-bg-card)] sm:bg-[var(--color-surface)] text-[9.5px] sm:text-[10.5px] font-extrabold text-[var(--color-text-main)] shadow-sm sm:shadow-none border-none shrink-0">
-            <span>{parsedItems.length} Live Insights</span>
-          </div>
-        </div>
-
-        {/* Category Tabs: Compact pills wrapping side-by-side on mobile (justified across lines) */}
-        <div className="flex flex-wrap items-center justify-between gap-1 sm:gap-2 mb-3 sm:mb-5 w-full select-none">
-          {CATEGORIES.map(cat => {
-            const isSelected = activeTab === cat.id;
-            const count = categoryCounts[cat.id] || 0;
-
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setActiveTab(cat.id)}
-                className={cn(
-                  "flex-1 min-w-fit sm:min-w-0 flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[9.5px] sm:text-xs font-bold transition-all duration-200 cursor-pointer border-none outline-none select-none text-center whitespace-nowrap",
-                  isSelected
-                    ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-sm font-extrabold active:scale-95"
-                    : "bg-[var(--color-bg-card)] sm:bg-[var(--color-surface)] text-[var(--color-text-main)] hover:text-[var(--color-primary)] hover:bg-[var(--color-surface-hover)] shadow-sm sm:shadow-none"
-                )}
-                aria-selected={isSelected}
-              >
-                <div className="flex items-center gap-0.5 sm:gap-1 min-w-0">
-                  <span className={cn(
-                    "font-black text-[10px] sm:text-xs shrink-0",
-                    isSelected ? "text-[var(--color-on-primary)]/85" : "text-[var(--color-primary)] font-black"
-                  )}>
-                    #
-                  </span>
-                  <span className="whitespace-nowrap">{cat.label}</span>
-                </div>
-                <span className={cn(
-                  "text-[8.5px] sm:text-[9.5px] px-1 sm:px-1.5 py-0.2 rounded font-mono shrink-0 ml-0.5 sm:ml-1",
-                  isSelected 
-                    ? "bg-[var(--color-on-primary)]/20 text-[var(--color-on-primary)] font-bold" 
-                    : "bg-black/10 dark:bg-white/10 text-[var(--color-text-muted)] font-bold"
-                )}>
-                  {count}
+      {/* Takeaway Rows Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
+        {filteredItems.map((item) => (
+          <div
+            key={item.id}
+            className="rounded-2xl bg-[var(--color-bg-card)] p-3.5 sm:p-4 shadow-sm flex flex-col justify-between gap-1.5"
+          >
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-xs font-medium text-[var(--color-text-muted)] shrink-0">
+                {item.label}
+              </span>
+              {item.value && (
+                <span
+                  className={cn(
+                    'text-sm sm:text-base font-semibold tabular-nums text-right',
+                    VALUE_TONE_CLASSES[item.tone] || VALUE_TONE_CLASSES.neutral
+                  )}
+                >
+                  {item.value}
                 </span>
-              </button>
-            );
-          })}
-        </div>
+              )}
+            </div>
 
-        {/* Stat Cards Grid: Cards take full length from left to right on mobile matching other Home page cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-3.5 w-full">
-          {filteredItems.map(item => {
-            // Theme-adaptive badge styling
-            const badgeClasses = {
-              danger: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
-              success: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-              warning: "bg-amber-500/15 text-amber-700 dark:text-amber-400",
-              info: "bg-sky-500/15 text-sky-600 dark:text-sky-400",
-              primary: "bg-[var(--color-primary-glow)] text-[var(--color-primary)]"
-            }[item.badgeType] || "bg-[var(--color-surface)] text-[var(--color-text-secondary)]";
-
-            return (
-              <div
-                key={item.id}
-                className="bg-[var(--color-bg-card)] sm:bg-[var(--color-surface)]/80 dark:sm:bg-[var(--color-surface)]/40 hover:bg-[var(--color-bg-card-hover)] sm:hover:bg-[var(--color-surface)] rounded-2xl p-3.5 sm:p-4.5 flex flex-col justify-between transition-all duration-200 border-none outline-none shadow-sm sm:shadow-none w-full"
-              >
-                {/* Top Metatag Row (No icon) */}
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-2.5">
-                    <span className="text-[10px] font-bold tracking-widest uppercase text-[var(--color-text-muted)] truncate">
-                      {item.tag}
-                    </span>
-
-                    <span className={cn("px-2 py-0.5 rounded text-[8.5px] font-black uppercase tracking-wider shrink-0 border-none", badgeClasses)}>
-                      {item.badgeLabel}
-                    </span>
-                  </div>
-
-                  {/* Title & Highlight Number */}
-                  <div className="mb-2">
-                    <h4 className="text-[13px] sm:text-[14px] font-extrabold text-[var(--color-text-main)] tracking-tight leading-snug">
-                      {item.displayTitle}
-                    </h4>
-                    {item.highlightMetric && (
-                      <div className={cn("text-base sm:text-[17px] font-black tracking-tight mt-1", item.metricColor)}>
-                        {item.highlightMetric}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Body Explanation with high-contrast text */}
-                <div 
-                  className="text-xs sm:text-[12px] text-[var(--color-text-secondary)] font-medium leading-relaxed mt-1 flex-1 [&>span]:font-bold [&>strong]:text-[var(--color-text-main)] [&>strong]:font-bold border-none"
-                  dangerouslySetInnerHTML={{ __html: item.bodyHtml }}
-                />
-              </div>
-            );
-          })}
-        </div>
-
+            {item.note && (
+              <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
+                {item.note}
+              </p>
+            )}
+          </div>
+        ))}
       </div>
     </div>
   );

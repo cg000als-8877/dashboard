@@ -17,9 +17,9 @@ export function DailyPerformanceChart({ data }) {
 
   return (
     <Card className="h-[340px] flex flex-col relative z-20 px-3 py-4 sm:p-5 bg-[var(--color-bg-card)] rounded-2xl shadow-sm">
-      <div className="flex justify-between items-center mb-6">
-        <h3 className="text-[11px] font-bold text-[var(--color-text-secondary)] uppercase tracking-[0.2em]">
-          {isLoss ? "Daily Net Loss" : "Daily Net Profit"}
+      <div className="flex justify-between items-center mb-5">
+        <h3 className="text-sm font-semibold text-[var(--color-text-main)]">
+          {isLoss ? "Daily net loss" : "Daily net profit"}
         </h3>
       </div>
       <div className="flex-1 w-full h-full min-h-[200px] outline-none select-none focus:outline-none focus:ring-0 [&_*]:outline-none [&_*]:focus:outline-none">
@@ -52,9 +52,9 @@ export function DailyPerformanceChart({ data }) {
             />
             <Tooltip 
               cursor={{ stroke: 'var(--color-border)', strokeWidth: 1, strokeDasharray: '4 4' }}
-              contentStyle={{ backgroundColor: 'var(--color-surface)', border: 'none', borderRadius: '8px', boxShadow: '0 4px 15px rgba(0,0,0,0.05)' }}
-              itemStyle={{ color: 'var(--color-text-main)', fontSize: '12px', fontWeight: 'bold' }}
-              labelStyle={{ color: 'var(--color-text-muted)', marginBottom: '6px', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 'bold' }}
+              contentStyle={{ backgroundColor: 'var(--color-bg-card)', border: 'none', borderRadius: '10px', boxShadow: '0 8px 24px rgba(0,0,0,0.22)' }}
+              itemStyle={{ color: 'var(--color-text-main)', fontSize: '12px', fontWeight: 600 }}
+              labelStyle={{ color: 'var(--color-text-muted)', marginBottom: '4px', fontSize: '11px', fontWeight: 600 }}
               formatter={(value) => [`BDT ${value.toLocaleString()}`, isLoss ? "Net Loss" : "Net Profit"]}
               labelFormatter={(label) => `Day ${label}`}
             />
@@ -83,9 +83,9 @@ export function IncomeVsCostChart({ data }) {
 
   return (
     <Card className="h-[340px] flex flex-col relative z-20 px-3 py-4 sm:p-5 bg-[var(--color-bg-card)] rounded-2xl shadow-sm">
-      <div className="flex justify-between items-center mb-6">
-        <h3 className="text-[11px] font-bold text-[var(--color-text-secondary)] uppercase tracking-[0.2em]">
-          Income vs Cost
+      <div className="flex justify-between items-center mb-5">
+        <h3 className="text-sm font-semibold text-[var(--color-text-main)]">
+          Income vs cost
         </h3>
       </div>
       <div className="flex-1 w-full h-full min-h-[200px] outline-none select-none focus:outline-none focus:ring-0 [&_*]:outline-none [&_*]:focus:outline-none">
@@ -122,17 +122,17 @@ export function IncomeVsCostChart({ data }) {
             />
             <Tooltip 
               cursor={{ stroke: 'var(--color-border)', strokeWidth: 1, strokeDasharray: '4 4' }}
-              contentStyle={{ backgroundColor: 'var(--color-surface)', border: 'none', borderRadius: '8px', boxShadow: '0 4px 15px rgba(0,0,0,0.05)' }}
-              itemStyle={{ fontSize: '12px', fontWeight: 'bold' }}
-              labelStyle={{ color: 'var(--color-text-muted)', marginBottom: '6px', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 'bold' }}
+              contentStyle={{ backgroundColor: 'var(--color-bg-card)', border: 'none', borderRadius: '10px', boxShadow: '0 8px 24px rgba(0,0,0,0.22)' }}
+              itemStyle={{ fontSize: '12px', fontWeight: 600 }}
+              labelStyle={{ color: 'var(--color-text-muted)', marginBottom: '4px', fontSize: '11px', fontWeight: 600 }}
               formatter={(value) => `BDT ${value.toLocaleString()}`}
               labelFormatter={(label) => `Day ${label}`}
             />
             <Legend 
               verticalAlign="top" 
               align="right" 
-              iconType="circle" 
-              wrapperStyle={{ top: -45, right: 0, fontSize: '10px', fontWeight: '600' }}
+              iconType="rect" 
+              wrapperStyle={{ top: -42, right: 0, fontSize: '11px', fontWeight: '600' }}
             />
             <Area type="monotone" dataKey="income" name="Income" stroke="var(--color-primary)" strokeWidth={2} fillOpacity={1} fill="url(#colorIncome)" activeDot={{ r: 4, strokeWidth: 0 }} />
             <Area type="monotone" dataKey="cost" name="Cost" stroke="var(--color-warning)" strokeWidth={2} fillOpacity={1} fill="url(#colorCost)" activeDot={{ r: 4, strokeWidth: 0 }} />
@@ -151,8 +151,8 @@ export function MonthlyProfitBarChart({ data }) {
 
   return (
     <Card className="h-[340px] flex flex-col px-3 py-4 sm:p-5 bg-[var(--color-bg-card)] rounded-2xl shadow-sm">
-      <div className="flex justify-between items-center mb-6">
-        <h3 className="text-[11px] font-bold text-[var(--color-text-secondary)] uppercase tracking-[0.2em]">Monthly Profit Trend</h3>
+      <div className="flex justify-between items-center mb-5">
+        <h3 className="text-sm font-semibold text-[var(--color-text-main)]">Monthly profit trend</h3>
       </div>
       <div className="flex-1 w-full h-full min-h-[200px] outline-none select-none focus:outline-none focus:ring-0 [&_*]:outline-none [&_*]:focus:outline-none">
         <ResponsiveContainer width="100%" height="100%" style={{ outline: 'none' }}>
@@ -178,9 +178,9 @@ export function MonthlyProfitBarChart({ data }) {
             />
             <Tooltip 
               cursor={{fill: 'var(--color-surface)', opacity: 0.5}}
-              contentStyle={{ backgroundColor: 'var(--color-surface)', border: 'none', borderRadius: '8px', boxShadow: '0 4px 15px rgba(0,0,0,0.05)' }}
-              itemStyle={{ color: 'var(--color-text-main)', fontSize: '12px', fontWeight: 'bold' }}
-              labelStyle={{ color: 'var(--color-text-muted)', marginBottom: '6px', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 'bold' }}
+              contentStyle={{ backgroundColor: 'var(--color-bg-card)', border: 'none', borderRadius: '10px', boxShadow: '0 8px 24px rgba(0,0,0,0.22)' }}
+              itemStyle={{ color: 'var(--color-text-main)', fontSize: '12px', fontWeight: 600 }}
+              labelStyle={{ color: 'var(--color-text-muted)', marginBottom: '4px', fontSize: '11px', fontWeight: 600 }}
               formatter={(value) => `BDT ${value.toLocaleString()}`}
               labelFormatter={(label) => `Day ${label}`}
             />
