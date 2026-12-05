@@ -200,8 +200,8 @@ export function ArchiveMonthView({ month }) {
       <div className="space-y-4 sm:space-y-5 no-print">
         {/* Header: Month, Period & Actions */}
         <header className="space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="flex items-center justify-center md:justify-start gap-2.5">
               <Link
                 href="/archive"
                 className="hidden md:inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[var(--color-bg-card)] hover:bg-[var(--color-bg-card-hover)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] shadow-sm transition-colors shrink-0"
@@ -211,8 +211,8 @@ export function ArchiveMonthView({ month }) {
                 <ArrowLeft size={16} />
               </Link>
 
-              <div>
-                <div className="flex items-center gap-2">
+              <div className="text-center md:text-left">
+                <div className="flex items-center justify-center md:justify-start gap-2">
                   <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--color-text-main)]">
                     {monthMeta.name} {monthMeta.year}
                   </h1>

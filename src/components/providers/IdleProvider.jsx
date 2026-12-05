@@ -6,6 +6,9 @@ import { usePathname } from 'next/navigation';
 const IdleContext = createContext({
   isIdle: false,
   isBarsHidden: false,
+  showVisual: false,
+  setShowVisual: () => {},
+  toggleVisual: () => {},
   toggleBars: () => {},
   showBars: () => {},
   hideBars: () => {},
@@ -14,13 +17,21 @@ const IdleContext = createContext({
 
 export function IdleProvider({ children }) {
   const [isBarsHidden, setIsBarsHidden] = useState(false);
+  const [showVisual, setShowVisual] = useState(false);
   const pathname = usePathname();
 
-  // Reset bars to visible whenever user navigates to a new page
+  // Reset bars and visual preview whenever user navigates to a new page
   useEffect(() => {
-    const t = setTimeout(() => setIsBarsHidden(false), 0);
+    const t = setTimeout(() => {
+      setIsBarsHidden(false);
+      setShowVisual(false);
+    }, 0);
     return () => clearTimeout(t);
   }, [pathname]);
+
+  const toggleVisual = useCallback(() => {
+    setShowVisual((prev) => !prev);
+  }, []);
 
   const toggleBars = useCallback(() => {
     setIsBarsHidden((prev) => {
@@ -66,6 +77,9 @@ export function IdleProvider({ children }) {
     <IdleContext.Provider value={{
       isIdle: isBarsHidden,
       isBarsHidden,
+      showVisual,
+      setShowVisual,
+      toggleVisual,
       toggleBars,
       showBars,
       hideBars,

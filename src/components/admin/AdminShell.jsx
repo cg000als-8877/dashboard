@@ -160,7 +160,7 @@ export function AdminShell({ children }) {
     return (
       <div className="min-h-[calc(100dvh-160px)] md:min-h-[calc(100dvh-112px)] -mx-2.5 sm:mx-0 flex items-center justify-center py-4">
         <Card className="w-full sm:max-w-md p-5 sm:p-6 shadow-sm">
-          <div className="mb-5">
+          <div className="mb-5 text-center md:text-left">
             <h1 className="text-xl font-semibold tracking-tight text-[var(--color-text-main)]">
               Admin sign in
             </h1>

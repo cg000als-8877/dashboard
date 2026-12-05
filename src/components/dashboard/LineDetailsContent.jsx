@@ -250,7 +250,7 @@ export function LineDetailsContent({
             </div>
           </div>
 
-          <div>
+          <div className="text-center md:text-left">
             <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--color-text-main)]">
               Line {safeId} overview
             </h1>

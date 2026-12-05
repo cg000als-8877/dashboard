@@ -27,6 +27,7 @@ import { twMerge } from 'tailwind-merge';
 import { useKpiData } from '@/utils/useKpiData';
 import { format, parseISO } from 'date-fns';
 import { useTheme } from '@/components/ThemeProvider';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 
 export function cn(...inputs) {
   return twMerge(clsx(inputs));
@@ -144,9 +145,7 @@ export default function Sidebar({ onClose }) {
           isCollapsed ? "justify-center px-1" : ""
         )}>
           <Link href="/" className="flex items-center gap-2.5 group cursor-pointer">
-            <div className="w-8 h-8 rounded-xl bg-[var(--color-primary)]/15 text-[var(--color-primary)] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 shadow-xs">
-              <Ship size={18} />
-            </div>
+            <BrandLogo className="w-9 h-9 transition-transform duration-300 group-hover:scale-105" />
             {!isCollapsed && (
               <div className="flex flex-col">
                 <span className="font-black text-[13px] tracking-[0.12em] uppercase text-[var(--color-text-main)] leading-tight whitespace-nowrap transition-colors group-hover:text-[var(--color-primary)] font-display">

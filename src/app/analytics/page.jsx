@@ -42,8 +42,8 @@ export default function Analytics() {
   return (
     <div className="space-y-4 sm:space-y-5">
       {/* Page Header */}
-      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-0.5 sm:px-0">
-        <div>
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-3 px-0.5 sm:px-0">
+        <div className="text-center md:text-left">
           <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--color-text-main)]">
             {activeTab === 'analytics' ? 'Analytics' : 'Insights'}
           </h1>
@@ -55,7 +55,7 @@ export default function Analytics() {
         </div>
 
         {/* 2-Tab Switcher */}
-        <div className="inline-grid grid-cols-2 gap-1 p-1 w-full sm:w-auto sm:min-w-[240px] bg-[var(--color-bg-card)] rounded-xl shadow-sm select-none">
+        <div className="inline-grid grid-cols-2 gap-1 p-1 w-full md:w-auto md:min-w-[240px] bg-[var(--color-bg-card)] rounded-xl shadow-sm select-none">
           <button
             type="button"
             onClick={() => setActiveTab('analytics')}

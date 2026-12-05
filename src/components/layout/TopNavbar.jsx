@@ -4,7 +4,6 @@ import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { 
-  Ship, 
   Sun, 
   Moon, 
   ChevronDown,
@@ -12,6 +11,7 @@ import {
   Sparkles,
   ShieldCheck
 } from 'lucide-react';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { cn } from './Sidebar';
 import { useKpiData } from '@/utils/useKpiData';
 import { format, parseISO } from 'date-fns';
@@ -149,9 +149,7 @@ export default function TopNavbar() {
         
         {/* LEFT: Brand Logo & Title */}
         <Link href="/" className="flex items-center gap-2 group cursor-pointer shrink-0">
-          <div className="w-7.5 h-7.5 sm:w-8 sm:h-8 rounded-xl bg-[var(--color-primary)]/15 text-[var(--color-primary)] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 shadow-xs">
-            <Ship size={17} />
-          </div>
+          <BrandLogo className="w-8.5 h-8.5 sm:w-9 sm:h-9 transition-transform duration-300 group-hover:scale-105" />
           <div className="hidden min-[920px]:flex flex-col">
             <span className="font-black text-[11px] sm:text-[12px] lg:text-[12.5px] tracking-[0.12em] lg:tracking-[0.14em] uppercase text-[var(--color-text-main)] leading-tight whitespace-nowrap transition-colors group-hover:text-[var(--color-primary)] font-display">
               BYZID APPARELS

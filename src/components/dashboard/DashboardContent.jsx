@@ -548,7 +548,6 @@ export function DashboardContent({ month, isArchive = false }) {
   const [selectedCardMonth, setSelectedCardMonth] = useState('current'); // 'current' | 'november' | 'october' | 'september' | 'august' | 'july'
   const [selectedMobileLine, setSelectedMobileLine] = useState('A');
   const [interactiveDay, setInteractiveDay] = useState(null);
-  const [showAnimation, setShowAnimation] = useState(false);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [datePickerMode, setDatePickerMode] = useState('download'); // 'download' | 'whatsapp'
@@ -557,7 +556,7 @@ export function DashboardContent({ month, isArchive = false }) {
   const [selectedReportMonth, setSelectedReportMonth] = useState(null);
   const [isCopied, setIsCopied] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
-  const { isIdle } = useIdle();
+  const { isIdle, showVisual: showAnimation, setShowVisual: setShowAnimation } = useIdle();
   const pdfRef = useRef(null);
   const datePickerRef = useRef(null);
   const pcDatePickerRef = useRef(null);
@@ -1194,45 +1193,6 @@ export function DashboardContent({ month, isArchive = false }) {
   return (
     <>
       <div className="space-y-6 animate-[fade-up_0.4s_ease-out_both] no-print">
-        {/* Mobile Attached Visual Condition Trigger (Attached directly to top nav bar, hides on idle with top bar) */}
-        {!isArchive && (
-          <div 
-            className={cn(
-              "md:hidden -mx-3.5 sm:-mx-5 relative overflow-hidden transition-all duration-500 ease-in-out origin-top",
-              isIdle 
-                ? "-translate-y-full opacity-0 pointer-events-none max-h-0 mb-0 -mt-6" 
-                : "translate-y-0 opacity-100 pointer-events-auto max-h-12 -mt-3.5 sm:-mt-5 mb-2"
-            )}
-          >
-            <button
-              type="button"
-              onClick={() => setShowAnimation(!showAnimation)}
-              className="w-full pt-1.5 pb-2.5 px-3 flex items-center justify-center gap-1.5 transition-colors active:bg-[var(--color-surface-hover)]/30 cursor-pointer group select-none border-none shadow-none"
-              style={{
-                backdropFilter: 'blur(20px)',
-                WebkitBackdropFilter: 'blur(20px)',
-                background: 'linear-gradient(to bottom, var(--color-bg-card) 0%, var(--color-bg-card) 35%, transparent 100%)',
-                maskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 55%, transparent 100%)',
-                WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 55%, transparent 100%)',
-              }}
-              aria-expanded={showAnimation}
-            >
-              <span className="text-[8.5px] italic text-[var(--color-text-muted)] group-hover:text-[var(--color-primary)] transition-colors leading-none">
-                {showAnimation ? 'hide visual condition of factory' : 'see visual condition of factory'}
-              </span>
-              <ChevronDown 
-                size={11} 
-                className={cn(
-                  "transition-transform duration-300 text-[var(--color-text-muted)]",
-                  showAnimation 
-                    ? "rotate-180 text-[var(--color-primary)]" 
-                    : "animate-fast-arrow-blink"
-                )} 
-              />
-            </button>
-          </div>
-        )}
-
         {/* Titanic Animation (Live Dashboard Only) - Smoothly descends from above */}
         {!isArchive && showAnimation && (() => {
           const liveRecovery = (stats?.totalCost || 0) > 0 
@@ -1274,7 +1234,10 @@ export function DashboardContent({ month, isArchive = false }) {
         )}
 
         {/* FACTORY FINANCIALS HEADER */}
-        <div className="relative flex flex-col items-center justify-center mb-3 sm:mb-4 md:mb-5 px-1 sm:px-0">
+        <div className={cn(
+          "relative flex flex-col items-center justify-center mb-3 sm:mb-4 md:mb-5 px-1 sm:px-0",
+          !showAnimation && "max-md:!mt-0"
+        )}>
           <h2 className="text-[21px] sm:text-[24px] md:text-[29px] font-black tracking-tight uppercase text-[var(--color-text-main)] text-center leading-tight [filter:var(--shadow-text)]">
             Factory Financials
           </h2>

@@ -10,12 +10,13 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useKpiData } from '@/utils/useKpiData';
 import { format, parseISO } from 'date-fns';
-import { Home, LayoutDashboard, Factory, BarChart3, Ship, History, Palette, Sun, Moon, GitCompare, Globe, ExternalLink, Check, Sparkles, Minus, Plus } from 'lucide-react';
+import { Home, LayoutDashboard, Factory, BarChart3, Ship, History, Palette, Sun, Moon, GitCompare, Globe, ExternalLink, Check, Sparkles, Minus, Plus, ChevronDown } from 'lucide-react';
 import { useMonth } from '@/components/providers/MonthProvider';
 import { useTheme } from '@/components/ThemeProvider';
 import { useZoom } from '@/components/providers/ZoomProvider';
 import { MobileHourlyTicker } from '@/components/dashboard/MobileHourlyTicker';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { useIdle } from '@/components/providers/IdleProvider';
 
 const navItems = [
@@ -47,7 +48,7 @@ export default function DashboardLayout({ children }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isBurgerOpen, setIsBurgerOpen] = useState(false);
   const [mobileThemeTab, setMobileThemeTab] = useState('palette'); // 'palette' | 'background'
-  const { isBarsHidden, hideBars } = useIdle();
+  const { isBarsHidden, hideBars, showVisual, toggleVisual } = useIdle();
   const isHidden = isBarsHidden && !isMobileMenuOpen && !isBurgerOpen;
 
   let datePart = null;
@@ -55,7 +56,7 @@ export default function DashboardLayout({ children }) {
     try {
       const endDate = dailyTrends[dailyTrends.length - 1]?.date;
       if (endDate) {
-        datePart = format(parseISO(endDate), 'MMMM do, yyyy');
+        datePart = format(parseISO(endDate), 'MMM d, yyyy');
       }
     } catch (e) {
       datePart = null;
@@ -77,18 +78,22 @@ export default function DashboardLayout({ children }) {
       </div>
 
       <div className="flex flex-col flex-1 overflow-hidden relative w-full z-10">
-        {/* Mobile Top Header (Hidden on Desktop, Tap Screen to Toggle) */}
+        {isMobileMenuOpen && (
+          <div
+            className="md:hidden fixed inset-0 z-40 bg-black/30 backdrop-blur-[2px]"
+            onClick={() => setIsMobileMenuOpen(false)}
+          />
+        )}
+
+        {/* Mobile Detached Floating Top Header (Tap brand area to hide bars) */}
         <header 
           className={cn(
-            "md:hidden fixed top-0 left-0 right-0 bg-[var(--color-bg-card)]/90 backdrop-blur-md z-50 flex flex-col border-none shadow-none transition-all duration-500 ease-in-out",
-            isHidden ? "-translate-y-full opacity-0 pointer-events-none" : "translate-y-0 opacity-100 pointer-events-auto"
+            "md:hidden fixed inset-x-1.5 top-[calc(8px+env(safe-area-inset-top,0px))] z-50 flex flex-col items-center border-0 transition-[transform,opacity] duration-300 ease-out",
+            isHidden ? "-translate-y-[calc(100%+24px)] opacity-0 pointer-events-none" : "translate-y-0 opacity-100 pointer-events-auto"
           )}
         >
-          {/* Marquee Ticker hidden for now per user request */}
-          {/* {isDashboard && <MobileHourlyTicker />} */}
-
-          <div className="flex items-center justify-between px-3.5 py-2.5 sm:py-3 relative">
-            <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-surface)] to-transparent pointer-events-none"></div>
+          <div className="w-full rounded-2xl bg-[var(--color-bg-card)]/92 backdrop-blur-xl shadow-[0_8px_24px_-4px_var(--shadow-color,rgba(0,0,0,0.22))] relative">
+            <div className="w-full flex items-center justify-between gap-2.5 px-2.5 py-2">
             <button
               type="button"
               data-hide-bars-trigger
@@ -99,70 +104,71 @@ export default function DashboardLayout({ children }) {
                 hideBars();
               }}
               aria-label="Hide navigation bars"
-              title="Tap to hide top & bottom bars"
-              className="flex items-center gap-2 relative z-10 cursor-pointer text-left border-0 bg-transparent p-0 outline-none select-none active:opacity-75 transition-opacity"
+              title="Tap to hide top and bottom bars"
+              className="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer text-left border-0 bg-transparent p-0 outline-none select-none active:opacity-75 transition-opacity"
             >
-              <div className="flex flex-col">
-                <span className="font-black text-[12px] sm:text-[13px] tracking-[0.1em] uppercase text-[var(--color-text-main)] leading-tight whitespace-nowrap [filter:var(--shadow-text)]">
-                  BYZID APPARELS PVT LTD
+              <BrandLogo className="w-9 h-9" />
+              <div className="flex flex-col min-w-0">
+                <span className="text-[13px] font-semibold tracking-tight text-[var(--color-text-main)] leading-tight truncate">
+                  Byzid Apparels Pvt Ltd
                 </span>
-                <span className="text-[9.5px] text-[var(--color-text-muted)] font-medium mt-0.5 flex items-center gap-1 leading-tight">
+                <span className="text-[11px] text-[var(--color-text-muted)] font-medium mt-0.5 tabular-nums leading-tight truncate">
                   {datePart ? (
                     <>
-                      <span>Updated:</span>
-                      <span className="text-[var(--color-primary)] font-bold">{datePart}</span>
+                      Updated <span className="text-[var(--color-text-secondary)]">{datePart}</span>
                     </>
                   ) : (
-                    <span>Loading data</span>
+                    'Loading data'
                   )}
                 </span>
               </div>
             </button>
             
             {/* Top Right Controls */}
-            <div className="flex items-center gap-1.5 relative z-50">
+            <div className="flex items-center gap-1.5 shrink-0 relative z-50">
               {/* Visual Theme Palette Toggle */}
               <button 
+                type="button"
                 onClick={() => {
                   setIsMobileMenuOpen(!isMobileMenuOpen);
                   setIsBurgerOpen(false);
                 }} 
                 className={cn(
-                  "w-9 h-9 rounded-xl border-0 shadow-none outline-none transition-all active:scale-90 flex items-center justify-center cursor-pointer",
+                  "w-8 h-8 rounded-xl border-0 shadow-none outline-none transition-[background-color,color,transform] duration-150 active:scale-95 flex items-center justify-center cursor-pointer",
                   isMobileMenuOpen
                     ? "bg-[var(--color-primary)]/18 text-[var(--color-primary)]"
-                    : "bg-[var(--color-surface)] text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface-hover)]"
+                    : "bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface-hover)]"
                 )}
                 aria-label="Open Theme Palette"
                 title="Change Visual Theme"
               >
-                <Palette size={17} strokeWidth={2.2} />
+                <Palette size={16} strokeWidth={1.75} />
               </button>
 
               {/* Light / Dark Mode Toggle Button */}
               <button 
+                type="button"
                 onClick={() => {
                   toggleTheme();
                   setIsBurgerOpen(false);
                   setIsMobileMenuOpen(false);
                 }}
-                className="w-9 h-9 rounded-xl bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] border-0 shadow-none outline-none text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] transition-all active:scale-90 flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-xl bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] border-0 shadow-none outline-none text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] transition-[background-color,color,transform] duration-150 active:scale-95 flex items-center justify-center cursor-pointer"
                 aria-label="Toggle Light/Dark Mode"
                 title="Toggle Light/Dark Mode"
               >
                 {mode === 'dark' ? (
-                  <Sun size={17} strokeWidth={2.2} className="text-amber-400" />
+                  <Sun size={16} strokeWidth={1.75} className="text-amber-400" />
                 ) : (
-                  <Moon size={17} strokeWidth={2.2} className="text-indigo-600 dark:text-indigo-400" />
+                  <Moon size={16} strokeWidth={1.75} className="text-indigo-500" />
                 )}
               </button>
+            </div>
             </div>
 
             {/* Theme & Appearance Selector Popover Modal */}
             {isMobileMenuOpen && (
-              <>
-                <div className="fixed inset-0 z-[90] bg-black/50" onClick={() => setIsMobileMenuOpen(false)}></div>
-                <div className="absolute top-11 right-2 w-[190px] min-[360px]:w-[195px] bg-[var(--color-bg-card)] border-0 rounded-2xl shadow-2xl flex flex-col p-2 animate-[fade-down_0.15s_ease-out_both] z-[100] origin-top-right">
+              <div className="absolute top-[calc(100%+8px)] right-0 w-[196px] bg-[var(--color-bg-card)] border-0 rounded-2xl shadow-2xl flex flex-col p-2.5 animate-[fade-down_0.15s_ease-out_both] z-[100] origin-top-right">
                   
                   {/* Header with Title and Close Button (Stroke-free) */}
                   <div className="flex items-center justify-between pb-1.5 border-0 mb-1 px-0.5">
@@ -274,22 +280,37 @@ export default function DashboardLayout({ children }) {
                   )}
 
                 </div>
-              </>
+            )}
+
+            {/* Full-Width Attached Visual Condition Bar (Home mobile only, spans left to right matching top bar) */}
+            {isDashboard && (
+              <button
+                type="button"
+                onClick={toggleVisual}
+                aria-expanded={showVisual}
+                className={cn(
+                  "w-full flex items-center justify-center gap-1.5 px-2.5 pt-1 pb-1.5 rounded-t-none rounded-b-2xl bg-[var(--color-surface)]/55 hover:bg-[var(--color-surface-hover)]/65 transition-colors duration-150 active:opacity-80 cursor-pointer select-none border-0 outline-none",
+                  showVisual
+                    ? "text-[var(--color-primary)]"
+                    : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]"
+                )}
+              >
+                <span className="text-[10.5px] italic font-medium leading-none">
+                  {showVisual ? 'Hide visual condition' : 'See visual condition'}
+                </span>
+                <ChevronDown
+                  size={12}
+                  strokeWidth={2}
+                  className={cn(
+                    "shrink-0 transition-transform duration-300",
+                    showVisual
+                      ? "rotate-180 text-[var(--color-primary)]"
+                      : "animate-fast-arrow-blink"
+                  )}
+                />
+              </button>
             )}
           </div>
-
-          {/* Soft Progressive Blur Edge Under Header (No hard border) */}
-          <div 
-            aria-hidden="true"
-            className="absolute -bottom-3.5 inset-x-0 h-3.5 pointer-events-none select-none overflow-hidden"
-            style={{
-              backdropFilter: 'blur(16px)',
-              WebkitBackdropFilter: 'blur(16px)',
-              background: 'linear-gradient(to bottom, var(--color-bg-card) 0%, transparent 100%)',
-              maskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 0%, transparent 100%)',
-              WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 0%, transparent 100%)',
-            }}
-          />
         </header>
 
 
@@ -421,8 +442,10 @@ export default function DashboardLayout({ children }) {
         {/* Main Content */}
         <main 
           className={cn(
-            "flex-1 overflow-y-auto w-full px-3.5 sm:px-5 md:px-8 pb-[calc(76px+env(safe-area-inset-bottom,0px))] md:pb-8 pt-[72px] md:pt-8 relative z-10 hide-scrollbar md:[scrollbar-width:auto]",
-            isDashboard ? "dashboard-stroke-free" : "non-dashboard-stroke-free"
+            "flex-1 overflow-y-auto w-full px-3.5 sm:px-5 md:px-8 pb-[calc(76px+env(safe-area-inset-bottom,0px))] md:pb-8 md:pt-8 relative z-10 hide-scrollbar md:[scrollbar-width:auto]",
+            isDashboard
+              ? "pt-[calc(94px+env(safe-area-inset-top,0px))] dashboard-stroke-free"
+              : "pt-[calc(70px+env(safe-area-inset-top,0px))] non-dashboard-stroke-free"
           )}
         >
           <div className="w-full max-w-[1800px] mx-auto">

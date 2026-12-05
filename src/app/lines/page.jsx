@@ -129,8 +129,8 @@ export default function ProductionLinesPage() {
   return (
     <div className="space-y-4 sm:space-y-5 -mx-1.5 sm:mx-0">
       {/* Page Header */}
-      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1 sm:px-0">
-        <div>
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-2 px-1 sm:px-0">
+        <div className="text-center md:text-left">
           <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--color-text-main)]">
             Production lines
           </h1>

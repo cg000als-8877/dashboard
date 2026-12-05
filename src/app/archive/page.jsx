@@ -163,7 +163,7 @@ export default function ArchiveDirectoryPage() {
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <header className="px-0.5 sm:px-0">
+      <header className="px-0.5 sm:px-0 text-center md:text-left">
         <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--color-text-main)]">
           Archive
         </h1>
