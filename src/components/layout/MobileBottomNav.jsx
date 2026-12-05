@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -18,6 +18,7 @@ const BAR_HEIGHT = 48;
 const NOTCH_MAX_DEPTH = 26;
 const NOTCH_HALF_WIDTH = 35;
 const ORB_ARC_HEIGHT = 28;
+const INITIAL_ORB_STYLE = { opacity: 0 };
 
 const ACTIVE_ICON_ANIM = {
   home: 'animate-nav-breathe',
@@ -131,7 +132,7 @@ export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, i
   );
 
   const applyFrameToDom = useCallback((cx, depth, orbX, orbOffsetY, orbVisible) => {
-    const w = widthRef.current;
+    const w = Math.max(widthRef.current, 1);
     if (svgRef.current) {
       svgRef.current.setAttribute('viewBox', `0 0 ${w} ${BAR_HEIGHT}`);
     }
@@ -139,26 +140,28 @@ export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, i
       pathRef.current.setAttribute('d', buildBarSvgPath(w, BAR_HEIGHT, cx, depth));
     }
     if (orbRef.current) {
-      orbRef.current.style.transform = `translate3d(${(orbX - 19).toFixed(2)}px, ${orbOffsetY.toFixed(2)}px, 0) scale(${orbVisible ? 1 : 0.4})`;
+      const orbPct = Math.max(0, Math.min(100, (orbX / w) * 100));
+      orbRef.current.style.left = `${orbPct.toFixed(4)}%`;
+      orbRef.current.style.transform = `translate3d(-50%, ${orbOffsetY.toFixed(2)}px, 0) scale(${orbVisible ? 1 : 0.4})`;
       orbRef.current.style.opacity = orbVisible ? '1' : '0';
     }
   }, []);
 
-  // Measure nav width responsively and snap cleanly while idle
-  useEffect(() => {
+  // Measure nav CSS layout width (immune to CSS zoom on <html>) and snap cleanly while idle
+  useLayoutEffect(() => {
     const el = navRef.current;
     if (!el) return;
 
     const updateWidth = () => {
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 0) {
-        widthRef.current = rect.width;
+      const layoutWidth = el.clientWidth || el.getBoundingClientRect().width;
+      if (layoutWidth > 0) {
+        widthRef.current = layoutWidth;
         if (!rafRef.current) {
           if (activeIndex !== -1) {
-            const cx = getColCenterX(activeIndex, rect.width);
+            const cx = getColCenterX(activeIndex, layoutWidth);
             applyFrameToDom(cx, NOTCH_MAX_DEPTH, cx, 0, true);
           } else {
-            applyFrameToDom(-1, 0, rect.width / 2, 16, false);
+            applyFrameToDom(-1, 0, layoutWidth / 2, 16, false);
           }
         }
       }
@@ -167,11 +170,23 @@ export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, i
     updateWidth();
     const ro = new ResizeObserver(updateWidth);
     ro.observe(el);
-    return () => ro.disconnect();
+    window.addEventListener('resize', updateWidth);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', updateWidth);
+    };
   }, [activeIndex, getColCenterX, applyFrameToDom]);
 
   // 480ms requestAnimationFrame choreography when activeIndex changes
   useEffect(() => {
+    const el = navRef.current;
+    if (el) {
+      const layoutWidth = el.clientWidth || el.getBoundingClientRect().width;
+      if (layoutWidth > 0) {
+        widthRef.current = layoutWidth;
+      }
+    }
+
     const fromIdx = prevIndexRef.current;
     const toIdx = activeIndex;
 
@@ -270,6 +285,7 @@ export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, i
 
   const orbItem = orbIconIndex >= 0 ? navItems[orbIconIndex] : null;
   const OrbIcon = orbItem?.icon || null;
+  const isOrbSettledActive = isSettled && activeIndex !== -1 && orbIconIndex === activeIndex;
 
   return (
     <>
@@ -305,19 +321,21 @@ export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, i
           <div
             ref={orbRef}
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 -top-[14px] z-30 w-[38px] h-[38px] rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] flex items-center justify-center shadow-[0_4px_14px_var(--color-primary-glow),0_3px_10px_var(--shadow-color,rgba(0,0,0,0.18))] will-change-transform"
-            style={{
-              opacity: activeIndex !== -1 ? 1 : 0,
-              transform: 'translate3d(0px, 0px, 0)',
-            }}
+            className="pointer-events-none absolute -top-[14px] z-30 w-[38px] h-[38px] text-[var(--color-on-primary)] flex items-center justify-center will-change-transform"
+            style={INITIAL_ORB_STYLE}
           >
+            {/* Subtle liquid-blob morphing shell (separate from orbRef flight transform) */}
+            <span
+              className={cn(
+                'absolute inset-0 rounded-full bg-[var(--color-primary)] shadow-[0_4px_14px_var(--color-primary-glow),0_3px_10px_var(--shadow-color,rgba(0,0,0,0.18))] pointer-events-none',
+                isOrbSettledActive && 'animate-nav-orb-blob'
+              )}
+            />
             {OrbIcon && (
               <span
                 className={cn(
-                  'inline-flex items-center justify-center',
-                  isSettled && activeIndex !== -1 && orbIconIndex === activeIndex && orbItem?.id
-                    ? ACTIVE_ICON_ANIM[orbItem.id]
-                    : ''
+                  'relative z-10 inline-flex items-center justify-center',
+                  isOrbSettledActive && orbItem?.id ? ACTIVE_ICON_ANIM[orbItem.id] : ''
                 )}
               >
                 <OrbIcon

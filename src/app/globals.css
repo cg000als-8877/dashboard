@@ -3279,6 +3279,24 @@ input[type="date"].date-input-centered::-webkit-calendar-picker-indicator {
   }
 }
 
+@keyframes navOrbBlob {
+  0%, 14% {
+    border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%;
+  }
+  28% {
+    border-radius: 41% 59% 53% 47% / 46% 42% 58% 54%;
+  }
+  44%, 52% {
+    border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%;
+  }
+  68% {
+    border-radius: 56% 44% 40% 60% / 57% 45% 55% 43%;
+  }
+  84%, 100% {
+    border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%;
+  }
+}
+
 .animate-nav-breathe {
   animation: navOrbBreathe 2.5s ease-in-out infinite;
   transform-origin: center;
@@ -3299,11 +3317,17 @@ input[type="date"].date-input-centered::-webkit-calendar-picker-indicator {
   transform-origin: center;
 }
 
+.animate-nav-orb-blob {
+  animation: navOrbBlob 5.8s ease-in-out infinite;
+  will-change: border-radius;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-nav-breathe,
   .animate-nav-flip,
   .animate-nav-pulse,
-  .animate-nav-rewind {
+  .animate-nav-rewind,
+  .animate-nav-orb-blob {
     animation: none;
   }
 }
