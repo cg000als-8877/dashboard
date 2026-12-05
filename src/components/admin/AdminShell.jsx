@@ -106,9 +106,13 @@ export function AdminShell({ children }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: loginEmail, password: loginPassword, rememberMe }),
       });
-      const json = await res.json();
+      const rawText = await res.text();
+      let json = null;
+      try {
+        json = rawText ? JSON.parse(rawText) : null;
+      } catch {}
       if (!res.ok || !json?.authenticated) {
-        setLoginError(json?.error || 'Invalid email or password.');
+        setLoginError(json?.error || `Sign in failed (HTTP ${res.status}).`);
         return;
       }
       if (typeof window !== 'undefined') {

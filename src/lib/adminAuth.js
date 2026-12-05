@@ -1,6 +1,5 @@
 import crypto from 'crypto';
 import { cookies } from 'next/headers';
-import { auth } from '@/lib/firebase';
 
 export const ADMIN_SESSION_COOKIE = 'ba_admin_session';
 export const REMEMBER_ME_TTL_SECONDS = 60 * 60 * 24 * 365 * 10; // 10 years (never auto-logs out)
@@ -82,12 +81,9 @@ export async function getAdminSessionFromCookies() {
 }
 
 export async function signInWithFirebasePassword(email, password) {
-  const apiKey = process.env.FIREBASE_WEB_API_KEY;
+  const apiKey = process.env.FIREBASE_WEB_API_KEY || process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
   if (!apiKey) {
-    throw new Error('FIREBASE_WEB_API_KEY is missing in environment configuration.');
-  }
-  if (!auth) {
-    throw new Error('Firebase Admin Auth is not initialized.');
+    throw new Error('FIREBASE_WEB_API_KEY is missing on the server.');
   }
 
   const trimmedEmail = String(email || '').trim().toLowerCase();
@@ -122,14 +118,13 @@ export async function signInWithFirebasePassword(email, password) {
     throw new Error('Invalid email or password.');
   }
 
-  const decoded = await auth.verifyIdToken(data.idToken);
-  const verifiedEmail = (decoded?.email || trimmedEmail).toLowerCase();
+  const verifiedEmail = String(data.email || trimmedEmail).trim().toLowerCase();
   if (!isEmailAllowedAdmin(verifiedEmail)) {
     throw new Error('This account is not authorized for admin access.');
   }
 
   return {
     email: verifiedEmail,
-    uid: decoded.uid,
+    uid: String(data.localId || verifiedEmail),
   };
 }
