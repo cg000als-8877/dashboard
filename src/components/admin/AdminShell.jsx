@@ -1,15 +1,16 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Eye, EyeOff, Check } from 'lucide-react';
+import { Eye, EyeOff, Check, Home, LogOut } from 'lucide-react';
 import { cn } from '@/components/layout/Sidebar';
 import { Card } from '@/components/ui/Card';
 import { WinterSnowCap } from '@/components/ui/WinterSnowCap';
+import { clearKpiClientCache } from '@/utils/useKpiData';
 
 const BACKEND_TABS = [
-  { label: 'Data Entry', href: '/admin' },
+  { label: 'Data entry', href: '/admin' },
   { label: 'Check', href: '/admin/telemetry' },
   { label: 'Summary', href: '/admin/summary' },
 ];
@@ -135,33 +136,6 @@ export function AdminShell({ children }) {
     setAdminEmail('');
   };
 
-  const signOutRef = useRef(handleSignOut);
-  useEffect(() => {
-    signOutRef.current = handleSignOut;
-  });
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
-    const payload = { authenticated, email: adminEmail };
-    window.__baAdminBarState = payload;
-    window.dispatchEvent(new CustomEvent('ba-admin-bar-sync', { detail: payload }));
-    return () => {
-      window.__baAdminBarState = { authenticated: false, email: '' };
-      window.dispatchEvent(
-        new CustomEvent('ba-admin-bar-sync', { detail: { authenticated: false, email: '' } })
-      );
-    };
-  }, [authenticated, adminEmail]);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
-    const onSignOut = () => {
-      signOutRef.current?.();
-    };
-    window.addEventListener('ba-admin-signout', onSignOut);
-    return () => window.removeEventListener('ba-admin-signout', onSignOut);
-  }, []);
-
   if (authLoading) {
     return (
       <div className="min-h-[calc(100dvh-160px)] -mx-2.5 sm:mx-0 flex items-center justify-center py-4">
@@ -279,73 +253,71 @@ export function AdminShell({ children }) {
   }
 
   return (
-    <div className="-mx-2.5 sm:mx-0 pt-0 md:pt-2">
-      {/* Scrollable Top Backend Pills with Curved Connectors */}
-      <div className="flex items-center justify-center pt-1 pb-3 sm:pb-4">
-          <nav className="inline-flex items-center justify-center">
-            {BACKEND_TABS.map((tab, idx) => {
-              const isActive =
-                tab.href === '/admin'
-                  ? pathname === '/admin'
-                  : pathname.startsWith(tab.href);
-              const nextTab = BACKEND_TABS[idx + 1];
-              const isNextActive = nextTab
-                ? nextTab.href === '/admin'
-                  ? pathname === '/admin'
-                  : pathname.startsWith(nextTab.href)
-                : false;
-              const gradId = `tabCurveBridge_${idx}`;
+    <div className="w-full max-w-3xl mx-auto space-y-4 pt-1 md:pt-2">
+      {/* Segmented Workspace Switcher (4px rhythm, sentence case, zero SVG pill blobs) */}
+      <nav
+        aria-label="Admin sections"
+        className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[var(--color-bg-card)] shadow-sm select-none"
+      >
+        {BACKEND_TABS.map((tab, idx) => {
+          const isActive =
+            tab.href === '/admin'
+              ? pathname === '/admin'
+              : pathname.startsWith(tab.href);
 
-              return (
-                <React.Fragment key={tab.href}>
-                  <Link
-                    href={tab.href}
-                    className={cn(
-                      'relative overflow-hidden rounded-full uppercase tracking-wider transition-all duration-200 whitespace-nowrap select-none active:scale-95 inline-flex items-center justify-center leading-none',
-                      isActive
-                        ? 'z-10 h-6 md:h-7 px-3 md:px-4 text-[9.5px] sm:text-[10.5px] font-extrabold bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-md'
-                        : 'h-[22px] md:h-6 px-2.5 md:px-3.5 text-[9px] sm:text-[10px] font-bold bg-[var(--color-bg-card)]/95 hover:bg-[var(--color-bg-card-hover)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] shadow-sm'
-                    )}
-                  >
-                    <WinterSnowCap size="tab" seed={`backend-tab-${tab.href}`} variant={idx % 5} />
-                    {tab.label}
-                  </Link>
-
-                  {nextTab && (
-                    <svg
-                      viewBox="0 0 28 24"
-                      aria-hidden="true"
-                      className="w-5 h-3 md:w-6 md:h-3.5 -mx-1.5 shrink-0 pointer-events-none select-none"
-                    >
-                      <defs>
-                        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
-                          <stop
-                            offset="0%"
-                            stopColor={isActive ? 'var(--color-primary)' : 'var(--color-bg-card)'}
-                          />
-                          <stop
-                            offset="100%"
-                            stopColor={
-                              isNextActive ? 'var(--color-primary)' : 'var(--color-bg-card)'
-                            }
-                          />
-                        </linearGradient>
-                      </defs>
-                      <path
-                        d="M 0,5 C 9,11 19,11 28,5 L 28,19 C 19,13 9,13 0,19 Z"
-                        fill={`url(#${gradId})`}
-                      />
-                    </svg>
-                  )}
-                </React.Fragment>
-              );
-            })}
-          </nav>
-        </div>
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              className={cn(
+                'relative overflow-hidden h-8 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center whitespace-nowrap transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                isActive
+                  ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-xs'
+                  : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface)]'
+              )}
+            >
+              <WinterSnowCap size="tab" seed={`backend-tab-${tab.href}`} variant={idx % 5} />
+              {tab.label}
+            </Link>
+          );
+        })}
+      </nav>
 
       {typeof children === 'function'
         ? children({ onUnauthorized: () => setAuthenticated(false) })
         : children}
+
+      {/* Compact Admin Session Footer Card (Mobile & Desktop) */}
+      <footer className="relative overflow-hidden rounded-2xl bg-[var(--color-bg-card)] px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <WinterSnowCap seed="admin-footer-card" />
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--color-surface)] text-[var(--color-text-main)] shrink-0">
+            Admin
+          </span>
+          <span className="text-xs text-[var(--color-text-secondary)] truncate min-w-0">
+            {adminEmail}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <Link
+            href="/"
+            onClick={() => clearKpiClientCache()}
+            className="h-8 px-3 rounded-lg bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] text-xs font-medium text-[var(--color-text-main)] inline-flex items-center gap-1.5 transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          >
+            <Home size={16} strokeWidth={1.5} className="text-[var(--color-text-secondary)]" />
+            <span>Dashboard</span>
+          </Link>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="h-8 px-3 rounded-lg bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] text-xs font-medium text-[var(--color-danger-text)] inline-flex items-center gap-1.5 transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
+          >
+            <LogOut size={16} strokeWidth={1.5} />
+            <span>Sign out</span>
+          </button>
+        </div>
+      </footer>
     </div>
   );
 }

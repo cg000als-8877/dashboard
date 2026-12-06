@@ -95,7 +95,7 @@ function AdminInputContent({ onUnauthorized }) {
   const dateInputRef = useRef(null);
   const formattedDateLabel = useMemo(() => {
     try {
-      return format(parseISO(selectedDate), 'dd MMM yyyy').toUpperCase();
+      return format(parseISO(selectedDate), 'dd MMM yyyy');
     } catch {
       return selectedDate;
     }
@@ -260,18 +260,28 @@ function AdminInputContent({ onUnauthorized }) {
       clearKpiClientCache();
       setSaveMessage({
         type: 'success',
-        text: `Submitted LINE ${activeLineTab} for ${format(parseISO(selectedDate), 'MMMM do, yyyy')}.`,
+        text: `Saved Line ${activeLineTab} for ${format(parseISO(selectedDate), 'dd MMM yyyy')}`,
       });
     } catch (err) {
-      setSaveMessage({ type: 'error', text: err.message || 'Submit failed.' });
+      setSaveMessage({ type: 'error', text: err.message || 'Submit failed' });
     } finally {
       setSaving(false);
     }
   };
 
+  const statusLabel = isDateSavedActive
+    ? 'Saved'
+    : isDateHoliday
+      ? 'Holiday'
+      : 'New entry';
+  const statusToneClass = isDateSavedActive
+    ? 'bg-[var(--color-success)]/14 text-[var(--color-success-text)]'
+    : isDateHoliday
+      ? 'bg-amber-500/14 text-amber-500'
+      : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)]';
+
   return (
-    <div className="space-y-3">
-      {/* Unified Input Card: Date Row + Line Tabs + Line Inputs + Slim Pill SUBMIT */}
+    <div className="space-y-4">
       <LineInputBox
         lineId={activeLineTab}
         draft={lineDrafts[activeLineTab]}
@@ -280,66 +290,68 @@ function AdminInputContent({ onUnauthorized }) {
         inheritedFields={inheritedFields[activeLineTab]}
         wrapInputsCard={true}
         topHeaderSlot={
-          <div className="space-y-3">
-            {/* Date Row with Floating NEW / SAVED Badge */}
-            <div className="space-y-2 pt-1.5">
-              <div className="flex items-center gap-1.5 min-w-0">
+          <div className="space-y-4">
+            {/* Header & Status (Calm title + status badge, zero overlapping stickers) */}
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h1 className="text-lg sm:text-xl font-medium tracking-tight text-[var(--color-text-main)]">
+                  Daily input
+                </h1>
+                <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
+                  Line output and costing ledger
+                </p>
+              </div>
+              <span className={cn('px-2.5 py-1 rounded-lg text-xs font-medium shrink-0', statusToneClass)}>
+                {statusLabel}
+              </span>
+            </div>
+
+            {/* Date Selector Row (4px scale, h-10 touch targets) */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 min-w-0">
                 <button
                   type="button"
                   onClick={() => handleStepDate(-1)}
                   aria-label="Previous day"
-                  className="w-8 h-9 shrink-0 rounded-xl hover:bg-[var(--color-surface)] flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] transition-colors cursor-pointer"
+                  className="w-10 h-10 shrink-0 rounded-xl bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] transition-colors duration-150 cursor-pointer"
                 >
-                  <ChevronLeft size={16} />
+                  <ChevronLeft size={16} strokeWidth={1.5} />
                 </button>
 
-                <div className="relative flex-1 min-w-0">
-                  <span
-                    className={cn(
-                      'absolute -top-2 left-2.5 px-1.5 py-0.5 rounded-md text-[8px] font-semibold uppercase tracking-wide pointer-events-none z-10 leading-none',
-                      isDateSavedActive
-                        ? 'bg-emerald-500 text-white'
-                        : isDateHoliday
-                          ? 'bg-amber-500 text-slate-950'
-                          : 'bg-red-500 text-white'
-                    )}
-                  >
-                    {isDateSavedActive ? 'SAVED' : isDateHoliday ? 'HOLIDAY' : 'NEW'}
+                <div
+                  onClick={() => {
+                    try {
+                      dateInputRef.current?.showPicker?.();
+                    } catch {}
+                  }}
+                  className="flex-1 min-w-0 h-10 px-4 rounded-xl bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] flex items-center justify-center relative cursor-pointer transition-colors duration-150"
+                >
+                  <span className="text-sm font-medium text-center text-[var(--color-text-main)] tabular-nums pointer-events-none select-none">
+                    {formattedDateLabel}
                   </span>
-                  <div
-                    onClick={() => {
-                      try {
-                        dateInputRef.current?.showPicker?.();
-                      } catch {}
-                    }}
-                    className="w-full min-w-0 h-9 px-3 rounded-xl bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] flex items-center justify-center relative cursor-pointer transition-colors"
-                  >
-                    <span className="text-xs sm:text-sm font-semibold text-center text-[var(--color-text-main)] tabular-nums tracking-wide pointer-events-none select-none">
-                      {formattedDateLabel}
-                    </span>
-                    <input
-                      ref={dateInputRef}
-                      type="date"
-                      aria-label="Production Date"
-                      value={selectedDate}
-                      onChange={(e) => e.target.value && selectDateAndLoad(e.target.value)}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-[1]"
-                    />
-                    <Calendar
-                      size={14}
-                      aria-hidden="true"
-                      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-text-secondary)]"
-                    />
-                  </div>
+                  <input
+                    ref={dateInputRef}
+                    type="date"
+                    aria-label="Production date"
+                    value={selectedDate}
+                    onChange={(e) => e.target.value && selectDateAndLoad(e.target.value)}
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-[1]"
+                  />
+                  <Calendar
+                    size={16}
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]"
+                  />
                 </div>
 
                 <button
                   type="button"
                   onClick={() => handleStepDate(1)}
                   aria-label="Next day"
-                  className="w-8 h-9 shrink-0 rounded-xl hover:bg-[var(--color-surface)] flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] transition-colors cursor-pointer"
+                  className="w-10 h-10 shrink-0 rounded-xl bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] transition-colors duration-150 cursor-pointer"
                 >
-                  <ChevronRight size={16} />
+                  <ChevronRight size={16} strokeWidth={1.5} />
                 </button>
               </div>
 
@@ -356,7 +368,7 @@ function AdminInputContent({ onUnauthorized }) {
                   {saveMessage.type === 'success' && (
                     <Link
                       href="/admin/summary"
-                      className="underline font-semibold text-xs shrink-0"
+                      className="underline font-medium text-xs shrink-0"
                     >
                       Summary
                     </Link>
@@ -365,8 +377,8 @@ function AdminInputContent({ onUnauthorized }) {
               )}
             </div>
 
-            {/* 4 Side-by-Side Line Pills */}
-            <div className="grid grid-cols-4 gap-1.5">
+            {/* 4 Side-by-Side Line Tabs */}
+            <div className="grid grid-cols-4 gap-2">
               {LINE_IDS.map((id, idx) => {
                 const isSelected = activeLineTab === id;
                 return (
@@ -375,14 +387,14 @@ function AdminInputContent({ onUnauthorized }) {
                     type="button"
                     onClick={() => setActiveLineTab(id)}
                     className={cn(
-                      'relative overflow-hidden h-9 px-1.5 rounded-xl flex items-center justify-center transition-colors cursor-pointer min-w-0',
+                      'relative overflow-hidden h-9 px-2 rounded-lg flex items-center justify-center transition-colors duration-150 cursor-pointer min-w-0',
                       isSelected
-                        ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-sm'
+                        ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-xs'
                         : 'bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]'
                     )}
                   >
                     <WinterSnowCap size="tab" seed={`entry-line-${id}`} variant={idx % 5} />
-                    <span className="text-xs font-semibold whitespace-nowrap">
+                    <span className="text-xs font-medium whitespace-nowrap">
                       Line {id}
                     </span>
                   </button>
@@ -392,14 +404,14 @@ function AdminInputContent({ onUnauthorized }) {
           </div>
         }
         actionSlot={
-          <div className="flex justify-center pt-1">
+          <div className="flex justify-end pt-1">
             <button
               type="button"
               onClick={handleSubmitActiveLine}
               disabled={saving}
-              className="h-9 px-6 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] font-semibold text-xs inline-flex items-center justify-center transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer shadow-sm"
+              className="w-full sm:w-auto h-10 px-6 rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] font-medium text-sm inline-flex items-center justify-center transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-90 active:scale-[0.98] disabled:opacity-60 cursor-pointer shadow-xs"
             >
-              {saving ? 'Saving...' : 'Submit'}
+              {saving ? 'Saving...' : 'Submit entry'}
             </button>
           </div>
         }

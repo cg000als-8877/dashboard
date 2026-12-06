@@ -9,11 +9,11 @@ import { cn } from './Sidebar';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
-import { Home, LayoutDashboard, Factory, BarChart3, Ship, History, Palette, Sun, Moon, GitCompare, Globe, ExternalLink, Check, Sparkles, Minus, Plus, ChevronDown, LogOut } from 'lucide-react';
+import { Home, LayoutDashboard, Factory, BarChart3, Ship, History, Palette, Sun, Moon, GitCompare, Globe, ExternalLink, Check, Sparkles, Minus, Plus, ChevronDown } from 'lucide-react';
 import { useMonth } from '@/components/providers/MonthProvider';
 import { useTheme } from '@/components/ThemeProvider';
 import { useZoom } from '@/components/providers/ZoomProvider';
-import { useKpiData, clearKpiClientCache } from '@/utils/useKpiData';
+import { useKpiData } from '@/utils/useKpiData';
 import { MobileHourlyTicker } from '@/components/dashboard/MobileHourlyTicker';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import { BrandLogo } from '@/components/ui/BrandLogo';
@@ -49,28 +49,8 @@ export default function DashboardLayout({ children }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isBurgerOpen, setIsBurgerOpen] = useState(false);
   const [mobileThemeTab, setMobileThemeTab] = useState('palette'); // 'palette' | 'background'
-  const [adminBar, setAdminBar] = useState({ authenticated: false, email: '' });
   const { isBarsHidden, hideBars, showVisual, toggleVisual } = useIdle();
   const isHidden = isBarsHidden && !isMobileMenuOpen && !isBurgerOpen;
-  const isAdminRoute = pathname.startsWith('/admin');
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
-    const handleSync = (e) => {
-      if (e?.detail) setAdminBar(e.detail);
-    };
-    window.addEventListener('ba-admin-bar-sync', handleSync);
-    let syncTimer = null;
-    if (window.__baAdminBarState) {
-      syncTimer = setTimeout(() => {
-        if (window.__baAdminBarState) setAdminBar(window.__baAdminBarState);
-      }, 0);
-    }
-    return () => {
-      if (syncTimer) clearTimeout(syncTimer);
-      window.removeEventListener('ba-admin-bar-sync', handleSync);
-    };
-  }, []);
 
   let datePart = null;
   if (dailyTrends && dailyTrends.length > 0) {
@@ -345,40 +325,6 @@ export default function DashboardLayout({ children }) {
                 />
               </button>
             )}
-
-            {/* Attached Full-Width Admin Strip on /admin* Pages (Same Top Bar Surface, Zero Red Blobs) */}
-            {isAdminRoute && adminBar.authenticated && (
-              <div className="w-full px-3.5 pb-2 pt-0.5 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="px-1.5 py-[2px] rounded text-[7px] font-black uppercase tracking-widest leading-none shrink-0 bg-[var(--color-primary)] text-[var(--color-on-primary)]">
-                    ADMIN
-                  </span>
-                  <span className="text-[11px] font-medium text-[var(--color-text-secondary)] truncate min-w-0">
-                    {adminBar.email}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <Link
-                    href="/"
-                    onClick={() => clearKpiClientCache()}
-                    aria-label="Live Home"
-                    title="Live Home"
-                    className="w-7 h-7 rounded-lg bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] text-[var(--color-text-main)] inline-flex items-center justify-center transition-colors"
-                  >
-                    <Home size={14} strokeWidth={1.9} />
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => window.dispatchEvent(new CustomEvent('ba-admin-signout'))}
-                    aria-label="Sign out"
-                    title="Sign out"
-                    className="w-7 h-7 rounded-lg bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] text-[var(--color-danger-text)] inline-flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <LogOut size={14} strokeWidth={1.9} />
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
         </header>
 
@@ -514,9 +460,7 @@ export default function DashboardLayout({ children }) {
             "flex-1 overflow-y-auto w-full px-3.5 sm:px-5 md:px-8 pb-[calc(76px+env(safe-area-inset-bottom,0px))] md:pb-8 md:pt-8 relative z-10 hide-scrollbar md:[scrollbar-width:auto]",
             isDashboard
               ? "pt-[calc(78px+env(safe-area-inset-top,0px))] dashboard-stroke-free"
-              : isAdminRoute && adminBar.authenticated
-                ? "pt-[calc(98px+env(safe-area-inset-top,0px))] non-dashboard-stroke-free"
-                : "pt-[calc(62px+env(safe-area-inset-top,0px))] non-dashboard-stroke-free"
+              : "pt-[calc(64px+env(safe-area-inset-top,0px))] non-dashboard-stroke-free"
           )}
         >
           <div className="w-full max-w-[1800px] mx-auto">
