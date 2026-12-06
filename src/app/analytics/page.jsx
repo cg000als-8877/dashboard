@@ -12,6 +12,7 @@ import { MonthComparisonChart } from '@/components/dashboard/MonthComparisonChar
 import { SystemIntelligenceCards } from '@/components/dashboard/SystemIntelligenceCards';
 import { AnalyticsSkeleton } from '@/components/ui/Skeletons';
 import { cn } from '@/components/layout/Sidebar';
+import { WinterSnowCap } from '@/components/ui/WinterSnowCap';
 
 export default function Analytics() {
   const [activeTab, setActiveTab] = useState('analytics');
@@ -60,12 +61,13 @@ export default function Analytics() {
             type="button"
             onClick={() => setActiveTab('analytics')}
             className={cn(
-              'py-1.5 px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer outline-none text-center whitespace-nowrap',
+              'relative overflow-hidden py-1.5 px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer outline-none text-center whitespace-nowrap',
               activeTab === 'analytics'
                 ? 'bg-[var(--color-primary)] text-[var(--color-on-primary,white)] shadow-xs'
                 : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface)]'
             )}
           >
+            <WinterSnowCap size="tab" seed="analytics-tab-charts" variant={0} />
             Analytics
           </button>
 
@@ -73,12 +75,13 @@ export default function Analytics() {
             type="button"
             onClick={() => setActiveTab('intelligence')}
             className={cn(
-              'py-1.5 px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer outline-none text-center whitespace-nowrap',
+              'relative overflow-hidden py-1.5 px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer outline-none text-center whitespace-nowrap',
               activeTab === 'intelligence'
                 ? 'bg-[var(--color-primary)] text-[var(--color-on-primary,white)] shadow-xs'
                 : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface)]'
             )}
           >
+            <WinterSnowCap size="tab" seed="analytics-tab-insights" variant={3} />
             Insights
           </button>
         </div>

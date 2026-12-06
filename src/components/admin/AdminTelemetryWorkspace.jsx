@@ -10,6 +10,7 @@ import { clearKpiClientCache } from '@/utils/useKpiData';
 import { LINE_IDS, computeLineRecord } from '@/lib/lineFormula';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { LineInputBox } from '@/components/admin/LineInputBox';
+import { WinterSnowCap } from '@/components/ui/WinterSnowCap';
 import {
   createBlankLineDraft,
   recordToDraft,
@@ -203,7 +204,7 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
     <div className="space-y-3 sm:space-y-4">
       {/* 4 Side-by-Side Line Pills */}
       <div className="grid grid-cols-4 gap-1.5">
-        {LINE_IDS.map((id) => {
+        {LINE_IDS.map((id, idx) => {
           const isSelected = activeLineId === id;
           return (
             <button
@@ -211,12 +212,13 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
               type="button"
               onClick={() => setActiveLineId(id)}
               className={cn(
-                'h-9 px-1.5 rounded-xl flex items-center justify-center transition-colors cursor-pointer min-w-0',
+                'relative overflow-hidden h-9 px-1.5 rounded-xl flex items-center justify-center transition-colors cursor-pointer min-w-0',
                 isSelected
                   ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-sm'
                   : 'bg-[var(--color-bg-card)]/90 hover:bg-[var(--color-bg-card-hover)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]'
               )}
             >
+              <WinterSnowCap size="tab" seed={`telemetry-line-${id}`} variant={idx % 5} />
               <span className="text-xs font-semibold whitespace-nowrap">Line {id}</span>
             </button>
           );
@@ -238,12 +240,13 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
         <>
           {/* Unified Theme-Tinted Line Summary Card (Distinct from day cards below) */}
           <div
-            className="rounded-2xl p-4 shadow-sm space-y-3"
+            className="relative overflow-hidden rounded-2xl p-4 shadow-sm space-y-3"
             style={{
               backgroundColor:
                 'color-mix(in srgb, var(--color-primary) 13%, var(--color-bg-card))',
             }}
           >
+            <WinterSnowCap seed={`telemetry-summary-${activeLineId}`} />
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div className="flex items-baseline gap-2 min-w-0">
                 <span className="text-sm font-semibold text-[var(--color-text-main)]">
@@ -343,8 +346,9 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
                         openEditModal(row);
                       }
                     }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-emerald-500/[0.08] flex items-center justify-between text-left cursor-pointer transition-colors"
+                    className="relative overflow-hidden w-full px-3.5 py-2.5 rounded-xl bg-emerald-500/[0.08] flex items-center justify-between text-left cursor-pointer transition-colors"
                   >
+                    <WinterSnowCap seed={`telemetry-hol-${activeLineId}-${row.date}`} />
                     <span className="text-xs font-medium text-[var(--color-text-main)]">
                       {prettyDate}
                     </span>
@@ -391,8 +395,9 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
                       openEditModal(row);
                     }
                   }}
-                  className="group w-full text-left bg-[var(--color-bg-card)] hover:bg-[var(--color-bg-card-hover)] rounded-2xl p-3.5 shadow-sm transition-colors cursor-pointer space-y-2.5"
+                  className="group relative overflow-hidden w-full text-left bg-[var(--color-bg-card)] hover:bg-[var(--color-bg-card-hover)] rounded-2xl p-3.5 shadow-sm transition-colors cursor-pointer space-y-2.5"
                 >
+                  <WinterSnowCap seed={`telemetry-row-${row.date}`} />
                   {/* Header: Date, Net Profit/Loss, Edit & Delete */}
                   <div className="flex items-center justify-between gap-2">
                     <span className="px-2 py-0.5 rounded-md bg-[var(--color-surface)] text-xs font-medium text-[var(--color-primary)] whitespace-nowrap">
@@ -493,7 +498,8 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
           </div>
 
           {/* Desktop Table View */}
-          <div className="hidden md:block rounded-2xl bg-[var(--color-bg-card)] overflow-hidden shadow-sm">
+          <div className="hidden md:block relative rounded-2xl bg-[var(--color-bg-card)] overflow-hidden shadow-sm">
+            <WinterSnowCap seed={`telemetry-table-${activeLineId}`} />
             <div className="flex items-center justify-between px-4 py-3">
               <p className="text-xs font-medium text-[var(--color-text-muted)]">
                 Click any row to edit Line {activeLineId}

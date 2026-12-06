@@ -1884,193 +1884,132 @@ html[data-theme="lime-ivory"][data-mode="light"] {
 }
 
 /* ═══════════════════════════════════════════
-   ABSTRACT — Monochromatic Void with Semantic Metric Cards
-   - Backgrounds, typography, and borders are pure minimalist monochrome
-   - Metric cards: Loss is Red, Profit is Green, Neutral is Blue
-   - Dimmed off-white (#ECEEF2) for comfortable, strain-free viewing
-   - Dark:  #0A0A0A bg — deep obsidian
-   - Light: #F0F0F0 bg — crisp paper
+   WINTER FROST — Sky Blue Daylight × Arctic Midnight Frost
+   Seasonal Sky Blue Day & Arctic Frost Night theme with falling snow & card snowdrifts
 ═══════════════════════════════════════════ */
-
-/* Shared base tokens */
-html[data-theme="abstract"] {
-  /* CTA Action Buttons (Optimized Contrast for Day & Night Modes) */
-  --color-cta-daily-bg: #F4F4F5;
-  --color-cta-daily-text: #09090B;
-  --color-cta-daily-glow: rgba(255, 255, 255, 0.25);
-  --color-cta-wa-bg: #27272A;
-  --color-cta-wa-text: #F4F4F5;
-  --color-cta-wa-glow: rgba(0, 0, 0, 0.35);
-  --color-on-primary: #09090B;
-  --color-on-secondary: #F4F4F5;
-  /* SUCCESS / Profit → Emerald Green */
+html[data-theme="winter"] {
+  --color-cta-daily-bg: #38BDF8;
+  --color-cta-daily-text: #061121;
+  --color-cta-daily-glow: rgba(56, 189, 248, 0.28);
+  --color-cta-wa-bg: #0EA5E9;
+  --color-cta-wa-text: #FFFFFF;
+  --color-cta-wa-glow: rgba(14, 165, 233, 0.25);
+  --color-on-primary: #061121;
+  --color-on-secondary: #061121;
+  --color-primary: #38BDF8;
+  --color-primary-bright: #7DD3FC;
+  --color-primary-soft: #0C2540;
+  --color-primary-glow: rgba(56, 189, 248, 0.18);
+  --color-primary-glow-hover: rgba(56, 189, 248, 0.30);
+  --color-secondary: #67E8F9;
+  --color-secondary-bright: #A5F3FC;
+  --color-secondary-soft: #083344;
   --color-success: #34D399;
   --color-success-text: #34D399;
-  --color-success-glow: rgba(52, 211, 153, 0.20);
-  --color-on-success: #0A0A0A;
-
-  /* DANGER / Loss → Coral Red */
-  --color-danger: #EF4444;
+  --color-success-glow: rgba(52, 211, 153, 0.16);
+  --color-on-success: #061121;
+  --color-danger: #F87171;
   --color-danger-text: #FCA5A5;
-  --color-danger-glow: rgba(239, 68, 68, 0.25);
-  --color-on-danger: #0B0F19;
-
-  /* WARNING → Mid Grey */
-  --color-warning: #909090;
-  --color-warning-text: #B0B0B0;
-  --color-warning-glow: rgba(144, 144, 144, 0.15);
-
-  /* INFO / Neutral → Sky Blue */
-  --color-info: #60A5FA;
-}
-
-html[data-theme="abstract"][data-mode="dark"] {
-  /* CTA Action Buttons (Optimized Contrast for Day & Night Modes) */
-  --color-cta-daily-bg: #F4F4F5;
-  --color-cta-daily-text: #09090B;
-  --color-cta-daily-glow: rgba(255, 255, 255, 0.25);
-  --color-cta-wa-bg: #27272A;
-  --color-cta-wa-text: #F4F4F5;
-  --color-cta-wa-glow: rgba(0, 0, 0, 0.35);
-  --color-on-primary: #09090B;
-  --color-on-secondary: #09090B;
-  /* Surfaces */
-  --color-bg-main: #0A0A0A;
-  --color-bg-card: #111111;
-  --color-bg-card-hover: #1A1A1A;
-  --color-bg-elevated: #202020;
-
-  --color-surface: rgba(255, 255, 255, 0.04);
-  --color-surface-hover: rgba(255, 255, 255, 0.08);
-
-  --color-border: rgba(255, 255, 255, 0.07);
-  --color-border-strong: rgba(255, 255, 255, 0.14);
-
-  /* Text — comfortable off-white */
-  --color-text-main: #ECEEF2;
-  --color-text-secondary: #B4B9C2;
-  --color-text-muted: #7E8490;
-  --color-text-subtle: #505050;
-
-  /* Primary — off-white outside cards */
-  --color-primary: #ECEEF2;
-  --color-on-primary: #0A0A0A;
-  --color-primary-bright: #DCE0E6;
-  --color-primary-soft: #1C1C1C;
-  --color-primary-glow: rgba(236, 238, 242, 0.08);
-  --color-primary-glow-hover: rgba(236, 238, 242, 0.14);
-
-  /* Secondary — mid grey */
-  --color-secondary: #888888;
-  --color-secondary-bright: #B0B0B0;
-  --color-secondary-soft: #1A1A1A;
-
-  /* Success → Profit Green */
-  --color-success: #34D399;
-  --color-success-text: #34D399;
-  --color-success-glow: rgba(52, 211, 153, 0.20);
-
-  /* Danger → Loss Red */
-  --color-danger: #EF4444;
-  --color-danger-text: #FCA5A5;
-  --color-danger-glow: rgba(239, 68, 68, 0.25);
-
-  --color-warning: #787878;
-  --color-warning-text: #A0A0A0;
-  --color-info: #60A5FA;
-
-  /* Highlight ramp */
-  --color-highlight-1: #ECEEF2;
-  --color-highlight-2: #D4D4D4;
-  --color-highlight-3: #A8A8A8;
-  --color-highlight-4: #707070;
-  --color-highlight-5: #3C3C3C;
-
-  --shadow-color: rgba(0, 0, 0, 0.80);
-  --color-on-success: #0A0A0A;
-  --color-on-danger: #0B0F19;
-}
-
-/* Metric Cards in Abstract Theme: Neutral values and comparison tags use blue */
-html[data-theme="abstract"] .group\/metric,
-html[data-theme="abstract"] [data-metric-title] {
-  --color-primary: #60A5FA;
-  --color-primary-glow: rgba(96, 165, 250, 0.20);
-  --color-on-primary: #0B0F19;
-}
-
-html[data-theme="abstract"][data-mode="light"] {
-  /* CTA Action Buttons (Optimized Contrast for Day & Night Modes) */
-  --color-cta-daily-bg: #18181B;
-  --color-cta-daily-text: #FFFFFF;
-  --color-cta-daily-glow: rgba(24, 24, 27, 0.25);
-  --color-cta-wa-bg: #E4E4E7;
-  --color-cta-wa-text: #18181B;
-  --color-cta-wa-glow: rgba(0, 0, 0, 0.08);
-  --color-on-primary: #FFFFFF;
-  --color-on-secondary: #FFFFFF;
-  /* Surfaces */
-  --color-bg-main: #F0F0F0;
-  --color-bg-card: #FFFFFF;
-  --color-bg-card-hover: #EBEBEB;
-  --color-bg-elevated: #FAFAFA;
-
-  --color-surface: rgba(0, 0, 0, 0.04);
-  --color-surface-hover: rgba(0, 0, 0, 0.08);
-
-  --color-border: rgba(0, 0, 0, 0.10);
-  --color-border-strong: rgba(0, 0, 0, 0.22);
-
-  /* Text */
-  --color-text-main: #0F172A;
-  --color-text-secondary: #1E293B;
-  --color-text-muted: #3C3C3C;
-  --color-text-subtle: #666666;
-
-  /* Primary — pure dark charcoal */
-  --color-primary: #18181B;
-  --color-on-primary: #FFFFFF;
-  --color-primary-bright: #27272A;
-  --color-primary-soft: #EBEBEB;
-  --color-primary-glow: rgba(0, 0, 0, 0.08);
-  --color-primary-glow-hover: rgba(0, 0, 0, 0.15);
-
-  /* Secondary — charcoal */
-  --color-secondary: #444444;
-  --color-secondary-bright: #222222;
-  --color-secondary-soft: #F0F0F0;
-
-  /* Success → green */
-  --color-success: #047857;
-  --color-on-success: #FFFFFF;
-  --color-success-text: #047857;
-  --color-success-glow: rgba(5, 150, 105, 0.12);
-
-  /* Danger → red */
-  --color-danger: #DC2626;
+  --color-danger-glow: rgba(248, 113, 113, 0.16);
   --color-on-danger: #FFFFFF;
-  --color-danger-text: #B91C1C;
-  --color-danger-glow: rgba(220, 38, 38, 0.18);
+  --color-warning: #FBBF24;
+  --color-warning-text: #FBBF24;
+  --color-warning-glow: rgba(251, 191, 36, 0.16);
+  --color-info: #38BDF8;
+  --color-recovered-liquid: #38BDF8;
+}
 
+html[data-theme="winter"][data-mode="dark"] {
+  --color-cta-daily-bg: #38BDF8;
+  --color-cta-daily-text: #061121;
+  --color-cta-daily-glow: rgba(56, 189, 248, 0.28);
+  --color-cta-wa-bg: #0EA5E9;
+  --color-cta-wa-text: #FFFFFF;
+  --color-cta-wa-glow: rgba(14, 165, 233, 0.25);
+  --color-bg-main: #060E1C;
+  --color-bg-card: #0F1C2E;
+  --color-bg-card-hover: #15253C;
+  --color-bg-elevated: #1A2D47;
+  --color-surface: rgba(125, 211, 252, 0.06);
+  --color-surface-hover: rgba(125, 211, 252, 0.11);
+  --color-border: rgba(186, 230, 253, 0.10);
+  --color-border-strong: rgba(56, 189, 248, 0.25);
+  --color-text-main: #F0F7FF;
+  --color-text-secondary: #A8C5E2;
+  --color-text-muted: #6E8EAE;
+  --color-text-subtle: #496889;
+  --color-primary: #38BDF8;
+  --color-on-primary: #061121;
+  --color-primary-bright: #7DD3FC;
+  --color-primary-soft: #0C2540;
+  --color-primary-glow: rgba(56, 189, 248, 0.18);
+  --color-primary-glow-hover: rgba(56, 189, 248, 0.30);
+  --color-secondary: #67E8F9;
+  --color-on-secondary: #061121;
+  --color-recovered-liquid: #38BDF8;
+  --shadow-color: rgba(2, 8, 20, 0.55);
+  color-scheme: dark;
+}
+
+html[data-theme="winter"][data-mode="light"] {
+  --color-cta-daily-bg: #0284C7;
+  --color-cta-daily-text: #FFFFFF;
+  --color-cta-daily-glow: rgba(2, 132, 199, 0.25);
+  --color-cta-wa-bg: #0D9488;
+  --color-cta-wa-text: #FFFFFF;
+  --color-cta-wa-glow: rgba(13, 148, 136, 0.22);
+  --color-bg-main: #DFEFFD;
+  --color-bg-card: #FFFFFF;
+  --color-bg-card-hover: #F4FAFF;
+  --color-bg-elevated: #FFFFFF;
+  --color-surface: rgba(2, 132, 199, 0.06);
+  --color-surface-hover: rgba(2, 132, 199, 0.11);
+  --color-border: rgba(2, 132, 199, 0.14);
+  --color-border-strong: rgba(2, 132, 199, 0.26);
+  --color-text-main: #0B1E33;
+  --color-text-secondary: #1E3A5F;
+  --color-text-muted: #476685;
+  --color-text-subtle: #6A89A7;
+  --color-primary: #0284C7;
+  --color-on-primary: #FFFFFF;
+  --color-primary-bright: #0369A1;
+  --color-primary-soft: #E0F2FE;
+  --color-primary-glow: rgba(2, 132, 199, 0.16);
+  --color-primary-glow-hover: rgba(2, 132, 199, 0.28);
+  --color-secondary: #0D9488;
+  --color-on-secondary: #FFFFFF;
+  --color-success: #059669;
+  --color-success-text: #047857;
+  --color-success-glow: rgba(5, 150, 105, 0.14);
+  --color-on-success: #FFFFFF;
+  --color-danger: #DC2626;
+  --color-danger-text: #B91C1C;
+  --color-danger-glow: rgba(220, 38, 38, 0.14);
+  --color-on-danger: #FFFFFF;
   --color-warning: #D97706;
   --color-warning-text: #B45309;
-  --color-info: #2563EB;
-
-  /* Highlight ramp */
-  --color-highlight-1: #18181B;
-  --color-highlight-2: #333333;
-  --color-highlight-3: #666666;
-  --color-highlight-4: #999999;
-  --color-highlight-5: #CCCCCC;
-
-  --shadow-color: rgba(0, 0, 0, 0.10);
+  --color-warning-glow: rgba(217, 119, 6, 0.14);
+  --color-info: #0284C7;
+  --color-recovered-liquid: #0EA5E9;
+  --shadow-color: rgba(7, 45, 86, 0.11);
+  color-scheme: light;
 }
 
-html[data-theme="abstract"][data-mode="light"] .group\/metric,
-html[data-theme="abstract"][data-mode="light"] [data-metric-title] {
-  --color-primary: #2563EB;
-  --color-primary-glow: rgba(37, 99, 235, 0.15);
-  --color-on-primary: #FFFFFF;
+/* Winter Card Top Gathered Snow Caps */
+.winter-snow-only {
+  display: none;
+}
+
+html[data-theme="winter"][data-snow="on"] .winter-snow-only {
+  display: block;
+}
+
+html[data-theme="winter"][data-mode="dark"][data-snow="on"] .winter-snow-drift {
+  filter: drop-shadow(0 1px 4px rgba(186, 230, 253, 0.35));
+}
+
+html[data-theme="winter"][data-mode="light"][data-snow="on"] .winter-snow-drift {
+  filter: drop-shadow(0 1.5px 2px rgba(2, 132, 199, 0.22));
 }
 
 /* APPEARANCE MODES */

@@ -3,10 +3,221 @@
 import { useEffect, useRef, memo } from 'react';
 import { useTheme } from '@/components/ThemeProvider';
 
+function sampleWinterX(width, clusterCenter, spread) {
+  // 52% evenly across sky, 48% concentrated around drifting winter gust bands
+  if (Math.random() < 0.52) return Math.random() * width;
+  const tri = Math.random() + Math.random() - 1;
+  return (clusterCenter + tri * spread + width) % width;
+}
+
+function drawBackCrystal(ctx, x, y, r, angle, alpha, rgb) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(2)})`;
+  ctx.lineWidth = Math.max(0.6, r * 0.24);
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i += 1) {
+    ctx.rotate(Math.PI / 3);
+    ctx.beginPath();
+    ctx.moveTo(-r, 0);
+    ctx.lineTo(r, 0);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function WinterSnowCanvas({ isDark }) {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return undefined;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const resize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+
+    // Mix of particle types & sizes for natural uneven flurries (not uniform dots)
+    const flakeCount = width < 768 ? 68 : 112;
+    let clusterCenter = width * (0.2 + Math.random() * 0.6);
+
+    const flakes = Array.from({ length: flakeCount }, (_, idx) => {
+      const roll = Math.random();
+      const kind =
+        roll < 0.34
+          ? 'dust'
+          : roll < 0.72
+            ? 'fluff'
+            : roll < 0.88
+              ? 'crystal'
+              : 'streak';
+
+      const layer = Math.random(); // continuous depth 0..1
+      const radius =
+        kind === 'dust'
+          ? 0.75 + Math.random() * 0.9
+          : kind === 'crystal'
+            ? 2.2 + Math.random() * 1.9
+            : kind === 'streak'
+              ? 1.4 + Math.random() * 1.3
+              : 1.5 + layer * 2.5;
+
+      return {
+        kind,
+        x: sampleWinterX(width, clusterCenter, width * 0.24),
+        y: Math.random() * height,
+        r: radius,
+        weight: 0.45 + layer * 0.95,
+        speedY:
+          kind === 'dust'
+            ? 12 + Math.random() * 14
+            : kind === 'streak'
+              ? 34 + Math.random() * 24
+              : 18 + layer * 30,
+        driftX: (Math.random() - 0.32) * 16,
+        swayAmp: 8 + Math.random() * 22,
+        swayFreq: 0.3 + Math.random() * 0.75,
+        phase: Math.random() * Math.PI * 2,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.9,
+        alpha:
+          kind === 'dust'
+            ? isDark
+              ? 0.22 + Math.random() * 0.26
+              : 0.4 + Math.random() * 0.3
+            : kind === 'crystal'
+              ? isDark
+                ? 0.45 + Math.random() * 0.32
+                : 0.62 + Math.random() * 0.3
+              : isDark
+                ? 0.34 + layer * 0.42
+                : 0.56 + layer * 0.34,
+        coolTint: idx % 3 === 0,
+      };
+    });
+
+    const drawFrame = (dtSec, elapsedSec) => {
+      ctx.clearRect(0, 0, width, height);
+      const windGust =
+        Math.sin(elapsedSec * 0.21) * 15 + Math.cos(elapsedSec * 0.43) * 6;
+      clusterCenter =
+        width * 0.5 + Math.sin(elapsedSec * 0.09) * (width * 0.34);
+
+      for (let i = 0; i < flakes.length; i += 1) {
+        const f = flakes[i];
+        if (dtSec > 0) {
+          f.y += f.speedY * dtSec;
+          f.x +=
+            (f.driftX +
+              windGust * (1.25 - f.weight * 0.45) +
+              Math.sin(elapsedSec * f.swayFreq + f.phase) * f.swayAmp) *
+            dtSec;
+          f.angle += f.spin * dtSec;
+
+          if (f.y - f.r * 2 > height) {
+            f.y = -f.r * 2 - Math.random() * 30;
+            f.x = sampleWinterX(width, clusterCenter, width * 0.25);
+          }
+          if (f.x - f.r * 2 > width) f.x = -f.r * 2;
+          if (f.x + f.r * 2 < 0) f.x = width + f.r * 2;
+        }
+
+        const rgb = f.coolTint
+          ? isDark
+            ? '186, 230, 253'
+            : '235, 248, 255'
+          : '255, 255, 255';
+
+        if (f.kind === 'crystal') {
+          drawBackCrystal(ctx, f.x, f.y, f.r, f.angle, f.alpha, rgb);
+        } else if (f.kind === 'fluff' && f.r > 2.3) {
+          const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+          grad.addColorStop(0, `rgba(${rgb}, ${f.alpha.toFixed(2)})`);
+          grad.addColorStop(0.65, `rgba(${rgb}, ${(f.alpha * 0.55).toFixed(2)})`);
+          grad.addColorStop(1, `rgba(${rgb}, 0)`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (f.kind === 'streak') {
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(0.28 + f.angle * 0.1);
+          ctx.fillStyle = `rgba(${rgb}, ${f.alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, f.r * 0.65, f.r * 1.45, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${rgb}, ${f.alpha.toFixed(2)})`;
+          ctx.fill();
+        }
+      }
+    };
+
+    if (prefersReduced) {
+      drawFrame(0, 0);
+      window.addEventListener('resize', resize);
+      return () => window.removeEventListener('resize', resize);
+    }
+
+    let rafId = null;
+    let lastTime = performance.now();
+    const startTime = lastTime;
+
+    const tick = (now) => {
+      if (document.visibilityState === 'hidden') {
+        lastTime = now;
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      drawFrame(dt, (now - startTime) / 1000);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    window.addEventListener('resize', resize);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
+    };
+  }, [isDark]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="fixed inset-0 w-full h-full pointer-events-none"
+    />
+  );
+}
+
 export const BackgroundCanvas = memo(function BackgroundCanvas() {
   const { bgEffect, mode, visualTheme } = useTheme();
   const containerRef = useRef(null);
-  const isAbstract = visualTheme === 'abstract';
   const isBW = visualTheme === 'bw' || visualTheme === 'ocean-dark';
 
   useEffect(() => {
@@ -51,8 +262,8 @@ export const BackgroundCanvas = memo(function BackgroundCanvas() {
   const isDark = mode !== 'light';
   const isEmberTheme = visualTheme === 'ember-tide';
   const showEmberTide = isEmberTheme && (bgEffect === 'aurora' || bgEffect === 'ember-tide-aurora');
-  const showOrbs = !isAbstract && !isEmberTheme && bgEffect === 'aurora';
-  const showSpotlight = !isAbstract && bgEffect === 'spotlight';
+  const showOrbs = !isEmberTheme && bgEffect === 'aurora';
+  const showSpotlight = bgEffect === 'spotlight';
   const showGrain = bgEffect === 'grain';
   const showGrid = bgEffect === 'grid';
   const showHoneycomb = bgEffect === 'honeycomb';
@@ -64,6 +275,7 @@ export const BackgroundCanvas = memo(function BackgroundCanvas() {
   const showRays = bgEffect === 'rays';
   const showStarlight = bgEffect === 'starlight';
   const showStarlightBlur = bgEffect === 'st-blur';
+  const showSnowfall = bgEffect === 'snowfall';
 
   return (
     <div
@@ -73,7 +285,7 @@ export const BackgroundCanvas = memo(function BackgroundCanvas() {
       style={{
         '--spotlight-x': '50vw',
         '--spotlight-y': '30vh',
-        filter: (isAbstract || isBW) ? 'saturate(0)' : undefined,
+        filter: isBW ? 'saturate(0)' : undefined,
       }}
     >
       {/* 0. Ember Tide Aurora — Coral Fire × Arctic Cyan Layer */}
@@ -701,6 +913,21 @@ export const BackgroundCanvas = memo(function BackgroundCanvas() {
               opacity: 0.85,
             }}
           />
+        </div>
+      )}
+
+      {/* 15. Winter Snowfall — Crisp drifting snow particles + arctic zenith sky mist */}
+      {showSnowfall && (
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background: isDark
+                ? 'radial-gradient(ellipse 110% 55% at 50% 0%, rgba(56, 189, 248, 0.16) 0%, rgba(14, 165, 233, 0.05) 48%, transparent 78%)'
+                : 'radial-gradient(ellipse 115% 60% at 50% 0%, rgba(255, 255, 255, 0.42) 0%, rgba(186, 230, 253, 0.25) 45%, transparent 78%)',
+            }}
+          />
+          <WinterSnowCanvas isDark={isDark} />
         </div>
       )}
 

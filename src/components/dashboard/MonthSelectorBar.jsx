@@ -2,6 +2,7 @@
 
 import React, { useRef, useEffect } from 'react';
 import { cn } from '@/components/layout/Sidebar';
+import { WinterSnowCap } from '@/components/ui/WinterSnowCap';
 
 const DEFAULT_MONTHS_LIST = [
   { id: 'current', short: 'NOV', full: 'NOVEMBER', isLive: true, key: 'live' },
@@ -68,7 +69,7 @@ export function MonthSelectorBar({
               ref={scrollTrackRef}
               className="flex items-center justify-center flex-wrap gap-1.5 md:gap-2 xl:gap-2.5 py-0.5 max-w-full"
             >
-              {monthsList.map((m) => {
+              {monthsList.map((m, idx) => {
                 const isSelected = selectedMonth === m.id;
                 return (
                   <button
@@ -77,12 +78,13 @@ export function MonthSelectorBar({
                     data-active={isSelected ? "true" : "false"}
                     onClick={() => onSelectMonth(m.id)}
                     className={cn(
-                      "px-2.5 py-1.5 md:px-3.5 md:py-1.5 rounded-xl text-[10px] sm:text-[11px] md:text-xs xl:text-[13px] font-extrabold uppercase tracking-wide md:tracking-wider transition-all duration-200 cursor-pointer flex items-center gap-1.5 shrink-0 select-none border-0 outline-none active:scale-95",
+                      "relative overflow-hidden px-2.5 py-1.5 md:px-3.5 md:py-1.5 rounded-xl text-[10px] sm:text-[11px] md:text-xs xl:text-[13px] font-extrabold uppercase tracking-wide md:tracking-wider transition-all duration-200 cursor-pointer flex items-center gap-1.5 shrink-0 select-none border-0 outline-none active:scale-95",
                       isSelected
                         ? "bg-[var(--color-primary)] text-[var(--color-on-primary,white)] shadow-md"
                         : "bg-[var(--color-bg-card)]/90 hover:bg-[var(--color-bg-card-hover)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]"
                     )}
                   >
+                    <WinterSnowCap size="tab" seed={`month-${m.id}-${idx}`} />
                     <span>{m.short}</span>
                     {m.isLive && (
                       <span className={cn(

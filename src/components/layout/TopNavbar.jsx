@@ -12,6 +12,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { BrandLogo } from '@/components/ui/BrandLogo';
+import { WinterSnowCap } from '@/components/ui/WinterSnowCap';
 import { cn } from './Sidebar';
 import { useKpiData } from '@/utils/useKpiData';
 import { format, parseISO } from 'date-fns';
@@ -39,7 +40,7 @@ const THEME_OPTIONS = [
   { id: 'royal', label: 'Royal', full: 'Royal' },
   { id: 'nordic-slate', label: 'Nordic', full: 'Nordic Slate' },
   { id: 'ember-tide', label: 'Ember', full: 'Ember Tide' },
-  { id: 'abstract', label: 'Abstract', full: 'Abstract' },
+  { id: 'winter', label: 'Winter', full: 'Winter' },
   { id: 'arcade-overdrive', label: 'Arcade', full: 'Arcade Overdrive' },
   { id: 'verdant', label: 'Verdant', full: 'Verdant' },
   { id: 'lime-ivory', label: 'Lime', full: 'Lime Ivory' },
@@ -63,6 +64,7 @@ const BG_OPTIONS = [
   { id: 'rays', label: 'Rays', full: 'Light Rays' },
   { id: 'starlight', label: 'Starlight', full: 'Starlight Constellation' },
   { id: 'st-blur', label: 'ST Blur', full: 'ST Blur Mist' },
+  { id: 'snowfall', label: 'Snowfall', full: 'Winter Snowfall' },
   { id: 'solid', label: 'Solid', full: 'Clean Solid' },
 ];
 
@@ -162,7 +164,8 @@ export default function TopNavbar() {
 
         {/* CENTER: Navigation Links (Website corner radius, generous vertical height, optimized day/night mode surface) */}
         <div className="hidden md:flex flex-1 justify-center items-center px-0.5 sm:px-1 lg:px-2 min-w-0">
-          <nav className="inline-flex items-center px-2 py-1.5 sm:px-2.5 sm:py-1.5 md:px-3 md:py-2 lg:px-3.5 lg:py-2 bg-[var(--color-bg-card)]/95 dark:bg-[var(--color-bg-card)]/90 backdrop-blur-xl rounded-xl md:rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.45)] gap-0.5 sm:gap-1 md:gap-1 lg:gap-2 xl:gap-3.5 2xl:gap-5 shrink min-w-0 transition-all duration-300">
+          <nav className="relative inline-flex items-center px-2 py-1.5 sm:px-2.5 sm:py-1.5 md:px-3 md:py-2 lg:px-3.5 lg:py-2 bg-[var(--color-bg-card)]/95 dark:bg-[var(--color-bg-card)]/90 backdrop-blur-xl rounded-xl md:rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.45)] gap-0.5 sm:gap-1 md:gap-1 lg:gap-1.5 xl:gap-1.5 2xl:gap-4 shrink min-w-0 transition-all duration-300">
+            <WinterSnowCap size="bar" seed="top-nav-center-pill" className="rounded-t-xl md:rounded-t-2xl" />
             {navItems.map((item) => {
               const isLinesItem = item.isLines;
               const isActive = isLinesItem 
@@ -182,7 +185,7 @@ export default function TopNavbar() {
                       href="/lines"
                       onClick={() => setIsLinesOpen(false)}
                       className={cn(
-                        "flex items-center gap-0.5 px-1.5 sm:px-2 md:px-2 lg:px-2.5 xl:px-3 py-1.5 sm:py-1.5 md:py-2 text-[10px] min-[920px]:text-[10.5px] lg:text-[11.5px] xl:text-[12px] uppercase tracking-normal min-[920px]:tracking-[0.03em] lg:tracking-[0.07em] xl:tracking-[0.10em] transition-all duration-300 select-none outline-none relative cursor-pointer whitespace-nowrap",
+                        "flex items-center gap-0.5 px-1.5 sm:px-2 md:px-2 lg:px-2.5 xl:px-2 2xl:px-3 py-1.5 sm:py-1.5 md:py-2 text-[10px] min-[920px]:text-[10.5px] lg:text-[11px] xl:text-[11.5px] 2xl:text-[12px] uppercase tracking-normal min-[920px]:tracking-[0.03em] lg:tracking-[0.06em] 2xl:tracking-[0.10em] transition-all duration-300 select-none outline-none relative cursor-pointer whitespace-nowrap",
                         isActive 
                           ? "text-[var(--color-primary)] font-black drop-shadow-[0_0_8px_var(--color-primary)] dark:drop-shadow-[0_0_12px_var(--color-primary)] [text-shadow:0_0_8px_var(--color-primary-glow)] dark:[text-shadow:0_0_14px_var(--color-primary)]" 
                           : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] group-hover:text-[var(--color-text-main)] font-bold hover:drop-shadow-[0_0_6px_var(--color-primary-glow)] group-hover:drop-shadow-[0_0_6px_var(--color-primary-glow)]"
@@ -254,7 +257,7 @@ export default function TopNavbar() {
                   href={item.href}
                   {...linkProps}
                   className={cn(
-                    "flex items-center px-1.5 sm:px-2 md:px-2 lg:px-2.5 xl:px-3 py-1.5 sm:py-1.5 md:py-2 text-[10px] min-[920px]:text-[10.5px] lg:text-[11.5px] xl:text-[12px] uppercase tracking-normal min-[920px]:tracking-[0.03em] lg:tracking-[0.07em] xl:tracking-[0.10em] transition-all duration-300 select-none whitespace-nowrap outline-none cursor-pointer",
+                    "flex items-center px-1.5 sm:px-2 md:px-2 lg:px-2.5 xl:px-2 2xl:px-3 py-1.5 sm:py-1.5 md:py-2 text-[10px] min-[920px]:text-[10.5px] lg:text-[11px] xl:text-[11.5px] 2xl:text-[12px] uppercase tracking-normal min-[920px]:tracking-[0.03em] lg:tracking-[0.06em] 2xl:tracking-[0.10em] transition-all duration-300 select-none whitespace-nowrap outline-none cursor-pointer",
                     isActive 
                       ? "text-[var(--color-primary)] font-black drop-shadow-[0_0_8px_var(--color-primary)] dark:drop-shadow-[0_0_12px_var(--color-primary)] [text-shadow:0_0_8px_var(--color-primary-glow)] dark:[text-shadow:0_0_14px_var(--color-primary)]" 
                       : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] font-bold hover:drop-shadow-[0_0_6px_var(--color-primary-glow)]"
@@ -262,7 +265,7 @@ export default function TopNavbar() {
                 >
                   {item.fullText ? (
                     <>
-                      <span className="hidden xl:inline">BYZID&nbsp;</span>
+                      <span className="hidden min-[1380px]:inline">BYZID&nbsp;</span>
                       <span>PROFILE</span>
                     </>
                   ) : (

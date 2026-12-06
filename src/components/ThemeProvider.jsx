@@ -7,7 +7,7 @@ export const VISUAL_THEMES = [
   { id: 'royal', name: 'Royal', color: '#2563EB' },
   { id: 'nordic-slate', name: 'Nordic Slate', color: '#60A5FA' },
   { id: 'ember-tide', name: 'Ember Tide', color: '#F97316' },
-  { id: 'abstract', name: 'Abstract', color: '#ECEEF2' },
+  { id: 'winter', name: 'Winter', color: '#0EA5E9' },
   { id: 'arcade-overdrive', name: 'Arcade Overdrive (Gaming)', color: '#00F0FF' },
   { id: 'verdant', name: 'Verdant', color: '#80B918' },
   { id: 'lime-ivory', name: 'Lime Ivory', color: '#9BE52C' },
@@ -36,6 +36,7 @@ export const BG_EFFECTS = [
   { id: 'rays', name: 'Light Rays', tag: 'Rays', desc: 'Volumetric sunbeam caustics' },
   { id: 'starlight', name: 'Starlight', tag: 'Stars', desc: 'Subtle micro constellation' },
   { id: 'st-blur', name: 'ST Blur', tag: 'Blur', desc: 'Soft blurred constellation mist' },
+  { id: 'snowfall', name: 'Snowfall', tag: 'Snow', desc: 'Gentle drifting winter snowflakes' },
   { id: 'solid', name: 'Solid', tag: 'Solid', desc: 'Clean minimal background' },
 ];
 
@@ -66,6 +67,10 @@ export function ThemeProvider({ children }) {
     }
     if (root.getAttribute('data-bg-effect') !== bgId) {
       root.setAttribute('data-bg-effect', bgId);
+    }
+    const nextSnowAttr = themeId === 'winter' ? 'on' : 'off';
+    if (root.getAttribute('data-snow') !== nextSnowAttr) {
+      root.setAttribute('data-snow', nextSnowAttr);
     }
 
     if (modeId === 'light') {
@@ -100,27 +105,36 @@ export function ThemeProvider({ children }) {
     if (storedVisualTheme === 'ocean-dark') {
       storedVisualTheme = 'bw';
       localStorage.setItem('app-visual-theme', 'bw');
+    } else if (storedVisualTheme === 'abstract') {
+      storedVisualTheme = 'winter';
+      localStorage.setItem('app-visual-theme', 'winter');
     }
     const storedMode = localStorage.getItem('app-mode');
     const resolvedMode = storedMode || 'dark';
     const storedBgEffect = localStorage.getItem('app-bg-effect');
+    localStorage.removeItem('app-winter-snow');
     const storedModeBg = localStorage.getItem(
       resolvedMode === 'light' ? 'app-bg-effect-light' : 'app-bg-effect-dark'
     );
 
-    if (
+    const resolvedTheme =
       storedVisualTheme &&
       (VISUAL_THEMES.some((t) => t.id === storedVisualTheme) || storedVisualTheme === 'bw')
-    ) {
-      setVisualThemeState(storedVisualTheme);
-    } else {
-      setVisualThemeState('bw');
-    }
+        ? storedVisualTheme
+        : 'bw';
 
+    setVisualThemeState(resolvedTheme);
     setModeState(resolvedMode);
 
-    // By default in Day (light) mode in any theme, keep background 'solid'
-    if (resolvedMode === 'light') {
+    if (resolvedTheme === 'winter') {
+      const winterBg =
+        storedBgEffect && BG_EFFECTS.some((b) => b.id === storedBgEffect) && storedBgEffect !== 'solid' && storedBgEffect !== 'starlight'
+          ? storedBgEffect
+          : 'snowfall';
+      setBgEffectState(winterBg);
+      localStorage.setItem('app-bg-effect', winterBg);
+    } else if (resolvedMode === 'light') {
+      // By default in Day (light) mode in non-winter themes, keep background 'solid'
       const dayBg =
         storedModeBg && BG_EFFECTS.some((b) => b.id === storedModeBg) ? storedModeBg : 'solid';
       setBgEffectState(dayBg);
@@ -140,20 +154,29 @@ export function ThemeProvider({ children }) {
     }
   }, [visualTheme, mode, bgEffect, mounted]);
 
-  const setVisualTheme = (id) => {
-    if (VISUAL_THEMES.some((t) => t.id === id)) {
-      setVisualThemeState(id);
-      localStorage.setItem('app-visual-theme', id);
-      sessionStorage.setItem('app-night-theme-overridden', 'true');
-    }
-  };
-
   const resolveModeBg = (modeId) => {
     const modeStorageKey = modeId === 'light' ? 'app-bg-effect-light' : 'app-bg-effect-dark';
     const savedForMode = localStorage.getItem(modeStorageKey);
     return savedForMode && BG_EFFECTS.some((b) => b.id === savedForMode)
       ? savedForMode
       : getDefaultBgEffect(modeId);
+  };
+
+  const setVisualTheme = (id) => {
+    if (VISUAL_THEMES.some((t) => t.id === id)) {
+      setVisualThemeState(id);
+      localStorage.setItem('app-visual-theme', id);
+      sessionStorage.setItem('app-night-theme-overridden', 'true');
+
+      if (id === 'winter') {
+        setBgEffectState('snowfall');
+        localStorage.setItem('app-bg-effect', 'snowfall');
+      } else if (visualTheme === 'winter' && bgEffect === 'snowfall') {
+        const restoredBg = resolveModeBg(mode);
+        setBgEffectState(restoredBg);
+        localStorage.setItem('app-bg-effect', restoredBg);
+      }
+    }
   };
 
   const commitMode = (modeId, nextBg) => {
@@ -184,7 +207,8 @@ export function ThemeProvider({ children }) {
 
   const setMode = (modeId, origin) => {
     if (!modeId || modeId === mode) return;
-    const nextBg = resolveModeBg(modeId);
+    const nextBg =
+      visualTheme === 'winter' ? 'snowfall' : resolveModeBg(modeId);
 
     const canAnimate =
       typeof document !== 'undefined' &&
@@ -272,8 +296,10 @@ export function ThemeProvider({ children }) {
     if (BG_EFFECTS.some((b) => b.id === bgId)) {
       setBgEffectState(bgId);
       localStorage.setItem('app-bg-effect', bgId);
-      const modeStorageKey = mode === 'light' ? 'app-bg-effect-light' : 'app-bg-effect-dark';
-      localStorage.setItem(modeStorageKey, bgId);
+      if (bgId !== 'snowfall') {
+        const modeStorageKey = mode === 'light' ? 'app-bg-effect-light' : 'app-bg-effect-dark';
+        localStorage.setItem(modeStorageKey, bgId);
+      }
     }
   };
 

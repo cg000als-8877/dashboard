@@ -3,8 +3,11 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
 import { cn } from '@/components/layout/Sidebar';
+import { useTheme } from '@/components/ThemeProvider';
 
 export function CostRecoveryJar({ percentage = 0, isProfitable = false, className = "" }) {
+  const { visualTheme } = useTheme();
+  const isFrozen = visualTheme === 'winter';
   const [fillLevel, setFillLevel] = useState(0);
   const clamped = Math.min(Math.max(Number(percentage) || 0, 0), 100);
 
@@ -80,40 +83,50 @@ export function CostRecoveryJar({ percentage = 0, isProfitable = false, classNam
             />
 
             {/* Secondary Oscillating Back Wave */}
-            <g
-              className="transition-all duration-1000 ease-out"
-              style={{ transform: `translateY(${liquidTopY}px)` }}
-            >
-              <path
-                d="M -60 0 Q -30 -6 0 0 T 60 0 T 120 0 T 180 0 V 130 H -60 Z"
-                fill="url(#jar-liquid-back)"
-                className="animate-wave-slow"
-              />
-            </g>
+            {!isFrozen && (
+              <g
+                className="transition-all duration-1000 ease-out"
+                style={{ transform: `translateY(${liquidTopY}px)` }}
+              >
+                <path
+                  d="M -60 0 Q -30 -6 0 0 T 60 0 T 120 0 T 180 0 V 130 H -60 Z"
+                  fill="url(#jar-liquid-back)"
+                  className="animate-wave-slow"
+                />
+              </g>
+            )}
 
-            {/* Primary Front Fluid Wave */}
+            {/* Primary Front Fluid Wave (Flat frozen ice crest in Winter theme) */}
             <g
               className="transition-all duration-1000 ease-out"
               style={{ transform: `translateY(${liquidTopY}px)` }}
             >
               <path
-                d="M -60 0 Q -30 6 0 0 T 60 0 T 120 0 T 180 0 V 130 H -60 Z"
+                d={
+                  isFrozen
+                    ? "M -60 0 L 180 0 V 130 H -60 Z"
+                    : "M -60 0 Q -30 6 0 0 T 60 0 T 120 0 T 180 0 V 130 H -60 Z"
+                }
                 fill="url(#jar-liquid-grad)"
-                className="animate-wave-fast"
+                className={isFrozen ? "" : "animate-wave-fast"}
               />
               {/* Foam/crest highlight line */}
               <path
-                d="M -60 0 Q -30 6 0 0 T 60 0 T 120 0 T 180 0"
+                d={
+                  isFrozen
+                    ? "M -60 0 L 180 0"
+                    : "M -60 0 Q -30 6 0 0 T 60 0 T 120 0 T 180 0"
+                }
                 stroke="white"
-                strokeWidth="2"
-                strokeOpacity="0.6"
+                strokeWidth={isFrozen ? "2.5" : "2"}
+                strokeOpacity={isFrozen ? "0.75" : "0.6"}
                 fill="none"
-                className="animate-wave-fast"
+                className={isFrozen ? "" : "animate-wave-fast"}
               />
             </g>
 
-            {/* Rising micro bubbles inside fluid */}
-            {fillLevel > 15 && (
+            {/* Rising micro bubbles inside fluid (stopped when frozen) */}
+            {fillLevel > 15 && !isFrozen && (
               <>
                 <circle cx="45" cy={liquidTopY + currentHeight * 0.6} r="2.5" fill="white" opacity="0.6" className="animate-bubble-1" />
                 <circle cx="75" cy={liquidTopY + currentHeight * 0.4} r="2" fill="white" opacity="0.65" className="animate-bubble-2" />

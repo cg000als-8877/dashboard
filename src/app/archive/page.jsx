@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useKpiData } from '@/utils/useKpiData';
+import { WinterSnowCap } from '@/components/ui/WinterSnowCap';
 
 function cn(...classes) {
   return classes.filter(Boolean).join(' ');
@@ -38,7 +39,7 @@ function ArchiveMonthCard({ month }) {
     <Link
       href={`/archive/${month.id}`}
       className={cn(
-        'group block rounded-2xl p-4 sm:p-5 shadow-sm transition-colors',
+        'group relative overflow-hidden block rounded-2xl p-4 sm:p-5 shadow-sm transition-colors',
         month.isRunning
           ? 'hover:brightness-[1.03]'
           : 'bg-[var(--color-bg-card)] hover:bg-[var(--color-bg-card-hover)]'
@@ -52,6 +53,7 @@ function ArchiveMonthCard({ month }) {
           : undefined
       }
     >
+      <WinterSnowCap />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-5">
         <div className="flex-1 min-w-0 space-y-3">
           {/* Row 1: Full Month Name + Solid Red LIVE Badge */}

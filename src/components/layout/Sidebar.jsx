@@ -54,7 +54,7 @@ const THEME_OPTIONS = [
   { id: 'royal', label: 'Royal', full: 'Royal' },
   { id: 'nordic-slate', label: 'Nordic', full: 'Nordic Slate' },
   { id: 'ember-tide', label: 'Ember', full: 'Ember Tide' },
-  { id: 'abstract', label: 'Abstract', full: 'Abstract' },
+  { id: 'winter', label: 'Winter', full: 'Winter' },
   { id: 'arcade-overdrive', label: 'Arcade', full: 'Arcade Overdrive' },
   { id: 'verdant', label: 'Verdant', full: 'Verdant' },
   { id: 'lime-ivory', label: 'Lime', full: 'Lime Ivory' },
@@ -78,6 +78,7 @@ const BG_OPTIONS = [
   { id: 'rays', label: 'Rays', full: 'Light Rays' },
   { id: 'starlight', label: 'Starlight', full: 'Starlight Constellation' },
   { id: 'st-blur', label: 'ST Blur', full: 'ST Blur Mist' },
+  { id: 'snowfall', label: 'Snowfall', full: 'Winter Snowfall' },
   { id: 'solid', label: 'Solid', full: 'Clean Solid' },
 ];
 

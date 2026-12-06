@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { cn } from './Sidebar';
+import { WinterSnowCap } from '@/components/ui/WinterSnowCap';
 
 const ANIM_DURATION_MS = 480;
 const BAR_HEIGHT = 48;
@@ -27,6 +28,40 @@ const ACTIVE_ICON_ANIM = {
   archive: 'animate-nav-rewind',
   others: 'animate-nav-breathe',
 };
+
+// 6 distinct curved snow-cap silhouettes for the top arc of the 38px active orb
+const ORB_SNOW_VARIANTS = [
+  // 0: Classic full upper snow crown
+  {
+    back: 'M 2,8.5 C 7,2 13,0 19,0 C 25,0 31,2 36,8.5 C 32.5,5.8 29,4.2 25.5,5.6 C 21.5,7.2 18,3.8 14,5.8 C 10,7.8 6,5.5 2,8.5 Z',
+    front: 'M 4.5,6.2 C 8.5,1.6 13.5,0 19,0 C 24.5,0 29.5,1.6 33.5,6.2 C 30.5,4 27.5,2.8 24,3.9 C 20.5,5 17.5,2.4 13.5,4.1 C 10,5.5 7,4.2 4.5,6.2 Z',
+  },
+  // 1: Left-heavy wind drift piling on top-left arc
+  {
+    back: 'M 0.5,12 C 3,4.5 9.5,0.4 18.5,0 C 23,0 26.5,1 29.5,3 C 25,3.2 21.5,5 18,6.5 C 13,8.8 7.5,7 3.5,11 C 2,11.8 1,12 0.5,12 Z',
+    front: 'M 2,9.8 C 4.8,3.6 10.5,0.5 18,0 C 21.5,0 24.5,0.8 27,2.2 C 23.2,2.4 20.2,3.8 17,5 C 12.5,6.8 7.8,5.6 4.2,9 C 3,9.6 2.5,9.8 2,9.8 Z',
+  },
+  // 2: Right-heavy snowbank tucked on top-right arc
+  {
+    back: 'M 9,2.8 C 12,0.8 15.5,0 20,0 C 28.5,0.4 35,4.8 37.5,11.8 C 35,9.2 31,6.8 26.5,8.2 C 21.5,9.6 17,5.2 12.5,4 C 10.5,3.4 9.5,3 9,2.8 Z',
+    front: 'M 11.5,2 C 14.2,0.6 17,0 20.2,0 C 27.5,0.5 33.2,3.8 35.8,9.4 C 33.4,7.2 29.8,5.2 25.8,6.2 C 21.4,7.4 17.5,3.8 13.5,2.8 C 12.2,2.4 11.8,2.1 11.5,2 Z',
+  },
+  // 3: Split double-puff (larger left crest + small separate right flake)
+  {
+    back: 'M 2.5,8.2 C 6,3 11,0.5 17,0.2 C 19,0.2 20.5,1 21.5,2.6 C 18.5,3.8 15,6 11.5,5.5 C 8,5 5,6.6 2.5,8.2 Z M 24.5,1 C 28.8,1.5 33,3.8 35.5,7.8 C 32.5,5.8 29.5,5 26.5,3.8 C 25,3.2 24.8,2 24.5,1 Z',
+    front: 'M 4,6.4 C 7,2.4 11.5,0.6 16.5,0.3 C 18,0.3 19.2,1 20,2 C 17.5,2.8 14.5,4.4 11.5,4.1 C 8.5,3.8 6,5 4,6.4 Z M 25.8,1.2 C 29.2,1.8 32.4,3.5 34.4,6.4 C 32,4.8 29.5,4.2 27.2,3.2 C 26,2.8 25.9,1.8 25.8,1.2 Z',
+  },
+  // 4: Minimal light crescent frost glaze (thin whisper)
+  {
+    back: 'M 7,4.2 C 10.5,1.2 14.8,0 19,0 C 23.2,0 27.5,1.2 31,4.2 C 27.8,2.5 23.5,2.8 19,2.2 C 14.5,2.8 10.2,2.5 7,4.2 Z',
+    front: 'M 9,3 C 12,0.8 15.5,0 19,0 C 22.5,0 26,0.8 29,3 C 26.2,1.8 22.8,2 19,1.5 C 15.2,2 11.8,1.8 9,3 Z',
+  },
+  // 5: Fluffy twin mounds dipped in middle
+  {
+    back: 'M 1.5,9.5 C 5.5,2.6 10.5,0.2 16,0.2 C 17.8,0.2 19,1.5 19.5,2.4 C 20.5,1 22,0.2 24,0.2 C 29,0.5 33.5,3.2 36.5,9.2 C 33,6.6 29.5,6.8 26.2,5.6 C 22.8,4.4 20.8,5.8 19,5.5 C 16.8,5.2 14,7.4 10.2,6.2 C 6.5,5 3.5,7.2 1.5,9.5 Z',
+    front: 'M 3.5,7.2 C 6.8,2 11,0.3 15.8,0.3 C 17.2,0.3 18.2,1.2 19,2 C 20,0.9 21.5,0.3 23.5,0.3 C 28,0.6 31.8,2.8 34.5,7 C 31.5,5 28.5,5.1 25.6,4.2 C 22.6,3.3 20.8,4.2 19,4 C 17,3.8 14.4,5.4 11,4.6 C 7.6,3.8 5.2,5.5 3.5,7.2 Z',
+  },
+];
 
 function easeInOutCubic(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -114,6 +149,40 @@ export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, i
   );
 
   const activeIndex = navItems.findIndex((item) => item.isActive);
+
+  const [orbSnowIdx, setOrbSnowIdx] = useState(0);
+  const orbSnowIdxRef = useRef(0);
+
+  useEffect(() => {
+    orbSnowIdxRef.current = orbSnowIdx;
+  }, [orbSnowIdx]);
+
+  // Silently cycle orb snow variant randomly over time and across tab transitions
+  useEffect(() => {
+    const pickNextRandom = () => {
+      const len = ORB_SNOW_VARIANTS.length;
+      const current = orbSnowIdxRef.current;
+      let next = Math.floor(Math.random() * (len - 1));
+      if (next >= current) next += 1;
+      setOrbSnowIdx(next);
+    };
+
+    const navTimer = setTimeout(pickNextRandom, 520);
+    let intervalTimer = null;
+    const scheduleLoop = () => {
+      const delay = 6500 + Math.floor(Math.random() * 6500);
+      intervalTimer = setTimeout(() => {
+        pickNextRandom();
+        scheduleLoop();
+      }, delay);
+    };
+    scheduleLoop();
+
+    return () => {
+      clearTimeout(navTimer);
+      if (intervalTimer) clearTimeout(intervalTimer);
+    };
+  }, [activeIndex, pathname]);
 
   const navRef = useRef(null);
   const svgRef = useRef(null);
@@ -289,18 +358,16 @@ export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, i
 
   return (
     <>
-      {/* Subtle bottom progressive blur behind bar */}
+      {/* Compact subtle blur tucked strictly behind the 48px bar (never blurs cards above it) */}
       <div
         aria-hidden="true"
         className={cn(
-          'md:hidden fixed bottom-0 inset-x-0 h-20 pointer-events-none select-none z-40 backdrop-blur-md transition-all duration-500 ease-in-out',
+          'md:hidden fixed bottom-0 inset-x-0 h-12 pointer-events-none select-none z-40 transition-all duration-500 ease-in-out',
           isIdle ? 'opacity-0 translate-y-8' : 'opacity-100 translate-y-0'
         )}
         style={{
-          WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)',
-          maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)',
           background:
-            'linear-gradient(to top, color-mix(in srgb, var(--color-bg-main) 55%, transparent) 0%, transparent 100%)',
+            'linear-gradient(to top, color-mix(in srgb, var(--color-bg-main) 35%, transparent) 0%, transparent 100%)',
         }}
       />
 
@@ -327,10 +394,38 @@ export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, i
             {/* Subtle liquid-blob morphing shell (separate from orbRef flight transform) */}
             <span
               className={cn(
-                'absolute inset-0 rounded-full bg-[var(--color-primary)] shadow-[0_4px_14px_var(--color-primary-glow),0_3px_10px_var(--shadow-color,rgba(0,0,0,0.18))] pointer-events-none',
+                'absolute inset-0 rounded-full overflow-hidden bg-[var(--color-primary)] shadow-[0_4px_14px_var(--color-primary-glow),0_3px_10px_var(--shadow-color,rgba(0,0,0,0.18))] pointer-events-none',
                 isOrbSettledActive && 'animate-nav-orb-blob'
               )}
-            />
+            >
+              {/* 6 cycling curved snow caps on the top arc — crossfades softly without notice */}
+              <div className="winter-snow-only absolute inset-x-0 top-0 h-[13px] pointer-events-none">
+                {ORB_SNOW_VARIANTS.map((variant, vIdx) => (
+                  <svg
+                    key={vIdx}
+                    viewBox="0 0 38 13"
+                    aria-hidden="true"
+                    className={cn(
+                      'winter-snow-drift absolute inset-x-0 top-0 w-full h-[13px] transition-opacity duration-1000 ease-in-out',
+                      orbSnowIdx === vIdx ? 'opacity-100' : 'opacity-0'
+                    )}
+                  >
+                    <defs>
+                      <linearGradient id={`orb-s-${vIdx}-b`} x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.94" />
+                        <stop offset="100%" stopColor="#BAE6FD" stopOpacity="0.6" />
+                      </linearGradient>
+                      <linearGradient id={`orb-s-${vIdx}-f`} x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.99" />
+                        <stop offset="100%" stopColor="#F0F9FF" stopOpacity="0.88" />
+                      </linearGradient>
+                    </defs>
+                    <path d={variant.back} fill={`url(#orb-s-${vIdx}-b)`} />
+                    <path d={variant.front} fill={`url(#orb-s-${vIdx}-f)`} />
+                  </svg>
+                ))}
+              </div>
+            </span>
             {OrbIcon && (
               <span
                 className={cn(
@@ -374,6 +469,13 @@ export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, i
 
               const slotContent = (
                 <div className="relative flex flex-col items-center justify-center w-full h-full">
+                  {!isActive && (idx === 0 || idx === 2 || idx === 4) && (
+                    <WinterSnowCap
+                      size="tab"
+                      seed={`bnav-${item.id}`}
+                      variant={idx === 2 ? 4 : idx === 4 ? 0 : 1}
+                    />
+                  )}
                   {/* Bottom outline icon disappears INSTANTLY (transition: none) on active tab so landing orb never overlaps it */}
                   <span
                     style={{

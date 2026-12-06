@@ -1,5 +1,6 @@
 import { cn } from "@/components/layout/Sidebar";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
+import { WinterSnowCap } from "@/components/ui/WinterSnowCap";
 
 export function Card({ children, className, hover = false, ...props }) {
   return (
@@ -10,6 +11,7 @@ export function Card({ children, className, hover = false, ...props }) {
     )}
     {...props}
     >
+      <WinterSnowCap />
 
       <div className="relative z-10 w-full h-full flex flex-col">
         {children}

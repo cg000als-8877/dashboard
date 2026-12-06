@@ -15,6 +15,7 @@ import { cn } from '@/components/layout/Sidebar';
 import { CostRecoveryJar } from '@/components/dashboard/CostRecoveryJar';
 import { CostRecoveryPie } from '@/components/dashboard/CostRecoveryPie';
 import { MonthSelectorBar } from '@/components/dashboard/MonthSelectorBar';
+import { WinterTitleSnow } from '@/components/ui/WinterSnowCap';
 import { useIdle } from '@/components/providers/IdleProvider';
 
 const DEFAULT_LINE_ITEMS = {
@@ -948,7 +949,7 @@ export function DashboardContent({ month, isArchive = false }) {
     touchStartYRef.current = e.touches[0].clientY;
   };
 
-  const handleTouchEnd = (e) => {
+  const handleTouchEnd = (e, lineIds = ['A', 'B', 'C', 'D']) => {
     if (touchStartXRef.current === null) return;
     const touchEndX = e.changedTouches[0].clientX;
     const touchEndY = e.changedTouches[0].clientY;
@@ -958,18 +959,19 @@ export function DashboardContent({ month, isArchive = false }) {
     
     // Only handle horizontal swipes with at least 25px motion where horizontal exceeds vertical
     if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 25) {
-      const linesOrder = ['A', 'B', 'C', 'D'];
-      const currentIndex = linesOrder.indexOf(selectedMobileLine);
+      const order = Array.isArray(lineIds) && lineIds.length > 0 ? lineIds : ['A', 'B', 'C', 'D'];
+      const activeId = order.includes(selectedMobileLine) ? selectedMobileLine : order[0];
+      const currentIndex = order.indexOf(activeId);
       
       if (deltaX < 0) {
         // Swiped left -> Advance to next line (exactly 1 step)
-        if (currentIndex < linesOrder.length - 1) {
-          setSelectedMobileLine(linesOrder[currentIndex + 1]);
+        if (currentIndex < order.length - 1) {
+          setSelectedMobileLine(order[currentIndex + 1]);
         }
       } else if (deltaX > 0) {
         // Swiped right -> Go back to previous line (exactly 1 step)
         if (currentIndex > 0) {
-          setSelectedMobileLine(linesOrder[currentIndex - 1]);
+          setSelectedMobileLine(order[currentIndex - 1]);
         }
       }
     }
@@ -1239,7 +1241,10 @@ export function DashboardContent({ month, isArchive = false }) {
           !showAnimation && "max-md:!mt-0"
         )}>
           <h2 className="text-[21px] sm:text-[24px] md:text-[29px] font-black tracking-tight uppercase text-[var(--color-text-main)] text-center leading-tight [filter:var(--shadow-text)]">
-            Factory Financials
+            <span className="relative inline-block">
+              <WinterTitleSnow seed="factory-financials" variant={0} />
+              Factory Financials
+            </span>
           </h2>
           <p className="text-[8.5px] sm:text-[11.5px] md:text-xs text-[var(--color-text-muted)] font-medium tracking-normal text-center mt-0.5 flex items-center justify-center whitespace-nowrap gap-1">
             <span className="hidden sm:inline">Financial Data Analyst :</span>
@@ -2077,7 +2082,10 @@ export function DashboardContent({ month, isArchive = false }) {
               {/* Header Title & Date Subtitle (Kept center-aligned & uppercase per user) */}
               <div className="flex flex-col items-center justify-center mb-5 sm:mb-6 text-center">
                 <h2 className="text-[20px] sm:text-[23px] md:text-[27px] font-bold tracking-tight uppercase text-[var(--color-text-main)] text-center leading-tight">
-                  LINE SUMMARY — {activeMonthName.toUpperCase()}
+                  <span className="relative inline-block">
+                    <WinterTitleSnow seed={`line-summary-${activeMonthName}`} variant={2} />
+                    LINE SUMMARY — {activeMonthName.toUpperCase()}
+                  </span>
                 </h2>
                 <div className="mt-1 flex flex-col items-center justify-center text-center">
                   <DashboardDateRange dateInfo={activeDateInfo} workingDays={currentStatsForDate?.workingDays} />
@@ -2091,9 +2099,17 @@ export function DashboardContent({ month, isArchive = false }) {
 
               {/* Line Cards: Desktop 2x2 Grid + Mobile Carousel */}
               {(() => {
-                const linesOrder = ['A', 'B', 'C', 'D'];
-                const sortedActiveLines = [...activeLines].sort((a,b) => a.id.localeCompare(b.id));
-                const activeLineIndex = Math.max(0, linesOrder.indexOf(selectedMobileLine));
+                const sortedAllLines = [...activeLines].sort((a, b) => a.id.localeCompare(b.id));
+                const nonIdleLines = sortedAllLines.filter(
+                  (l) => !((l.totalProduction || 0) === 0 && (l.totalCost || 0) === 0)
+                );
+                const sortedActiveLines = nonIdleLines.length > 0 ? nonIdleLines : sortedAllLines;
+                const activeLineIds =
+                  sortedActiveLines.length > 0 ? sortedActiveLines.map((l) => l.id) : ['A', 'B', 'C'];
+                const resolvedMobileLine = activeLineIds.includes(selectedMobileLine)
+                  ? selectedMobileLine
+                  : activeLineIds[0];
+                const activeLineIndex = Math.max(0, activeLineIds.indexOf(resolvedMobileLine));
 
                 const renderCardInner = (line, isMobile = false) => {
                   const lastDayDateFull = line.lastDayDate ? format(parseISO(line.lastDayDate), 'd MMM yyyy') : (dateComponents?.endDay ? `${dateComponents.endDay} ${dateComponents.month}, ${dateComponents.year}` : '1 Sep 2026');
@@ -2356,18 +2372,16 @@ export function DashboardContent({ month, isArchive = false }) {
 
                     {/* Mobile View: Carousel + Clean Segmented Tabs */}
                     {(() => {
-                      const activeLineIds = sortedActiveLines.length > 0 ? sortedActiveLines.map(l => l.id) : linesOrder;
-
                       const handlePrevLine = (e) => {
                         e.stopPropagation();
-                        const currentIndex = activeLineIds.indexOf(selectedMobileLine);
+                        const currentIndex = activeLineIds.indexOf(resolvedMobileLine);
                         const prevIndex = (currentIndex - 1 + activeLineIds.length) % activeLineIds.length;
                         setSelectedMobileLine(activeLineIds[prevIndex]);
                       };
 
                       const handleNextLine = (e) => {
                         e.stopPropagation();
-                        const currentIndex = activeLineIds.indexOf(selectedMobileLine);
+                        const currentIndex = activeLineIds.indexOf(resolvedMobileLine);
                         const nextIndex = (currentIndex + 1) % activeLineIds.length;
                         setSelectedMobileLine(activeLineIds[nextIndex]);
                       };
@@ -2387,7 +2401,7 @@ export function DashboardContent({ month, isArchive = false }) {
                             <div 
                               className="w-full overflow-hidden touch-pan-y select-none"
                               onTouchStart={handleTouchStart}
-                              onTouchEnd={handleTouchEnd}
+                              onTouchEnd={(e) => handleTouchEnd(e, activeLineIds)}
                             >
                               <div 
                                 className="flex transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] will-change-transform"
@@ -2411,10 +2425,10 @@ export function DashboardContent({ month, isArchive = false }) {
                             </button>
                           </div>
 
-                          {/* Segmented Line Tabs */}
+                          {/* Segmented Line Tabs (Active non-idle lines only) */}
                           <div className="flex items-center justify-center gap-1.5 pt-0.5">
-                            {linesOrder.map(lineId => {
-                              const isSelected = selectedMobileLine === lineId;
+                            {activeLineIds.map(lineId => {
+                              const isSelected = resolvedMobileLine === lineId;
                               return (
                                 <button
                                   key={lineId}

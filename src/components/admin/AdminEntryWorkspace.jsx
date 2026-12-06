@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { format, parseISO, addDays, subDays } from 'date-fns';
@@ -10,6 +10,7 @@ import { clearKpiClientCache } from '@/utils/useKpiData';
 import { LINE_IDS, computeLineRecord } from '@/lib/lineFormula';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { LineInputBox } from '@/components/admin/LineInputBox';
+import { WinterSnowCap } from '@/components/ui/WinterSnowCap';
 import {
   getTodayDateString,
   createBlankLineDraft,
@@ -91,6 +92,14 @@ function AdminInputContent({ onUnauthorized }) {
   const [selectedDate, setSelectedDate] = useState(() =>
     queryDate && /^\d{4}-\d{2}-\d{2}$/.test(queryDate) ? queryDate : getTodayDateString()
   );
+  const dateInputRef = useRef(null);
+  const formattedDateLabel = useMemo(() => {
+    try {
+      return format(parseISO(selectedDate), 'dd MMM yyyy').toUpperCase();
+    } catch {
+      return selectedDate;
+    }
+  }, [selectedDate]);
   const [activeLineTab, setActiveLineTab] = useState('A');
   const [monthsByKey, setMonthsByKey] = useState({});
   const [lineDrafts, setLineDrafts] = useState(() => createEmptyDayDrafts());
@@ -297,18 +306,31 @@ function AdminInputContent({ onUnauthorized }) {
                   >
                     {isDateSavedActive ? 'SAVED' : isDateHoliday ? 'HOLIDAY' : 'NEW'}
                   </span>
-                  <input
-                    type="date"
-                    aria-label="Production Date"
-                    value={selectedDate}
-                    onChange={(e) => e.target.value && selectDateAndLoad(e.target.value)}
-                    className="date-input-centered w-full min-w-0 h-9 px-3 rounded-xl bg-[var(--color-surface)] focus:bg-[var(--color-surface-hover)] text-xs sm:text-sm font-semibold text-center text-[var(--color-text-main)] outline-none border-0"
-                  />
-                  <Calendar
-                    size={14}
-                    aria-hidden="true"
-                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-text-secondary)]"
-                  />
+                  <div
+                    onClick={() => {
+                      try {
+                        dateInputRef.current?.showPicker?.();
+                      } catch {}
+                    }}
+                    className="w-full min-w-0 h-9 px-3 rounded-xl bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] flex items-center justify-center relative cursor-pointer transition-colors"
+                  >
+                    <span className="text-xs sm:text-sm font-semibold text-center text-[var(--color-text-main)] tabular-nums tracking-wide pointer-events-none select-none">
+                      {formattedDateLabel}
+                    </span>
+                    <input
+                      ref={dateInputRef}
+                      type="date"
+                      aria-label="Production Date"
+                      value={selectedDate}
+                      onChange={(e) => e.target.value && selectDateAndLoad(e.target.value)}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-[1]"
+                    />
+                    <Calendar
+                      size={14}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-text-secondary)]"
+                    />
+                  </div>
                 </div>
 
                 <button
@@ -345,7 +367,7 @@ function AdminInputContent({ onUnauthorized }) {
 
             {/* 4 Side-by-Side Line Pills */}
             <div className="grid grid-cols-4 gap-1.5">
-              {LINE_IDS.map((id) => {
+              {LINE_IDS.map((id, idx) => {
                 const isSelected = activeLineTab === id;
                 return (
                   <button
@@ -353,12 +375,13 @@ function AdminInputContent({ onUnauthorized }) {
                     type="button"
                     onClick={() => setActiveLineTab(id)}
                     className={cn(
-                      'h-9 px-1.5 rounded-xl flex items-center justify-center transition-colors cursor-pointer min-w-0',
+                      'relative overflow-hidden h-9 px-1.5 rounded-xl flex items-center justify-center transition-colors cursor-pointer min-w-0',
                       isSelected
                         ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-sm'
                         : 'bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]'
                     )}
                   >
+                    <WinterSnowCap size="tab" seed={`entry-line-${id}`} variant={idx % 5} />
                     <span className="text-xs font-semibold whitespace-nowrap">
                       Line {id}
                     </span>

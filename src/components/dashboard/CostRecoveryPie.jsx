@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
 import { cn } from '@/components/layout/Sidebar';
+import { useTheme } from '@/components/ThemeProvider';
 
 export function CostRecoveryPie({ 
   percentage = 0, 
@@ -14,6 +15,8 @@ export function CostRecoveryPie({
   hideFooter = false,
   className = "" 
 }) {
+  const { visualTheme } = useTheme();
+  const isFrozen = visualTheme === 'winter';
   const [animated, setAnimated] = useState(false);
   const liquidRefs = useRef({});
   const targetTiltRef = useRef(0);
@@ -36,8 +39,20 @@ export function CostRecoveryPie({
     };
   }, []);
 
-  // Real-time Gyroscope / DeviceOrientation & Fluid Physics Loop
+  // Real-time Gyroscope / DeviceOrientation & Fluid Physics Loop (Frozen in Winter theme)
   useEffect(() => {
+    if (isFrozen) {
+      targetTiltRef.current = 0;
+      currentTiltRef.current = 0;
+      velocityRef.current = 0;
+      Object.values(liquidRefs.current).forEach((el) => {
+        if (el) {
+          el.style.transform = 'rotate(0deg) translateX(0px)';
+        }
+      });
+      return undefined;
+    }
+
     let animId = null;
     let isRunning = false;
 
@@ -120,10 +135,11 @@ export function CostRecoveryPie({
         window.removeEventListener('deviceorientation', handleOrientation);
       }
     };
-  }, []);
+  }, [isFrozen]);
 
   // Request iOS permission if needed on tap
   const handleContainerClick = () => {
+    if (isFrozen) return;
     if (
       typeof DeviceOrientationEvent !== 'undefined' &&
       typeof DeviceOrientationEvent.requestPermission === 'function'
@@ -140,6 +156,7 @@ export function CostRecoveryPie({
 
   // Interactive touch & pointer gesture fallback (allows sloshing by dragging finger or cursor)
   const handlePointerMove = (e) => {
+    if (isFrozen) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const normalizedX = (x / rect.width) * 2 - 1; // [-1, 1]
@@ -148,6 +165,7 @@ export function CostRecoveryPie({
   };
 
   const handlePointerLeave = () => {
+    if (isFrozen) return;
     if (!hasOrientationSensor.current) {
       targetTiltRef.current = 0;
       startPhysicsRef.current?.();
@@ -297,63 +315,93 @@ export function CostRecoveryPie({
                     transformOrigin: '50% 0px',
                   }}
                 >
-                  {/* Surface Animated Waves & Liquid Body (Only rendered when there is liquid) */}
+                  {/* Surface Animated Waves & Liquid Body (or Solid Frozen Ice Block in Winter theme) */}
                   {item.pct > 0 && (
-                    <>
-                      {/* Secondary Back Wave (Gentle, slow, subtle 3D depth) */}
-                      <div 
-                        className="absolute -top-[6px] left-0 w-[200%] h-[9px] pointer-events-none"
-                        style={{
-                          animation: 'liquidWaveBack 7.5s linear infinite',
-                          willChange: 'transform'
-                        }}
-                      >
-                        <svg viewBox="0 0 200 10" preserveAspectRatio="none" className="w-full h-full fill-current" style={{ color: item.waveColorDark || item.liquidColor, opacity: 0.35 }}>
-                          <path d="M 0 5 C 12 8, 38 8, 50 5 C 62 2, 88 2, 100 5 C 112 8, 138 8, 150 5 C 162 2, 188 2, 200 5 V 10 H 0 Z" />
-                        </svg>
-                      </div>
+                    isFrozen ? (
+                      <>
+                        {/* Frozen Solid Top Ice Crust — Static & Level, keeping jar color */}
+                        <div
+                          className="absolute -top-[4px] inset-x-0 h-[6px] pointer-events-none z-10"
+                          style={{
+                            background: `linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, color-mix(in srgb, ${item.liquidColor} 78%, white 22%) 55%, ${item.liquidColor} 100%)`,
+                          }}
+                        />
 
-                      {/* Primary Front Wave (Gentle standard surface swell with delicate highlight) */}
-                      <div 
-                        className="absolute -top-[6px] left-0 w-[200%] h-[9px] pointer-events-none z-10"
-                        style={{
-                          animation: 'liquidWaveFront 5.5s linear infinite',
-                          willChange: 'transform'
-                        }}
-                      >
-                        <svg viewBox="0 0 200 10" preserveAspectRatio="none" className="w-full h-full fill-current" style={{ color: item.liquidColor }}>
-                          {/* Delicate specular highlight tracing the calm wave swell */}
-                          <path 
-                            d="M 0 5 C 12 2, 38 2, 50 5 C 62 8, 88 8, 100 5 C 112 2, 138 2, 150 5 C 162 8, 188 8, 200 5" 
-                            fill="none" 
-                            stroke="rgba(255, 255, 255, 0.45)" 
-                            strokeWidth="1" 
-                            strokeLinecap="round"
+                        {/* Frozen Colored Ice Body with subtle crystalline refraction & zero motion */}
+                        <div
+                          className="absolute top-[1px] inset-x-0 bottom-0 pointer-events-none overflow-hidden"
+                          style={{
+                            backgroundColor: item.liquidColor,
+                            backgroundImage: `linear-gradient(132deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 32%, rgba(224,242,254,0.16) 48%, rgba(255,255,255,0) 64%, rgba(255,255,255,0.18) 100%), ${item.liquidGradient}`,
+                            boxShadow: `0 0 22px ${item.glowColor}, inset 0 3px 8px rgba(255,255,255,0.38)`,
+                          }}
+                        >
+                          {/* Subtle static frost glaze beneath top crust */}
+                          <div
+                            className="absolute inset-x-0 top-0 h-5 pointer-events-none"
+                            style={{
+                              background: 'linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(224,242,254,0.08) 55%, transparent 100%)',
+                            }}
                           />
-                          <path d="M 0 5 C 12 2, 38 2, 50 5 C 62 8, 88 8, 100 5 C 112 2, 138 2, 150 5 C 162 8, 188 8, 200 5 V 10 H 0 Z" />
-                        </svg>
-                      </div>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        {/* Secondary Back Wave (Gentle, slow, subtle 3D depth) */}
+                        <div 
+                          className="absolute -top-[6px] left-0 w-[200%] h-[9px] pointer-events-none"
+                          style={{
+                            animation: 'liquidWaveBack 7.5s linear infinite',
+                            willChange: 'transform'
+                          }}
+                        >
+                          <svg viewBox="0 0 200 10" preserveAspectRatio="none" className="w-full h-full fill-current" style={{ color: item.waveColorDark || item.liquidColor, opacity: 0.35 }}>
+                            <path d="M 0 5 C 12 8, 38 8, 50 5 C 62 2, 88 2, 100 5 C 112 8, 138 8, 150 5 C 162 2, 188 2, 200 5 V 10 H 0 Z" />
+                          </svg>
+                        </div>
 
-                      {/* Liquid Body (Starts right where wave trough meets, fills down into the jar bottom) */}
-                      <div 
-                        className="absolute top-[1px] inset-x-0 bottom-0 pointer-events-none"
-                        style={{
-                          backgroundColor: item.liquidColor,
-                          backgroundImage: item.liquidGradient,
-                          boxShadow: `0 0 22px ${item.glowColor}, inset 0 2px 4px rgba(255,255,255,0.3)`
-                        }}
-                      >
-                        {/* Rising Micro Bubbles */}
-                        <span 
-                          className="absolute bottom-10 left-[28%] w-1.5 h-1.5 rounded-full bg-white/50 pointer-events-none" 
-                          style={{ animation: 'jarBubbleA 3.2s ease-in infinite' }} 
-                        />
-                        <span 
-                          className="absolute bottom-12 right-[32%] w-1 h-1 rounded-full bg-white/60 pointer-events-none" 
-                          style={{ animation: 'jarBubbleB 2.6s ease-in infinite 0.9s' }} 
-                        />
-                      </div>
-                    </>
+                        {/* Primary Front Wave (Gentle standard surface swell with delicate highlight) */}
+                        <div 
+                          className="absolute -top-[6px] left-0 w-[200%] h-[9px] pointer-events-none z-10"
+                          style={{
+                            animation: 'liquidWaveFront 5.5s linear infinite',
+                            willChange: 'transform'
+                          }}
+                        >
+                          <svg viewBox="0 0 200 10" preserveAspectRatio="none" className="w-full h-full fill-current" style={{ color: item.liquidColor }}>
+                            {/* Delicate specular highlight tracing the calm wave swell */}
+                            <path 
+                              d="M 0 5 C 12 2, 38 2, 50 5 C 62 8, 88 8, 100 5 C 112 2, 138 2, 150 5 C 162 8, 188 8, 200 5" 
+                              fill="none" 
+                              stroke="rgba(255, 255, 255, 0.45)" 
+                              strokeWidth="1" 
+                              strokeLinecap="round"
+                            />
+                            <path d="M 0 5 C 12 2, 38 2, 50 5 C 62 8, 88 8, 100 5 C 112 2, 138 2, 150 5 C 162 8, 188 8, 200 5 V 10 H 0 Z" />
+                          </svg>
+                        </div>
+
+                        {/* Liquid Body (Starts right where wave trough meets, fills down into the jar bottom) */}
+                        <div 
+                          className="absolute top-[1px] inset-x-0 bottom-0 pointer-events-none"
+                          style={{
+                            backgroundColor: item.liquidColor,
+                            backgroundImage: item.liquidGradient,
+                            boxShadow: `0 0 22px ${item.glowColor}, inset 0 2px 4px rgba(255,255,255,0.3)`
+                          }}
+                        >
+                          {/* Rising Micro Bubbles */}
+                          <span 
+                            className="absolute bottom-10 left-[28%] w-1.5 h-1.5 rounded-full bg-white/50 pointer-events-none" 
+                            style={{ animation: 'jarBubbleA 3.2s ease-in infinite' }} 
+                          />
+                          <span 
+                            className="absolute bottom-12 right-[32%] w-1 h-1 rounded-full bg-white/60 pointer-events-none" 
+                            style={{ animation: 'jarBubbleB 2.6s ease-in infinite 0.9s' }} 
+                          />
+                        </div>
+                      </>
+                    )
                   )}
                 </div>
 

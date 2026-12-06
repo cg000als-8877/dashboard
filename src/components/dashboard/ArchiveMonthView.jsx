@@ -10,6 +10,7 @@ import { DashboardSkeleton } from '@/components/ui/Skeletons';
 import { LineDetailsContent } from '@/components/dashboard/LineDetailsContent';
 import { DailyPerformanceChart, IncomeVsCostChart } from '@/components/dashboard/DashboardCharts';
 import { PrintableArchiveReport } from '@/components/report/PrintableArchiveReport';
+import { WinterSnowCap } from '@/components/ui/WinterSnowCap';
 
 const PDF_LINKS = {
   '2026-07': {
@@ -298,7 +299,8 @@ export function ArchiveMonthView({ month }) {
         </header>
 
         {/* Single Unified Monthly Totals Card */}
-        <section className="rounded-2xl bg-[var(--color-bg-card)] p-4 sm:p-5 shadow-sm space-y-3.5">
+        <section className="relative overflow-hidden rounded-2xl bg-[var(--color-bg-card)] p-4 sm:p-5 shadow-sm space-y-3.5">
+          <WinterSnowCap />
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
             <div>
               <p className="text-[11px] font-medium text-[var(--color-text-muted)]">
@@ -385,7 +387,7 @@ export function ArchiveMonthView({ month }) {
 
         {/* Focused 3-Tab Record Switcher */}
         <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[var(--color-bg-card)] shadow-sm select-none">
-          {ARCHIVE_VIEWS.map((tab) => {
+          {ARCHIVE_VIEWS.map((tab, idx) => {
             const isSelected = activeView === tab.id;
             return (
               <button
@@ -393,12 +395,13 @@ export function ArchiveMonthView({ month }) {
                 type="button"
                 onClick={() => setActiveView(tab.id)}
                 className={cn(
-                  'py-1.5 px-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer text-center whitespace-nowrap',
+                  'relative overflow-hidden py-1.5 px-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer text-center whitespace-nowrap',
                   isSelected
                     ? 'bg-[var(--color-primary)] text-[var(--color-on-primary,white)] shadow-xs'
                     : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface)]'
                 )}
               >
+                <WinterSnowCap size="tab" seed={`archive-view-${tab.id}`} variant={idx % 5} />
                 {tab.label}
               </button>
             );
@@ -407,7 +410,8 @@ export function ArchiveMonthView({ month }) {
 
         {/* View 1: Clean Line Comparison Table (Tap any line to inspect its daily ledger) */}
         {activeView === 'overview' && (
-          <section className="rounded-2xl bg-[var(--color-bg-card)] overflow-hidden shadow-sm">
+          <section className="relative rounded-2xl bg-[var(--color-bg-card)] overflow-hidden shadow-sm">
+            <WinterSnowCap />
             {/* Desktop Table */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse tabular-nums text-[13px]">

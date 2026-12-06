@@ -6,6 +6,7 @@ import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
 import { LinesSkeleton } from '@/components/ui/Skeletons';
 import { DensitySwitcher } from '@/components/ui/DensitySwitcher';
 import { LineDetailsContent } from '@/components/dashboard/LineDetailsContent';
+import { WinterSnowCap } from '@/components/ui/WinterSnowCap';
 import { cn } from '@/components/layout/Sidebar';
 import { format, parseISO } from 'date-fns';
 
@@ -147,7 +148,8 @@ export default function ProductionLinesPage() {
 
       {/* Factory Overview Strip */}
       {liveStats && (
-        <section className="rounded-2xl bg-[var(--color-bg-card)] p-4 sm:p-5 shadow-sm">
+        <section className="relative overflow-hidden rounded-2xl bg-[var(--color-bg-card)] p-4 sm:p-5 shadow-sm">
+          <WinterSnowCap />
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
             <h2 className="text-sm font-semibold text-[var(--color-text-main)]">
               Floor totals

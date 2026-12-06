@@ -11,6 +11,7 @@ import { PwaManager } from "@/components/providers/PwaManager";
 import { PushNotificationManager } from "@/components/providers/PushNotificationManager";
 import { AppWelcomeSplash } from "@/components/ui/AppWelcomeSplash";
 import { BackgroundCanvas } from "@/components/ui/BackgroundCanvas";
+import { ForegroundSnow } from "@/components/ui/ForegroundSnow";
 
 
 const inter = Inter({ 
@@ -70,8 +71,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   if (t === 'ocean-dark') {
                     t = 'bw';
                     localStorage.setItem('app-visual-theme', 'bw');
+                  } else if (t === 'abstract') {
+                    t = 'winter';
+                    localStorage.setItem('app-visual-theme', 'winter');
                   }
                   var b = localStorage.getItem('app-bg-effect');
+                  localStorage.removeItem('app-winter-snow');
                   if (!migrated) {
                     localStorage.setItem('app-bw-starlight-dark-v1', 'true');
                     localStorage.setItem('app-visual-theme', 'bw');
@@ -98,6 +103,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   } else {
                     document.documentElement.setAttribute('data-theme', 'bw');
                   }
+                  document.documentElement.setAttribute('data-snow', t === 'winter' ? 'on' : 'off');
+                  if (t === 'winter' && (!b || b === 'solid' || b === 'starlight' || b === 'ember-tide-aurora')) {
+                    b = 'snowfall';
+                    localStorage.setItem('app-bg-effect', 'snowfall');
+                  }
                   if (b && b !== 'ember-tide-aurora') {
                     document.documentElement.setAttribute('data-bg-effect', b);
                   } else {
@@ -120,6 +130,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={`${inter.className} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${notoSerifBengali.variable} bg-[var(--color-bg-main)] text-[var(--color-text-main)]`}>
         <ThemeProvider>
           <BackgroundCanvas />
+          <ForegroundSnow />
           <MonthProvider>
             <DensityProvider>
               <ZoomProvider>

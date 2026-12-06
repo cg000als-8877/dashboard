@@ -5,6 +5,7 @@ import { format, parseISO } from 'date-fns';
 import { cn } from '@/components/layout/Sidebar';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { formatNum } from '@/lib/adminClientUtils';
+import { WinterSnowCap } from '@/components/ui/WinterSnowCap';
 
 function formatSignedNum(value) {
   const rounded = Math.round(Number(value) || 0);
@@ -175,13 +176,15 @@ function AdminSummaryContent({ selectedMonth, onSelectMonth, onUnauthorized }) {
       )}
 
       {loading && !ledger && !error && (
-        <div className="rounded-xl sm:rounded-2xl bg-[var(--color-bg-card)] px-4 py-10 text-center text-xs font-medium text-[var(--color-text-muted)]">
+        <div className="relative overflow-hidden rounded-xl sm:rounded-2xl bg-[var(--color-bg-card)] px-4 py-10 text-center text-xs font-medium text-[var(--color-text-muted)]">
+          <WinterSnowCap seed="admin-summary-loading" />
           Loading monthly ledger
         </div>
       )}
 
       {ledger && (
-        <div className="rounded-xl sm:rounded-2xl bg-[var(--color-bg-card)] overflow-hidden shadow-sm">
+        <div className="relative rounded-xl sm:rounded-2xl bg-[var(--color-bg-card)] overflow-hidden shadow-sm">
+          <WinterSnowCap seed="admin-summary-table" />
           <table className="w-full table-fixed border-collapse text-[clamp(10px,2.7vw,13px)] leading-tight tabular-nums">
             <thead>
               <tr className="bg-[var(--color-bg-card-hover)] text-[var(--color-text-secondary)] text-[clamp(9.5px,2.5vw,12px)]">

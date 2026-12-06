@@ -9,7 +9,7 @@ const quickThemes = [
   { id: 'royal', label: 'Royal', color: '#2563EB' },
   { id: 'nordic-slate', label: 'Nordic', color: '#60A5FA' },
   { id: 'ember-tide', label: 'Ember', color: '#F97316' },
-  { id: 'abstract', label: 'Abstract', color: '#FFFFFF' },
+  { id: 'winter', label: 'Winter', color: '#0EA5E9' },
   { id: 'arcade-overdrive', label: 'Arcade', color: '#00F0FF' },
   { id: 'jungle-nebula', label: 'Jungle', color: '#57C27A' },
 ];

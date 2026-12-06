@@ -7,6 +7,7 @@ import { ArrowLeft, ChevronRight, ChevronDown, ChevronUp, Clock } from 'lucide-r
 import { useKpiData } from '@/utils/useKpiData';
 import { DensitySwitcher } from '@/components/ui/DensitySwitcher';
 import { LineDetailsSkeleton } from '@/components/ui/Skeletons';
+import { WinterSnowCap } from '@/components/ui/WinterSnowCap';
 
 function cn(...classes) {
   return classes.filter(Boolean).join(' ');
@@ -273,11 +274,12 @@ export function LineDetailsContent({
 
       {/* Single Unified Line Summary Card (Distinct theme tint, zero nested cards or glows) */}
       <section
-        className="rounded-2xl p-4 sm:p-5 shadow-sm"
+        className="relative overflow-hidden rounded-2xl p-4 sm:p-5 shadow-sm"
         style={{
           backgroundColor: 'color-mix(in srgb, var(--color-primary) 11%, var(--color-bg-card))',
         }}
       >
+        <WinterSnowCap />
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
           <div className="flex items-baseline gap-2 min-w-0">
             <h2 className="text-sm sm:text-base font-semibold text-[var(--color-text-main)]">
@@ -356,8 +358,9 @@ export function LineDetailsContent({
             return (
               <div
                 key={row.date || rowIndex}
-                className="px-3.5 py-2.5 rounded-xl bg-emerald-500/[0.08] flex items-center justify-between text-xs"
+                className="relative overflow-hidden px-3.5 py-2.5 rounded-xl bg-emerald-500/[0.08] flex items-center justify-between text-xs"
               >
+                <WinterSnowCap seed={`mob-hol-${safeId}-${row.date || rowIndex}`} />
                 <span className="font-medium text-[var(--color-text-main)]">
                   {formatDayShort(row.date)}
                 </span>
@@ -376,8 +379,9 @@ export function LineDetailsContent({
           return (
             <div
               key={row.date || rowIndex}
-              className="bg-[var(--color-bg-card)] rounded-xl p-3 shadow-sm"
+              className="relative overflow-hidden bg-[var(--color-bg-card)] rounded-xl p-3 shadow-sm"
             >
+              <WinterSnowCap seed={`mob-day-${safeId}-${row.date || rowIndex}`} />
               <div
                 role="button"
                 tabIndex={0}
@@ -542,8 +546,9 @@ export function LineDetailsContent({
                 return (
                   <div
                     key={row.date || rowIndex}
-                    className="rounded-2xl bg-emerald-500/[0.08] p-4 flex flex-col justify-between min-h-[196px]"
+                    className="relative overflow-hidden rounded-2xl bg-emerald-500/[0.08] p-4 flex flex-col justify-between min-h-[196px]"
                   >
+                    <WinterSnowCap seed={`desk-hol-${safeId}-${row.date || rowIndex}`} />
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-medium text-[var(--color-text-main)]">
                         {formatDayShort(row.date)}
@@ -568,8 +573,9 @@ export function LineDetailsContent({
               return (
                 <div
                   key={row.date || rowIndex}
-                  className="bg-[var(--color-bg-card)] hover:bg-[var(--color-bg-card-hover)] rounded-2xl p-4 shadow-sm transition-colors flex flex-col justify-between gap-3"
+                  className="relative overflow-hidden bg-[var(--color-bg-card)] hover:bg-[var(--color-bg-card-hover)] rounded-2xl p-4 shadow-sm transition-colors flex flex-col justify-between gap-3"
                 >
+                  <WinterSnowCap seed={`desk-day-${safeId}-${row.date || rowIndex}`} />
                   <div className="flex items-center justify-between gap-2">
                     <span className="px-2 py-0.5 rounded-md bg-[var(--color-surface)] text-xs font-medium text-[var(--color-primary)]">
                       {formatDayShort(row.date)}
@@ -667,6 +673,7 @@ export function LineDetailsContent({
         </section>
       ) : (
         <div className="hidden md:block w-full max-h-[75vh] overflow-auto bg-[var(--color-bg-card)] rounded-2xl shadow-sm hide-scrollbar relative">
+          <WinterSnowCap seed={`desk-tbl-${safeId}`} />
           <table className="w-full text-left border-collapse table-auto tabular-nums">
             <thead className="sticky top-0 z-20">
               <tr className="bg-[var(--color-bg-card-hover)] text-[var(--color-text-secondary)]">

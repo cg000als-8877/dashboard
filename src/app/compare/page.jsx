@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/Card';
+import { WinterSnowCap, WinterTitleSnow } from '@/components/ui/WinterSnowCap';
 import { useKpiData } from '@/utils/useKpiData';
 import { createKpiEngine } from '@/utils/kpiEngine';
 import {
@@ -336,9 +337,12 @@ export default function ComparePage() {
       
       {/* Page Header (Matching Dashboard typography) */}
       <header className="flex flex-col items-center text-center md:items-start md:text-left mb-4 sm:mb-6 relative z-10">
-        <h1 className="text-[20px] sm:text-[23px] md:text-[27px] font-bold tracking-normal uppercase bg-clip-text text-transparent bg-gradient-to-r from-[var(--color-text-main)] via-[var(--color-text-secondary)] to-[var(--color-text-muted)] leading-tight">
-          Comparison Center
-        </h1>
+        <div className="relative inline-block">
+          <WinterTitleSnow seed="comparison-center" variant={0} />
+          <h1 className="text-[20px] sm:text-[23px] md:text-[27px] font-bold tracking-normal uppercase bg-clip-text text-transparent bg-gradient-to-r from-[var(--color-text-main)] via-[var(--color-text-secondary)] to-[var(--color-text-muted)] leading-tight">
+            Comparison Center
+          </h1>
+        </div>
         <p className="text-[10.5px] sm:text-[11.5px] md:text-xs text-[var(--color-text-muted)] font-medium tracking-normal mt-0.5 max-w-2xl">
           Side-by-side performance evaluation, line variance metrics, and timeline comparative analysis.
         </p>
@@ -351,7 +355,7 @@ export default function ComparePage() {
             { id: 'line', label: 'Line vs Line' },
             { id: 'date', label: 'Date vs Date' },
             { id: 'month', label: 'Month vs Month' }
-          ].map((tab) => {
+          ].map((tab, idx) => {
             const isSelected = activeTab === tab.id;
             return (
               <button
@@ -359,12 +363,13 @@ export default function ComparePage() {
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  "px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-lg text-[9.5px] sm:text-xs uppercase tracking-wider font-bold transition-all cursor-pointer border-0 select-none",
+                  "relative overflow-hidden px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-lg text-[9.5px] sm:text-xs uppercase tracking-wider font-bold transition-all cursor-pointer border-0 select-none",
                   isSelected
                     ? "bg-[var(--color-bg-card)] text-[var(--color-text-main)] shadow-xs"
                     : "bg-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface-hover)]"
                 )}
               >
+                <WinterSnowCap size="tab" seed={`compare-tab-${tab.id}`} variant={idx % 5} />
                 {tab.label}
               </button>
             );

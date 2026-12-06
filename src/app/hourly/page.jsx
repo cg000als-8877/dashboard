@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Card } from '@/components/ui/Card';
+import { WinterSnowCap, WinterTitleSnow } from '@/components/ui/WinterSnowCap';
 import { Clock, Calendar as CalendarIcon, RefreshCw, AlertTriangle, Sparkles, TrendingUp, Activity, ChevronLeft, ChevronRight, ChevronDown, Calendar, Flag, ShieldCheck } from 'lucide-react';
 import { cn } from '@/components/layout/Sidebar';
 
@@ -330,10 +331,13 @@ export default function HourlyPage() {
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-2">
           <div className="flex flex-col items-center md:items-start text-center md:text-left">
-            <h1 className="text-[24px] sm:text-[30px] md:text-[38px] font-black tracking-normal leading-tight uppercase bg-clip-text text-transparent bg-gradient-to-r from-[var(--color-text-main)] via-[var(--color-text-secondary)] to-[var(--color-text-muted)] flex flex-wrap items-center justify-center md:justify-start gap-2">
-              <span>Hourly Tracking</span>
-              {selectedDate && <span className="opacity-75 font-semibold text-lg sm:text-xl md:text-2xl">- {format(parseISO(selectedDate), 'dd MMM, yy')}</span>}
-            </h1>
+            <div className="relative inline-block">
+              <WinterTitleSnow seed="hourly-tracking" variant={4} />
+              <h1 className="text-[24px] sm:text-[30px] md:text-[38px] font-black tracking-normal leading-tight uppercase bg-clip-text text-transparent bg-gradient-to-r from-[var(--color-text-main)] via-[var(--color-text-secondary)] to-[var(--color-text-muted)] flex flex-wrap items-center justify-center md:justify-start gap-2">
+                <span>Hourly Tracking</span>
+                {selectedDate && <span className="opacity-75 font-semibold text-lg sm:text-xl md:text-2xl">- {format(parseISO(selectedDate), 'dd MMM, yy')}</span>}
+              </h1>
+            </div>
             <p className="text-xs sm:text-sm md:text-base text-[var(--color-text-muted)] font-normal tracking-normal mt-1 md:mt-2 max-w-2xl">
               Intraday output targets, hourly pace tracking, and shift achievement monitoring.
             </p>
@@ -668,15 +672,16 @@ export default function HourlyPage() {
                             <button
                               onClick={() => setMobileTab('OVERALL')}
                               className={cn(
-                                "flex-1 py-1.5 px-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all duration-200 relative border flex items-center justify-center gap-1 active:scale-95",
+                                "relative overflow-hidden flex-1 py-1.5 px-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all duration-200 border flex items-center justify-center gap-1 active:scale-95",
                                 mobileTab === 'OVERALL'
                                   ? "border-transparent bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-sm font-black"
                                   : "border-transparent bg-transparent text-[var(--color-text-secondary)] font-bold hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface)]"
                               )}
                             >
+                              <WinterSnowCap size="tab" seed="hourly-tab-overall" variant={0} />
                               OVERALL
                             </button>
-                            {sortedLines.map((l) => {
+                            {sortedLines.map((l, idx) => {
                               const isTabActive = mobileTab === l.line_id;
                               const lMeta = LINE_META[l.line_id.toUpperCase()] || LINE_META['A'];
                               
@@ -685,7 +690,7 @@ export default function HourlyPage() {
                                   key={`card-inner-tab-${l.line_id}`}
                                   onClick={() => setMobileTab(l.line_id)}
                                   className={cn(
-                                    "flex-1 py-1.5 px-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all duration-200 relative border flex items-center justify-center gap-1 active:scale-95",
+                                    "relative overflow-hidden flex-1 py-1.5 px-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all duration-200 border flex items-center justify-center gap-1 active:scale-95",
                                     isTabActive
                                       ? "border-transparent text-white shadow-sm font-black"
                                       : "border-transparent bg-transparent text-[var(--color-text-secondary)] font-bold hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface)]"
@@ -696,6 +701,7 @@ export default function HourlyPage() {
                                     color: lMeta.onColor
                                   } : {}}
                                 >
+                                  <WinterSnowCap size="tab" seed={`hourly-tab-${l.line_id}`} variant={(idx + 1) % 5} />
                                   LINE {l.line_id}
                                 </button>
                               );

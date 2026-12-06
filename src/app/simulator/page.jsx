@@ -6,6 +6,7 @@ import { TitanicAnimation } from '@/components/ui/TitanicAnimation';
 import { SimulatorSkeleton } from '@/components/ui/Skeletons';
 import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
 import { cn } from '@/components/layout/Sidebar';
+import { WinterSnowCap, WinterTitleSnow } from '@/components/ui/WinterSnowCap';
 
 // ── CUSTOM 3D ISOMETRIC ICONS (ZERO OUTLINE CLUTTER, ZERO STROKES) ──
 function Icon3DSurplus({ className = "w-5 h-5 sm:w-6 sm:h-6" }) {
@@ -275,16 +276,20 @@ export default function SimulatorPage() {
         <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--color-surface)] text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-widest text-[var(--color-text-secondary)] mb-1.5 shadow-xs">
           Financial Gravity Engine
         </div>
-        <h1 className="text-[20px] min-[390px]:text-[24px] sm:text-[28px] md:text-[34px] font-black tracking-tight leading-tight uppercase bg-clip-text text-transparent bg-gradient-to-r from-[var(--color-text-main)] via-[var(--color-text-secondary)] to-[var(--color-text-muted)]">
-          Voyage Simulator
-        </h1>
+        <div className="relative inline-block">
+          <WinterTitleSnow seed="voyage-simulator" variant={3} />
+          <h1 className="text-[20px] min-[390px]:text-[24px] sm:text-[28px] md:text-[34px] font-black tracking-tight leading-tight uppercase bg-clip-text text-transparent bg-gradient-to-r from-[var(--color-text-main)] via-[var(--color-text-secondary)] to-[var(--color-text-muted)]">
+            Voyage Simulator
+          </h1>
+        </div>
         <p className="text-[10px] min-[390px]:text-[11px] sm:text-xs text-[var(--color-text-secondary)] font-normal tracking-normal mt-0.5 max-w-xl">
           Real-time physical simulation powered by live factory operations. When cost recovery drops under 10%, the ship plunges entirely to the seabed.
         </p>
       </header>
 
       {/* 2. SHIP VIEWPORT (BORDERLESS, CLEAN AMBIENT SHADOW) */}
-      <div className="w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-md sm:shadow-xl bg-[var(--color-bg-card)]">
+      <div className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-md sm:shadow-xl bg-[var(--color-bg-card)]">
+        <WinterSnowCap seed="sim-ship" />
         <TitanicAnimation 
           isSimulation={true} 
           simState={simMode} 
@@ -297,7 +302,8 @@ export default function SimulatorPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5">
         
         {/* Recovery Rate */}
-        <div className="p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-[var(--color-bg-card)] shadow-xs sm:shadow-sm flex flex-col justify-between">
+        <div className="relative overflow-hidden p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-[var(--color-bg-card)] shadow-xs sm:shadow-sm flex flex-col justify-between">
+          <WinterSnowCap seed="sim-kpi-1" />
           <span className="text-[9px] min-[390px]:text-[9.5px] sm:text-[10.5px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">
             Recovery Rate
           </span>
@@ -324,7 +330,8 @@ export default function SimulatorPage() {
         </div>
 
         {/* Simulated Income */}
-        <div className="p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-[var(--color-bg-card)] shadow-xs sm:shadow-sm flex flex-col justify-between">
+        <div className="relative overflow-hidden p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-[var(--color-bg-card)] shadow-xs sm:shadow-sm flex flex-col justify-between">
+          <WinterSnowCap seed="sim-kpi-2" />
           <span className="text-[9px] min-[390px]:text-[9.5px] sm:text-[10.5px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">
             Simulated Income
           </span>
@@ -339,7 +346,8 @@ export default function SimulatorPage() {
         </div>
 
         {/* Monthly Cost Base */}
-        <div className="p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-[var(--color-bg-card)] shadow-xs sm:shadow-sm flex flex-col justify-between">
+        <div className="relative overflow-hidden p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-[var(--color-bg-card)] shadow-xs sm:shadow-sm flex flex-col justify-between">
+          <WinterSnowCap seed="sim-kpi-3" />
           <span className="text-[9px] min-[390px]:text-[9.5px] sm:text-[10.5px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">
             Monthly Cost Base
           </span>
@@ -354,7 +362,8 @@ export default function SimulatorPage() {
         </div>
 
         {/* Projected Net Margin */}
-        <div className="p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-[var(--color-bg-card)] shadow-xs sm:shadow-sm flex flex-col justify-between">
+        <div className="relative overflow-hidden p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-[var(--color-bg-card)] shadow-xs sm:shadow-sm flex flex-col justify-between">
+          <WinterSnowCap seed="sim-kpi-4" />
           <span className="text-[9px] min-[390px]:text-[9.5px] sm:text-[10.5px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">
             Projected Net Margin
           </span>
@@ -377,7 +386,8 @@ export default function SimulatorPage() {
       </div>
 
       {/* 4. MAIN INTERACTIVE CONTROLS CARD (ZERO STROKES, ZERO DOTS) */}
-      <div className="p-3.5 sm:p-5 md:p-6 rounded-2xl bg-[var(--color-bg-card)] shadow-xs sm:shadow-sm space-y-4 sm:space-y-5">
+      <div className="relative overflow-hidden p-3.5 sm:p-5 md:p-6 rounded-2xl bg-[var(--color-bg-card)] shadow-xs sm:shadow-sm space-y-4 sm:space-y-5">
+        <WinterSnowCap seed="sim-controls" />
         
         {/* Scrubber Section */}
         <div className="space-y-2.5">

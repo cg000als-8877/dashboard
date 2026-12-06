@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Eye, EyeOff, Check, LogOut, Home } from 'lucide-react';
+import { Eye, EyeOff, Check } from 'lucide-react';
 import { cn } from '@/components/layout/Sidebar';
 import { Card } from '@/components/ui/Card';
-import { clearKpiClientCache } from '@/utils/useKpiData';
-import { useIdle } from '@/components/providers/IdleProvider';
+import { WinterSnowCap } from '@/components/ui/WinterSnowCap';
 
 const BACKEND_TABS = [
   { label: 'Data Entry', href: '/admin' },
@@ -15,16 +14,8 @@ const BACKEND_TABS = [
   { label: 'Summary', href: '/admin/summary' },
 ];
 
-const ADMIN_CARD_RED_WASHES = [
-  'radial-gradient(ellipse 42% 95% at 8% 15%, rgba(239, 68, 68, 0.20) 0%, rgba(239, 68, 68, 0.06) 48%, transparent 78%)',
-  'radial-gradient(ellipse 32% 80% at 38% 92%, rgba(220, 38, 38, 0.14) 0%, rgba(220, 38, 38, 0.04) 50%, transparent 78%)',
-  'radial-gradient(ellipse 28% 70% at 64% 8%, rgba(244, 63, 94, 0.13) 0%, transparent 72%)',
-  'radial-gradient(ellipse 38% 95% at 94% 80%, rgba(239, 68, 68, 0.22) 0%, rgba(239, 68, 68, 0.06) 48%, transparent 78%)',
-];
-
 export function AdminShell({ children }) {
   const pathname = usePathname();
-  const { isBarsHidden } = useIdle();
   const [authLoading, setAuthLoading] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
   const [adminEmail, setAdminEmail] = useState('');
@@ -144,6 +135,33 @@ export function AdminShell({ children }) {
     setAdminEmail('');
   };
 
+  const signOutRef = useRef(handleSignOut);
+  useEffect(() => {
+    signOutRef.current = handleSignOut;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const payload = { authenticated, email: adminEmail };
+    window.__baAdminBarState = payload;
+    window.dispatchEvent(new CustomEvent('ba-admin-bar-sync', { detail: payload }));
+    return () => {
+      window.__baAdminBarState = { authenticated: false, email: '' };
+      window.dispatchEvent(
+        new CustomEvent('ba-admin-bar-sync', { detail: { authenticated: false, email: '' } })
+      );
+    };
+  }, [authenticated, adminEmail]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onSignOut = () => {
+      signOutRef.current?.();
+    };
+    window.addEventListener('ba-admin-signout', onSignOut);
+    return () => window.removeEventListener('ba-admin-signout', onSignOut);
+  }, []);
+
   if (authLoading) {
     return (
       <div className="min-h-[calc(100dvh-160px)] -mx-2.5 sm:mx-0 flex items-center justify-center py-4">
@@ -262,50 +280,6 @@ export function AdminShell({ children }) {
 
   return (
     <div className="-mx-2.5 sm:mx-0 pt-0 md:pt-2">
-      {/* Mobile-Only Compact One-Line Admin Panel Under Top Bar (Hides with Top/Bottom Bars) */}
-      <div
-        className={cn(
-          'md:hidden overflow-hidden transition-all duration-500 ease-in-out origin-top',
-          isBarsHidden
-            ? '-translate-y-full opacity-0 pointer-events-none max-h-0 mb-0'
-            : 'translate-y-0 opacity-100 pointer-events-auto max-h-14 mb-2.5'
-        )}
-      >
-        <div
-          className="bg-[var(--color-bg-card)]/95 rounded-xl px-3 py-1.5 shadow-sm flex items-center justify-between gap-2"
-          style={{ backgroundImage: ADMIN_CARD_RED_WASHES.join(', ') }}
-        >
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="px-1.5 py-[2px] rounded text-[7px] font-black uppercase tracking-widest leading-none shrink-0 bg-[var(--color-primary)] text-[var(--color-on-primary)]">
-              ADMIN
-            </span>
-            <span className="text-[11px] font-medium text-[var(--color-text-secondary)] truncate min-w-0">
-              {adminEmail}
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            <Link
-              href="/"
-              onClick={() => clearKpiClientCache()}
-              aria-label="Live Home"
-              title="Live Home"
-              className="w-7 h-7 rounded-lg bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] text-[var(--color-text-main)] inline-flex items-center justify-center transition-colors"
-            >
-              <Home size={14} strokeWidth={1.9} />
-            </Link>
-            <button
-              type="button"
-              onClick={handleSignOut}
-              aria-label="Sign out"
-              title="Sign out"
-              className="w-7 h-7 rounded-lg bg-[var(--color-danger)]/15 hover:bg-[var(--color-danger)]/25 text-[var(--color-danger-text)] inline-flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <LogOut size={14} strokeWidth={1.9} />
-            </button>
-          </div>
-        </div>
-      </div>
-
       {/* Scrollable Top Backend Pills with Curved Connectors */}
       <div className="flex items-center justify-center pt-1 pb-3 sm:pb-4">
           <nav className="inline-flex items-center justify-center">
@@ -327,12 +301,13 @@ export function AdminShell({ children }) {
                   <Link
                     href={tab.href}
                     className={cn(
-                      'relative rounded-full uppercase tracking-wider transition-all duration-200 whitespace-nowrap select-none active:scale-95 inline-flex items-center justify-center leading-none',
+                      'relative overflow-hidden rounded-full uppercase tracking-wider transition-all duration-200 whitespace-nowrap select-none active:scale-95 inline-flex items-center justify-center leading-none',
                       isActive
                         ? 'z-10 h-6 md:h-7 px-3 md:px-4 text-[9.5px] sm:text-[10.5px] font-extrabold bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-md'
                         : 'h-[22px] md:h-6 px-2.5 md:px-3.5 text-[9px] sm:text-[10px] font-bold bg-[var(--color-bg-card)]/95 hover:bg-[var(--color-bg-card-hover)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] shadow-sm'
                     )}
                   >
+                    <WinterSnowCap size="tab" seed={`backend-tab-${tab.href}`} variant={idx % 5} />
                     {tab.label}
                   </Link>
 

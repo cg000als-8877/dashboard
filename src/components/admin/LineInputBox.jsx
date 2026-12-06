@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { cn } from '@/components/layout/Sidebar';
 import { formatMoney } from '@/lib/adminClientUtils';
+import { WinterSnowCap } from '@/components/ui/WinterSnowCap';
 
 const CORNER_SHADE_PRESETS = [
   [
@@ -233,6 +234,7 @@ export function LineInputBox({
     <div className="space-y-3">
       {wrapInputsCard ? (
         <div className="relative overflow-hidden bg-[var(--color-bg-card)] rounded-2xl p-3.5 sm:p-5 shadow-sm">
+          <WinterSnowCap seed={`line-box-${shadeIndex}`} />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
@@ -249,12 +251,13 @@ export function LineInputBox({
       {/* Flat Calculated Summary Strip */}
       <div
         className={cn(
-          'grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4',
+          'relative overflow-hidden grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4',
           wrapInputsCard
             ? 'bg-[var(--color-bg-card)] rounded-2xl px-4 py-3.5 shadow-sm'
             : 'bg-[var(--color-surface)] rounded-xl px-3.5 py-3'
         )}
       >
+        {wrapInputsCard && <WinterSnowCap seed={`line-strip-${shadeIndex}`} />}
         <div>
           <p className="text-[11px] font-medium text-[var(--color-text-muted)]">Total cost</p>
           <p className="text-sm font-semibold tabular-nums text-[var(--color-text-main)] mt-0.5">
