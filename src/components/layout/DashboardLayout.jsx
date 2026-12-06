@@ -85,15 +85,15 @@ export default function DashboardLayout({ children }) {
           />
         )}
 
-        {/* Mobile Detached Floating Top Header (Tap brand area to hide bars) */}
+        {/* Mobile Top Header (Docked flush to top & sides, tap brand area to hide bars) */}
         <header 
           className={cn(
-            "md:hidden fixed inset-x-1.5 top-[calc(8px+env(safe-area-inset-top,0px))] z-50 flex flex-col items-center border-0 transition-[transform,opacity] duration-300 ease-out",
-            isHidden ? "-translate-y-[calc(100%+24px)] opacity-0 pointer-events-none" : "translate-y-0 opacity-100 pointer-events-auto"
+            "md:hidden fixed top-0 inset-x-0 z-50 flex flex-col items-center border-0 transition-[transform,opacity] duration-300 ease-out",
+            isHidden ? "-translate-y-full opacity-0 pointer-events-none" : "translate-y-0 opacity-100 pointer-events-auto"
           )}
         >
-          <div className="w-full rounded-2xl bg-[var(--color-bg-card)]/92 backdrop-blur-xl shadow-[0_8px_24px_-4px_var(--shadow-color,rgba(0,0,0,0.22))] relative">
-            <div className="w-full flex items-center justify-between gap-2.5 px-2.5 py-2">
+          <div className="w-full bg-[var(--color-bg-card)]/92 backdrop-blur-xl shadow-[0_6px_18px_-4px_var(--shadow-color,rgba(0,0,0,0.2))] relative pt-[env(safe-area-inset-top,0px)]">
+            <div className="w-full flex items-center justify-between gap-2.5 px-3.5 py-2">
             <button
               type="button"
               data-hide-bars-trigger
@@ -168,7 +168,7 @@ export default function DashboardLayout({ children }) {
 
             {/* Theme & Appearance Selector Popover Modal */}
             {isMobileMenuOpen && (
-              <div className="absolute top-[calc(100%+8px)] right-0 w-[196px] bg-[var(--color-bg-card)] border-0 rounded-2xl shadow-2xl flex flex-col p-2.5 animate-[fade-down_0.15s_ease-out_both] z-[100] origin-top-right">
+              <div className="absolute top-[calc(100%+8px)] right-2.5 w-[196px] bg-[var(--color-bg-card)] border-0 rounded-2xl shadow-2xl flex flex-col p-2.5 animate-[fade-down_0.15s_ease-out_both] z-[100] origin-top-right">
                   
                   {/* Header with Title and Close Button (Stroke-free) */}
                   <div className="flex items-center justify-between pb-1.5 border-0 mb-1 px-0.5">
@@ -282,14 +282,14 @@ export default function DashboardLayout({ children }) {
                 </div>
             )}
 
-            {/* Full-Width Attached Visual Condition Bar (Home mobile only, spans left to right matching top bar) */}
+            {/* Full-Width Attached Visual Condition Bar (Home mobile only, same surface as top bar) */}
             {isDashboard && (
               <button
                 type="button"
                 onClick={toggleVisual}
                 aria-expanded={showVisual}
                 className={cn(
-                  "w-full flex items-center justify-center gap-1 px-2.5 py-0.5 rounded-t-none rounded-b-2xl bg-[var(--color-surface)]/55 hover:bg-[var(--color-surface-hover)]/65 transition-colors duration-150 active:opacity-80 cursor-pointer select-none border-0 outline-none",
+                  "w-full flex items-center justify-center gap-1 px-3.5 py-0.5 bg-transparent hover:bg-[var(--color-surface)]/30 transition-colors duration-150 active:opacity-80 cursor-pointer select-none border-0 outline-none",
                   showVisual
                     ? "text-[var(--color-primary)]"
                     : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]"
@@ -444,8 +444,8 @@ export default function DashboardLayout({ children }) {
           className={cn(
             "flex-1 overflow-y-auto w-full px-3.5 sm:px-5 md:px-8 pb-[calc(76px+env(safe-area-inset-bottom,0px))] md:pb-8 md:pt-8 relative z-10 hide-scrollbar md:[scrollbar-width:auto]",
             isDashboard
-              ? "pt-[calc(88px+env(safe-area-inset-top,0px))] dashboard-stroke-free"
-              : "pt-[calc(70px+env(safe-area-inset-top,0px))] non-dashboard-stroke-free"
+              ? "pt-[calc(78px+env(safe-area-inset-top,0px))] dashboard-stroke-free"
+              : "pt-[calc(62px+env(safe-area-inset-top,0px))] non-dashboard-stroke-free"
           )}
         >
           <div className="w-full max-w-[1800px] mx-auto">
