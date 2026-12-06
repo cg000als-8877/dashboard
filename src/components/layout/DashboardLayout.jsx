@@ -126,8 +126,8 @@ export default function DashboardLayout({ children }) {
               </div>
             </button>
             
-            {/* Top Right Controls */}
-            <div className="flex items-center gap-1.5 shrink-0 relative z-50">
+            {/* Top Right Controls (Shape-free bare icons) */}
+            <div className="flex items-center gap-1 shrink-0 relative z-50">
               {/* Visual Theme Palette Toggle */}
               <button 
                 type="button"
@@ -136,15 +136,15 @@ export default function DashboardLayout({ children }) {
                   setIsBurgerOpen(false);
                 }} 
                 className={cn(
-                  "w-8 h-8 rounded-xl border-0 shadow-none outline-none transition-[background-color,color,transform] duration-150 active:scale-95 flex items-center justify-center cursor-pointer",
+                  "w-8 h-8 bg-transparent border-0 shadow-none outline-none transition-[color,transform] duration-150 active:scale-90 flex items-center justify-center cursor-pointer",
                   isMobileMenuOpen
-                    ? "bg-[var(--color-primary)]/18 text-[var(--color-primary)]"
-                    : "bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface-hover)]"
+                    ? "text-[var(--color-primary)]"
+                    : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]"
                 )}
                 aria-label="Open Theme Palette"
                 title="Change Visual Theme"
               >
-                <Palette size={16} strokeWidth={1.75} />
+                <Palette size={18} strokeWidth={1.8} />
               </button>
 
               {/* Light / Dark Mode Toggle Button */}
@@ -155,22 +155,22 @@ export default function DashboardLayout({ children }) {
                   setIsBurgerOpen(false);
                   setIsMobileMenuOpen(false);
                 }}
-                className="w-8 h-8 rounded-xl bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] border-0 shadow-none outline-none text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] transition-[background-color,color,transform] duration-150 active:scale-95 flex items-center justify-center cursor-pointer relative overflow-hidden"
+                className="w-8 h-8 bg-transparent border-0 shadow-none outline-none text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] transition-[color,transform] duration-150 active:scale-90 flex items-center justify-center cursor-pointer relative overflow-hidden"
                 aria-label="Toggle Light/Dark Mode"
                 title="Toggle Light/Dark Mode"
               >
-                <span className="relative w-4 h-4 flex items-center justify-center">
+                <span className="relative w-[18px] h-[18px] flex items-center justify-center">
                   <Sun
-                    size={16}
-                    strokeWidth={1.75}
+                    size={18}
+                    strokeWidth={1.8}
                     className={cn(
                       "absolute text-amber-400 transition-[transform,opacity] duration-300 ease-out",
                       mode === 'dark' ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0"
                     )}
                   />
                   <Moon
-                    size={16}
-                    strokeWidth={1.75}
+                    size={18}
+                    strokeWidth={1.8}
                     className={cn(
                       "absolute text-indigo-500 transition-[transform,opacity] duration-300 ease-out",
                       mode === 'light' ? "rotate-0 scale-100 opacity-100" : "rotate-90 scale-0 opacity-0"

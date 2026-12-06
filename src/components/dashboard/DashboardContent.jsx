@@ -15,7 +15,7 @@ import { cn } from '@/components/layout/Sidebar';
 import { CostRecoveryJar } from '@/components/dashboard/CostRecoveryJar';
 import { CostRecoveryPie } from '@/components/dashboard/CostRecoveryPie';
 import { MonthSelectorBar } from '@/components/dashboard/MonthSelectorBar';
-import { WinterTitleSnow } from '@/components/ui/WinterSnowCap';
+import { WinterSnowCap, WinterLetterSnow } from '@/components/ui/WinterSnowCap';
 import { useIdle } from '@/components/providers/IdleProvider';
 
 const DEFAULT_LINE_ITEMS = {
@@ -1242,9 +1242,13 @@ export function DashboardContent({ month, isArchive = false }) {
         )}>
           <h2 className="text-[21px] sm:text-[24px] md:text-[29px] font-black tracking-tight uppercase text-[var(--color-text-main)] text-center leading-tight [filter:var(--shadow-text)]">
             <span className="relative inline-block">
-              <WinterTitleSnow seed="factory-financials" variant={0} />
-              Factory Financials
+              <WinterLetterSnow variant={0} />F
             </span>
+            ac
+            <span className="relative inline-block">
+              <WinterLetterSnow variant={1} />t
+            </span>
+            ory Financials
           </h2>
           <p className="text-[8.5px] sm:text-[11.5px] md:text-xs text-[var(--color-text-muted)] font-medium tracking-normal text-center mt-0.5 flex items-center justify-center whitespace-nowrap gap-1">
             <span className="hidden sm:inline">Financial Data Analyst :</span>
@@ -2082,10 +2086,24 @@ export function DashboardContent({ month, isArchive = false }) {
               {/* Header Title & Date Subtitle (Kept center-aligned & uppercase per user) */}
               <div className="flex flex-col items-center justify-center mb-5 sm:mb-6 text-center">
                 <h2 className="text-[20px] sm:text-[23px] md:text-[27px] font-bold tracking-tight uppercase text-[var(--color-text-main)] text-center leading-tight">
-                  <span className="relative inline-block">
-                    <WinterTitleSnow seed={`line-summary-${activeMonthName}`} variant={2} />
-                    LINE SUMMARY — {activeMonthName.toUpperCase()}
-                  </span>
+                  {(() => {
+                    const summaryTitle = `LINE SUMMARY — ${activeMonthName.toUpperCase()}`;
+                    const iceVariants = [0, 3, 1];
+                    let matchCount = 0;
+                    return summaryTitle.split('').map((ch, charIdx) => {
+                      if (ch === 'E' || ch === 'R' || ch === 'B') {
+                        const v = iceVariants[matchCount % iceVariants.length];
+                        matchCount += 1;
+                        return (
+                          <span key={charIdx} className="relative inline-block">
+                            <WinterLetterSnow variant={v} />
+                            {ch}
+                          </span>
+                        );
+                      }
+                      return <React.Fragment key={charIdx}>{ch}</React.Fragment>;
+                    });
+                  })()}
                 </h2>
                 <div className="mt-1 flex flex-col items-center justify-center text-center">
                   <DashboardDateRange dateInfo={activeDateInfo} workingDays={currentStatsForDate?.workingDays} />
@@ -2427,7 +2445,7 @@ export function DashboardContent({ month, isArchive = false }) {
 
                           {/* Segmented Line Tabs (Active non-idle lines only) */}
                           <div className="flex items-center justify-center gap-1.5 pt-0.5">
-                            {activeLineIds.map(lineId => {
+                            {activeLineIds.map((lineId, idx) => {
                               const isSelected = resolvedMobileLine === lineId;
                               return (
                                 <button
@@ -2435,13 +2453,18 @@ export function DashboardContent({ month, isArchive = false }) {
                                   type="button"
                                   onClick={() => setSelectedMobileLine(lineId)}
                                   className={cn(
-                                    "px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer border-0 outline-none select-none",
+                                    "relative overflow-hidden px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer border-0 outline-none select-none",
                                     isSelected 
                                       ? "bg-[var(--color-primary)] text-[var(--color-on-primary,white)] shadow-sm" 
                                       : "bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface-hover)]"
                                   )}
                                   aria-label={`Select Line ${lineId}`}
                                 >
+                                  <WinterSnowCap
+                                    size="tab"
+                                    seed={`mobile-line-tab-${lineId}`}
+                                    variant={idx % 4}
+                                  />
                                   Line {lineId}
                                 </button>
                               );

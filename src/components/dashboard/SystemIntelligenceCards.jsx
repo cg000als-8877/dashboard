@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { cn } from '@/components/layout/Sidebar';
+import { WinterSnowCap } from '@/components/ui/WinterSnowCap';
 
 const CATEGORIES = [
   { id: 'all', label: 'All' },
@@ -274,7 +275,7 @@ export function SystemIntelligenceCards({
     <div className="space-y-3 sm:space-y-4">
       {/* Clean Single-Row Filter Bar */}
       <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[var(--color-bg-card)] shadow-sm select-none">
-        {CATEGORIES.map((cat) => {
+        {CATEGORIES.map((cat, idx) => {
           const isSelected = activeTab === cat.id;
           return (
             <button
@@ -283,12 +284,19 @@ export function SystemIntelligenceCards({
               onClick={() => setActiveTab(cat.id)}
               aria-pressed={isSelected}
               className={cn(
-                'py-1.5 px-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer outline-none text-center whitespace-nowrap',
+                'relative overflow-hidden py-1.5 px-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer outline-none text-center whitespace-nowrap',
                 isSelected
                   ? 'bg-[var(--color-primary)] text-[var(--color-on-primary,white)] shadow-xs'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface)]'
               )}
             >
+              {(idx === 0 || idx === 2 || idx === 3) && (
+                <WinterSnowCap
+                  size="tab"
+                  seed={`insight-cat-${cat.id}`}
+                  variant={idx === 2 ? 4 : idx === 3 ? 1 : 0}
+                />
+              )}
               {cat.label}
             </button>
           );
@@ -300,8 +308,9 @@ export function SystemIntelligenceCards({
         {filteredItems.map((item) => (
           <div
             key={item.id}
-            className="rounded-2xl bg-[var(--color-bg-card)] p-3.5 sm:p-4 shadow-sm flex flex-col justify-between gap-1.5"
+            className="relative overflow-hidden rounded-2xl bg-[var(--color-bg-card)] p-3.5 sm:p-4 shadow-sm flex flex-col justify-between gap-1.5"
           >
+            <WinterSnowCap seed={`insight-card-${item.id}`} />
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-xs font-medium text-[var(--color-text-muted)] shrink-0">
                 {item.label}

@@ -41,7 +41,7 @@ export const BG_EFFECTS = [
 ];
 
 export function getScheduledDefaultTheme() {
-  return 'bw';
+  return 'winter';
 }
 
 export function getDefaultBgEffect(modeId = 'dark') {
@@ -51,9 +51,9 @@ export function getDefaultBgEffect(modeId = 'dark') {
 const ThemeContext = createContext();
 
 export function ThemeProvider({ children }) {
-  const [visualTheme, setVisualThemeState] = useState('bw');
+  const [visualTheme, setVisualThemeState] = useState('winter');
   const [mode, setModeState] = useState('dark');
-  const [bgEffect, setBgEffectState] = useState('starlight');
+  const [bgEffect, setBgEffectState] = useState('snowfall');
   const [mounted, setMounted] = useState(false);
   const activeTransitionRef = useRef(null);
 
@@ -85,19 +85,20 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     setMounted(true);
 
-    // Apply B&W + Dark Mode + Starlight Background as default for any device
-    const isDefaultApplied = localStorage.getItem('app-bw-starlight-dark-v1');
+    // Apply Winter + Night Mode + Snowfall Background as default for any device
+    const isDefaultApplied = localStorage.getItem('app-winter-dark-default-v1');
+    localStorage.removeItem('app-bw-starlight-dark-v1');
 
     if (!isDefaultApplied) {
-      localStorage.setItem('app-bw-starlight-dark-v1', 'true');
-      localStorage.setItem('app-visual-theme', 'bw');
+      localStorage.setItem('app-winter-dark-default-v1', 'true');
+      localStorage.setItem('app-visual-theme', 'winter');
       localStorage.setItem('app-mode', 'dark');
       localStorage.setItem('theme', 'dark');
-      localStorage.setItem('app-bg-effect', 'starlight');
+      localStorage.setItem('app-bg-effect', 'snowfall');
       localStorage.setItem('app-bg-effect-dark', 'starlight');
-      setVisualThemeState('bw');
+      setVisualThemeState('winter');
       setModeState('dark');
-      setBgEffectState('starlight');
+      setBgEffectState('snowfall');
       return;
     }
 
@@ -121,7 +122,7 @@ export function ThemeProvider({ children }) {
       storedVisualTheme &&
       (VISUAL_THEMES.some((t) => t.id === storedVisualTheme) || storedVisualTheme === 'bw')
         ? storedVisualTheme
-        : 'bw';
+        : 'winter';
 
     setVisualThemeState(resolvedTheme);
     setModeState(resolvedMode);

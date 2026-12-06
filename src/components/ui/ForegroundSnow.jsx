@@ -84,8 +84,8 @@ export const ForegroundSnow = memo(function ForegroundSnow() {
     };
     resize();
 
-    // Very light count & low opacity so data stays 100% readable
-    const count = width < 768 ? 8 : 15;
+    // Gentle foreground count & low opacity so data stays 100% readable
+    const count = width < 768 ? 14 : 24;
     let gustOrigin = width * (0.25 + Math.random() * 0.5);
 
     const flakes = Array.from({ length: count }, (_, idx) => {

@@ -212,8 +212,11 @@ export function WinterTitleSnow({ seed = 'title', variant, className = '' }) {
   return (
     <span
       aria-hidden="true"
-      className={`winter-snow-only pointer-events-none select-none absolute inset-x-0 -top-[3px] sm:-top-[4px] h-[7px] z-20 ${className}`}
-      style={mirror ? { transform: 'scaleX(-1)' } : undefined}
+      className={`winter-snow-only pointer-events-none select-none absolute inset-x-0 h-[1px] z-20 ${className}`}
+      style={{
+        top: '0.28em',
+        ...(mirror ? { transform: 'scaleX(-1)' } : undefined),
+      }}
     >
       {preset.map((item, idx) => {
         const shape = TITLE_PIECE_PATHS[item.piece];
@@ -223,8 +226,9 @@ export function WinterTitleSnow({ seed = 'title', variant, className = '' }) {
           <svg
             key={idx}
             viewBox={shape.vb}
+            preserveAspectRatio="none"
             aria-hidden="true"
-            className="winter-snow-drift absolute bottom-0 max-w-[34%]"
+            className="winter-snow-drift block absolute bottom-0 max-w-[34%]"
             style={{
               left: item.left,
               width: `${item.w}px`,
@@ -248,5 +252,160 @@ export function WinterTitleSnow({ seed = 'title', variant, className = '' }) {
         );
       })}
     </span>
+  );
+}
+
+export function WinterLetterSnow({ variant = 0, className = '' }) {
+  const reactId = useId();
+  const safeId = reactId.replace(/[^a-zA-Z0-9_-]/g, '');
+  const shape = TITLE_PIECE_PATHS[Math.abs(variant) % TITLE_PIECE_PATHS.length];
+
+  return (
+    <span
+      aria-hidden="true"
+      className={`winter-snow-only pointer-events-none select-none absolute inset-x-0 h-[1px] z-20 ${className}`}
+      style={{ top: '0.28em' }}
+    >
+      <svg
+        viewBox={shape.vb}
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        className="winter-snow-drift block absolute bottom-0 w-full h-[5.5px] sm:h-[6.5px]"
+      >
+        <defs>
+          <linearGradient id={`${safeId}-lb`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.94" />
+            <stop offset="100%" stopColor="#BAE6FD" stopOpacity="0.65" />
+          </linearGradient>
+          <linearGradient id={`${safeId}-lf`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.99" />
+            <stop offset="100%" stopColor="#F0F9FF" stopOpacity="0.88" />
+          </linearGradient>
+        </defs>
+        <path d={shape.back} fill={`url(#${safeId}-lb)`} />
+        <path d={shape.front} fill={`url(#${safeId}-lf)`} />
+      </svg>
+    </span>
+  );
+}
+
+/**
+ * Miniature 3D-shaded snowman figurine sculpted without strokes or circular dots
+ * for the mobile bottom nav bar in Winter theme.
+ */
+export function WinterBarSnowman({ className = '' }) {
+  const reactId = useId();
+  const safeId = reactId.replace(/[^a-zA-Z0-9_-]/g, '');
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`winter-snow-only pointer-events-none select-none ${className}`}
+    >
+      <svg
+        viewBox="0 0 32 36"
+        aria-hidden="true"
+        className="w-[27px] h-[31px] overflow-visible drop-shadow-[0_2px_4px_rgba(15,23,42,0.28)]"
+      >
+        <defs>
+          <radialGradient id={`${safeId}-body`} cx="36%" cy="30%" r="70%">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="55%" stopColor="#F0F9FF" />
+            <stop offset="86%" stopColor="#BAE6FD" />
+            <stop offset="100%" stopColor="#93C5FD" />
+          </radialGradient>
+          <radialGradient id={`${safeId}-head`} cx="35%" cy="28%" r="72%">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="58%" stopColor="#F0F9FF" />
+            <stop offset="90%" stopColor="#BAE6FD" />
+            <stop offset="100%" stopColor="#93C5FD" />
+          </radialGradient>
+          <linearGradient id={`${safeId}-scarf`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#38BDF8" />
+            <stop offset="100%" stopColor="#0284C7" />
+          </linearGradient>
+          <linearGradient id={`${safeId}-hat`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#334155" />
+            <stop offset="100%" stopColor="#0F172A" />
+          </linearGradient>
+        </defs>
+
+        {/* Sculpted pine-twig arms extending gently outward */}
+        <path
+          d="M 9.2,22.2 L 3.8,19.1 L 2.2,17.2 L 3.3,16.4 L 4.6,18 L 4.8,16.1 L 5.8,16.2 L 5.6,18.7 L 9.8,21 Z"
+          fill="#6B4423"
+        />
+        <path
+          d="M 22.8,22.2 L 28.2,19.1 L 29.8,17.2 L 28.7,16.4 L 27.4,18 L 27.2,16.1 L 26.2,16.2 L 26.4,18.7 L 22.2,21 Z"
+          fill="#6B4423"
+        />
+
+        {/* Soft shadow snow pedestal anchoring statue to the bar */}
+        <path
+          d="M 4.5,33.8 C 6.5,30.2 10.5,29.5 16,29.5 C 21.5,29.5 25.5,30.2 27.5,33.8 C 25.5,35.6 22,35.4 16,35.4 C 10,35.4 6.5,35.6 4.5,33.8 Z"
+          fill="#E0F2FE"
+        />
+
+        {/* Lower torso snowball */}
+        <path
+          d="M 7.8,25 C 7.4,19.8 11,16.8 16,16.8 C 21,16.8 24.6,19.8 24.2,25 C 23.8,29.6 20.6,32.4 16,32.4 C 11.4,32.4 8.2,29.6 7.8,25 Z"
+          fill={`url(#${safeId}-body)`}
+        />
+
+        {/* Cozy glacier scarf tail + collar */}
+        <path
+          d="M 18.6,18.2 L 21.6,17.8 L 23.4,24.4 C 22,25 20.2,24.8 19.2,23.8 Z"
+          fill="#0369A1"
+        />
+        <path
+          d="M 9.6,16.4 C 12.8,17.8 19.2,17.8 22.4,16.4 L 23,18.7 C 19.2,20.2 12.8,20.2 9,18.7 Z"
+          fill={`url(#${safeId}-scarf)`}
+        />
+
+        {/* Head snowball */}
+        <path
+          d="M 10,12.2 C 9.8,8.5 12.4,6.4 16,6.4 C 19.6,6.4 22.2,8.5 22,12.2 C 21.8,15.5 19.4,17.3 16,17.3 C 12.6,17.3 10.2,15.5 10,12.2 Z"
+          fill={`url(#${safeId}-head)`}
+        />
+
+        {/* Happy crescent winter eyes & warm tangerine carrot nose */}
+        <path
+          d="M 12.7,11.8 C 13.1,10.7 14.3,10.7 14.7,11.8 C 14.1,11.4 13.3,11.4 12.7,11.8 Z"
+          fill="#0F172A"
+        />
+        <path
+          d="M 17.5,11.8 C 17.9,10.7 19.1,10.7 19.5,11.8 C 18.9,11.4 18.1,11.4 17.5,11.8 Z"
+          fill="#0F172A"
+        />
+        <path
+          d="M 15.6,12.2 C 15.5,11.8 16.1,11.6 16.5,11.8 L 21.6,12.7 C 21.9,12.8 21.9,13.1 21.6,13.2 L 16.4,13.7 C 15.8,13.8 15.6,13 15.6,12.2 Z"
+          fill="#F97316"
+        />
+
+        {/* Mini top hat tilted slightly with sky-blue band & snow puff on crown */}
+        <g transform="rotate(-5 16 6)">
+          <path
+            d="M 11.4,1.6 C 11.4,1 12,0.8 16,0.8 C 20,0.8 20.6,1 20.6,1.6 L 20.1,6.8 L 11.9,6.8 Z"
+            fill={`url(#${safeId}-hat)`}
+          />
+          <path d="M 11.8,5.1 L 20.2,5.1 L 20.1,6.4 L 11.9,6.4 Z" fill="#38BDF8" />
+          <path
+            d="M 8.6,6.8 C 8.6,6.2 9.4,6 16,6 C 22.6,6 23.4,6.2 23.4,6.8 C 23.4,7.4 22.6,7.7 16,7.7 C 9.4,7.7 8.6,7.4 8.6,6.8 Z"
+            fill="#0F172A"
+          />
+          {/* Tiny puff of snow resting on hat crown */}
+          <path
+            d="M 11.6,1.5 C 12.4,0.2 14.4,-0.1 16.2,0.4 C 17.6,-0.1 19.4,0.4 20.3,1.5 C 18.8,1.2 17.3,1.8 15.8,1.4 C 14.3,1.8 12.8,1.3 11.6,1.5 Z"
+            fill="#FFFFFF"
+          />
+        </g>
+
+        {/* Front pillowy snow ridge blending base directly into the navbar rim drift */}
+        <path
+          d="M 4.2,34.4 C 7,31.2 10.6,32.5 14,31.4 C 17.2,30.4 20.4,32.8 23.6,31.6 C 25.5,31 27,32.4 28,34.4 C 25,35.8 20.5,36 16,36 C 11.5,36 7,35.8 4.2,34.4 Z"
+          fill="#FFFFFF"
+        />
+      </svg>
+    </div>
   );
 }

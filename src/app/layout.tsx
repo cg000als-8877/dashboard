@@ -55,7 +55,7 @@ export const metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="bw" data-mode="dark" data-bg-effect="starlight" suppressHydrationWarning>
+    <html lang="en" data-theme="winter" data-mode="dark" data-bg-effect="snowfall" data-snow="on" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -65,7 +65,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `
               (function() {
                 try {
-                  var migrated = localStorage.getItem('app-bw-starlight-dark-v1');
+                  var migrated = localStorage.getItem('app-winter-dark-default-v1');
+                  localStorage.removeItem('app-bw-starlight-dark-v1');
                   var m = localStorage.getItem('app-mode');
                   var t = localStorage.getItem('app-visual-theme');
                   if (t === 'ocean-dark') {
@@ -78,14 +79,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   var b = localStorage.getItem('app-bg-effect');
                   localStorage.removeItem('app-winter-snow');
                   if (!migrated) {
-                    localStorage.setItem('app-bw-starlight-dark-v1', 'true');
-                    localStorage.setItem('app-visual-theme', 'bw');
+                    localStorage.setItem('app-winter-dark-default-v1', 'true');
+                    localStorage.setItem('app-visual-theme', 'winter');
                     localStorage.setItem('app-mode', 'dark');
                     localStorage.setItem('theme', 'dark');
-                    localStorage.setItem('app-bg-effect', 'starlight');
+                    localStorage.setItem('app-bg-effect', 'snowfall');
                     m = 'dark';
-                    t = 'bw';
-                    b = 'starlight';
+                    t = 'winter';
+                    b = 'snowfall';
                   }
                   if (m) {
                     document.documentElement.setAttribute('data-mode', m);
@@ -101,7 +102,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   if (t) {
                     document.documentElement.setAttribute('data-theme', t);
                   } else {
-                    document.documentElement.setAttribute('data-theme', 'bw');
+                    t = 'winter';
+                    document.documentElement.setAttribute('data-theme', 'winter');
                   }
                   document.documentElement.setAttribute('data-snow', t === 'winter' ? 'on' : 'off');
                   if (t === 'winter' && (!b || b === 'solid' || b === 'starlight' || b === 'ember-tide-aurora')) {
@@ -111,7 +113,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   if (b && b !== 'ember-tide-aurora') {
                     document.documentElement.setAttribute('data-bg-effect', b);
                   } else {
-                    document.documentElement.setAttribute('data-bg-effect', 'starlight');
+                    document.documentElement.setAttribute('data-bg-effect', t === 'winter' ? 'snowfall' : 'starlight');
                   }
                   var z = localStorage.getItem('app_screen_zoom');
                   if (z) {

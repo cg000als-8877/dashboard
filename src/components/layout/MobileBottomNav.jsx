@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useLayoutEffect, useRef, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -12,10 +12,11 @@ import {
   X,
 } from 'lucide-react';
 import { cn } from './Sidebar';
-import { WinterSnowCap } from '@/components/ui/WinterSnowCap';
+import { WinterBarSnowman } from '@/components/ui/WinterSnowCap';
 
 const ANIM_DURATION_MS = 480;
 const BAR_HEIGHT = 48;
+const SNOW_SVG_HEIGHT = 17;
 const NOTCH_MAX_DEPTH = 26;
 const NOTCH_HALF_WIDTH = 35;
 const ORB_ARC_HEIGHT = 28;
@@ -89,6 +90,52 @@ function buildBarSvgPath(width, height, cx, depth) {
     `L ${w},0`,
     `L ${w},${height}`,
     `L 0,${height}`,
+    `Z`,
+  ].join(' ');
+}
+
+// Continuous asymmetric snowbank across bar top rim (y=6 is the exact top edge of the 48px bar)
+function buildBarSnowDriftPaths(width) {
+  const w = Math.max(width, 1);
+  const p = (frac) => (frac * w).toFixed(1);
+
+  const back = [
+    // Left wing (Home -> left shoulder)
+    `M 0,6.2 C ${p(0.025)},1.8 ${p(0.06)},1.2 ${p(0.095)},2.2 C ${p(0.135)},3.3 ${p(0.165)},1.6 ${p(0.2)},3.2 C ${p(0.22)},4.1 ${p(0.232)},5.4 ${p(0.245)},6.2 C ${p(0.215)},9.2 ${p(0.175)},11.2 ${p(0.135)},10.4 C ${p(0.095)},9.6 ${p(0.055)},13.2 ${p(0.02)},11.8 C ${p(0.006)},11.2 0,10.5 0,9.6 Z`,
+    // Left-center pocket (Lines shoulder)
+    `M ${p(0.268)},6.2 C ${p(0.288)},3.4 ${p(0.32)},1.8 ${p(0.355)},2.4 C ${p(0.388)},3 ${p(0.415)},2.2 ${p(0.438)},6.2 C ${p(0.41)},9.6 ${p(0.375)},10.8 ${p(0.34)},9.4 C ${p(0.308)},8.1 ${p(0.286)},10.2 ${p(0.268)},6.2 Z`,
+    // Center deck (Analytics zone)
+    `M ${p(0.46)},6.2 C ${p(0.482)},3.2 ${p(0.515)},1.7 ${p(0.55)},2.2 C ${p(0.585)},2.7 ${p(0.618)},1.9 ${p(0.648)},3.8 C ${p(0.662)},4.7 ${p(0.67)},5.6 ${p(0.678)},6.2 C ${p(0.645)},9.8 ${p(0.605)},11 ${p(0.568)},9.8 C ${p(0.53)},8.5 ${p(0.492)},10.6 ${p(0.46)},6.2 Z`,
+    // Right wing (Archive -> Snowman pedestal at 80% -> Others edge)
+    `M ${p(0.695)},6.2 C ${p(0.718)},3.5 ${p(0.752)},1.4 ${p(0.798)},1.2 C ${p(0.842)},1 ${p(0.865)},3.6 ${p(0.892)},3.2 C ${p(0.922)},2.7 ${p(0.952)},1.6 ${p(0.98)},2.6 C ${p(0.992)},3 ${w},4.6 ${w},6.2 L ${w},11.4 C ${p(0.972)},13 ${p(0.935)},10.2 ${p(0.898)},11.6 C ${p(0.858)},13.2 ${p(0.822)},14.2 ${p(0.782)},12.4 C ${p(0.745)},10.8 ${p(0.715)},10.2 ${p(0.695)},6.2 Z`,
+  ].join(' ');
+
+  const front = [
+    `M 0,6.1 C ${p(0.025)},2.6 ${p(0.06)},2.1 ${p(0.095)},2.9 C ${p(0.135)},3.8 ${p(0.165)},2.5 ${p(0.2)},3.8 C ${p(0.215)},4.4 ${p(0.226)},5.4 ${p(0.236)},6.1 C ${p(0.208)},8 ${p(0.172)},9.5 ${p(0.134)},8.9 C ${p(0.094)},8.3 ${p(0.056)},11.2 ${p(0.018)},10 C ${p(0.006)},9.6 0,9 0,8.2 Z`,
+    `M ${p(0.276)},6.1 C ${p(0.294)},4 ${p(0.322)},2.7 ${p(0.354)},3.1 C ${p(0.384)},3.5 ${p(0.408)},3 ${p(0.428)},6.1 C ${p(0.404)},8.4 ${p(0.372)},9.2 ${p(0.34)},8.1 C ${p(0.312)},7.2 ${p(0.292)},8.8 ${p(0.276)},6.1 Z`,
+    `M ${p(0.47)},6.1 C ${p(0.488)},3.8 ${p(0.518)},2.6 ${p(0.55)},3 C ${p(0.582)},3.4 ${p(0.614)},2.8 ${p(0.642)},4.4 C ${p(0.654)},5 ${p(0.662)},5.6 ${p(0.668)},6.1 C ${p(0.638)},8.4 ${p(0.602)},9.4 ${p(0.568)},8.4 C ${p(0.532)},7.4 ${p(0.498)},9.1 ${p(0.47)},6.1 Z`,
+    `M ${p(0.704)},6.1 C ${p(0.726)},4.1 ${p(0.756)},2.3 ${p(0.798)},2.1 C ${p(0.838)},1.9 ${p(0.864)},4.2 ${p(0.892)},3.9 C ${p(0.922)},3.5 ${p(0.952)},2.5 ${p(0.98)},3.4 C ${p(0.992)},3.8 ${w},5.1 ${w},6.1 L ${w},9.4 C ${p(0.972)},10.8 ${p(0.935)},8.6 ${p(0.898)},9.8 C ${p(0.858)},11 ${p(0.822)},11.8 ${p(0.782)},10.3 C ${p(0.748)},9 ${p(0.72)},8.6 ${p(0.704)},6.1 Z`,
+  ].join(' ');
+
+  return { back, front };
+}
+
+// Mask cutout following the animated U-notch curve so snow bevels cleanly along the notch lip
+function buildBarSnowMaskNotchPath(cx, depth) {
+  if (depth <= 0.1 || cx < 0) {
+    return '';
+  }
+  const ratio = Math.min(1, depth / NOTCH_MAX_DEPTH);
+  const topHalf = 34 * ratio;
+  const shoulderHalf = 25 * ratio;
+  const botHalf = 21 * ratio;
+
+  return [
+    `M ${(cx - topHalf).toFixed(2)},0`,
+    `L ${(cx + topHalf).toFixed(2)},0`,
+    `C ${(cx + shoulderHalf).toFixed(2)},4 ${(cx + botHalf).toFixed(2)},${SNOW_SVG_HEIGHT} ${(cx + botHalf).toFixed(2)},${SNOW_SVG_HEIGHT}`,
+    `L ${(cx - botHalf).toFixed(2)},${SNOW_SVG_HEIGHT}`,
+    `C ${(cx - botHalf).toFixed(2)},${SNOW_SVG_HEIGHT} ${(cx - shoulderHalf).toFixed(2)},4 ${(cx - topHalf).toFixed(2)},0`,
     `Z`,
   ].join(' ');
 }
@@ -184,11 +231,20 @@ export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, i
     };
   }, [activeIndex, pathname]);
 
+  const snowUid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const navRef = useRef(null);
   const svgRef = useRef(null);
   const pathRef = useRef(null);
   const orbRef = useRef(null);
+  const snowSvgRef = useRef(null);
+  const snowMaskRectRef = useRef(null);
+  const snowMaskNotchRef = useRef(null);
+  const snowBackRef = useRef(null);
+  const snowFrontRef = useRef(null);
+  const lastSnowWidthRef = useRef(0);
   const rafRef = useRef(null);
+
+  const initialSnowPaths = useMemo(() => buildBarSnowDriftPaths(390), []);
 
   const widthRef = useRef(390);
   const prevIndexRef = useRef(activeIndex);
@@ -207,6 +263,19 @@ export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, i
     }
     if (pathRef.current) {
       pathRef.current.setAttribute('d', buildBarSvgPath(w, BAR_HEIGHT, cx, depth));
+    }
+    if (snowSvgRef.current && lastSnowWidthRef.current !== w) {
+      lastSnowWidthRef.current = w;
+      snowSvgRef.current.setAttribute('viewBox', `0 0 ${w} ${SNOW_SVG_HEIGHT}`);
+      if (snowMaskRectRef.current) {
+        snowMaskRectRef.current.setAttribute('width', String(w));
+      }
+      const nextSnow = buildBarSnowDriftPaths(w);
+      if (snowBackRef.current) snowBackRef.current.setAttribute('d', nextSnow.back);
+      if (snowFrontRef.current) snowFrontRef.current.setAttribute('d', nextSnow.front);
+    }
+    if (snowMaskNotchRef.current) {
+      snowMaskNotchRef.current.setAttribute('d', buildBarSnowMaskNotchPath(cx, depth));
     }
     if (orbRef.current) {
       const orbPct = Math.max(0, Math.min(100, (orbX / w) * 100));
@@ -460,6 +529,47 @@ export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, i
             />
           </svg>
 
+          {/* Winter Theme: Accumulated Rim Snow & Miniature Snowman Statue on Nav Bar */}
+          <div
+            aria-hidden="true"
+            className="winter-snow-only pointer-events-none select-none absolute -top-[6px] inset-x-0 h-[17px] z-[22]"
+          >
+            <svg
+              ref={snowSvgRef}
+              viewBox={`0 0 390 ${SNOW_SVG_HEIGHT}`}
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="winter-snow-drift block w-full h-[17px] overflow-visible"
+            >
+              <defs>
+                <linearGradient id={`${snowUid}-bar-b`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.94" />
+                  <stop offset="100%" stopColor="#BAE6FD" stopOpacity="0.62" />
+                </linearGradient>
+                <linearGradient id={`${snowUid}-bar-f`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.99" />
+                  <stop offset="100%" stopColor="#F0F9FF" stopOpacity="0.88" />
+                </linearGradient>
+                <mask id={`${snowUid}-bar-mask`}>
+                  <rect
+                    ref={snowMaskRectRef}
+                    x="0"
+                    y="0"
+                    width="390"
+                    height={SNOW_SVG_HEIGHT}
+                    fill="white"
+                  />
+                  <path ref={snowMaskNotchRef} d="" fill="black" />
+                </mask>
+              </defs>
+              <g mask={`url(#${snowUid}-bar-mask)`}>
+                <path ref={snowBackRef} d={initialSnowPaths.back} fill={`url(#${snowUid}-bar-b)`} />
+                <path ref={snowFrontRef} d={initialSnowPaths.front} fill={`url(#${snowUid}-bar-f)`} />
+              </g>
+            </svg>
+          </div>
+          <WinterBarSnowman className="absolute left-[80%] -translate-x-1/2 -top-[28px] z-[24]" />
+
           {/* Interactive Tab Slots */}
           <nav className="absolute top-0 inset-x-0 h-[48px] z-20 grid grid-cols-5 items-center">
             {navItems.map((item, idx) => {
@@ -469,13 +579,6 @@ export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, i
 
               const slotContent = (
                 <div className="relative flex flex-col items-center justify-center w-full h-full">
-                  {!isActive && (idx === 0 || idx === 2 || idx === 4) && (
-                    <WinterSnowCap
-                      size="tab"
-                      seed={`bnav-${item.id}`}
-                      variant={idx === 2 ? 4 : idx === 4 ? 0 : 1}
-                    />
-                  )}
                   {/* Bottom outline icon disappears INSTANTLY (transition: none) on active tab so landing orb never overlaps it */}
                   <span
                     style={{
