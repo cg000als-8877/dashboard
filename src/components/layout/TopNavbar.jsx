@@ -396,10 +396,10 @@ export default function TopNavbar() {
           <div className="flex items-center p-0.5 bg-[var(--color-surface)]/80 rounded-xl gap-0.5 border-0">
             <button
               type="button"
-              onClick={() => setMode('light')}
+              onClick={(e) => setMode('light', e)}
               title="Light Mode"
               className={cn(
-                "p-1.5 rounded-lg transition-all cursor-pointer border-0 outline-none flex items-center justify-center",
+                "p-1.5 rounded-lg transition-[background-color,color,transform] duration-150 active:scale-90 cursor-pointer border-0 outline-none flex items-center justify-center",
                 mode === 'light' 
                   ? "bg-[var(--color-bg-card)] text-amber-500 shadow-xs" 
                   : "text-[var(--color-text-muted)] hover:text-amber-500 hover:bg-[var(--color-surface-hover)]"
@@ -409,10 +409,10 @@ export default function TopNavbar() {
             </button>
             <button
               type="button"
-              onClick={() => setMode('dark')}
+              onClick={(e) => setMode('dark', e)}
               title="Dark Mode"
               className={cn(
-                "p-1.5 rounded-lg transition-all cursor-pointer border-0 outline-none flex items-center justify-center",
+                "p-1.5 rounded-lg transition-[background-color,color,transform] duration-150 active:scale-90 cursor-pointer border-0 outline-none flex items-center justify-center",
                 mode === 'dark' 
                   ? "bg-[var(--color-bg-card)] text-indigo-400 shadow-xs" 
                   : "text-[var(--color-text-muted)] hover:text-indigo-400 hover:bg-[var(--color-surface-hover)]"

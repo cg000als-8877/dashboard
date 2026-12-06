@@ -663,7 +663,7 @@ export const BackgroundCanvas = memo(function BackgroundCanvas() {
 
       {/* 13. Starlight Cosmic Aura Glow */}
       {showStarlight && (
-        <div className="absolute inset-0 overflow-hidden animate-in fade-in duration-700 pointer-events-none">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
           {/* Deep Cosmic Aura Glow */}
           <div
             className="absolute inset-0 pointer-events-none"

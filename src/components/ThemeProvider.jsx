@@ -1,6 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 export const VISUAL_THEMES = [
   { id: 'royal', name: 'Royal', color: '#2563EB' },
@@ -53,6 +54,28 @@ export function ThemeProvider({ children }) {
   const [mode, setModeState] = useState('dark');
   const [bgEffect, setBgEffectState] = useState('starlight');
   const [mounted, setMounted] = useState(false);
+  const activeTransitionRef = useRef(null);
+
+  const applyThemeToDom = (themeId, modeId, bgId) => {
+    const root = document.documentElement;
+    if (root.getAttribute('data-theme') !== themeId) {
+      root.setAttribute('data-theme', themeId);
+    }
+    if (root.getAttribute('data-mode') !== modeId) {
+      root.setAttribute('data-mode', modeId);
+    }
+    if (root.getAttribute('data-bg-effect') !== bgId) {
+      root.setAttribute('data-bg-effect', bgId);
+    }
+
+    if (modeId === 'light') {
+      if (!root.classList.contains('light-mode')) root.classList.add('light-mode');
+      if (root.classList.contains('dark')) root.classList.remove('dark');
+    } else {
+      if (root.classList.contains('light-mode')) root.classList.remove('light-mode');
+      if (!root.classList.contains('dark')) root.classList.add('dark');
+    }
+  };
 
   useEffect(() => {
     setMounted(true);
@@ -113,17 +136,7 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     if (mounted) {
-      document.documentElement.setAttribute('data-theme', visualTheme);
-      document.documentElement.setAttribute('data-mode', mode);
-      document.documentElement.setAttribute('data-bg-effect', bgEffect);
-
-      if (mode === 'light') {
-        document.documentElement.classList.add('light-mode');
-        document.documentElement.classList.remove('dark');
-      } else {
-        document.documentElement.classList.remove('light-mode');
-        document.documentElement.classList.add('dark');
-      }
+      applyThemeToDom(visualTheme, mode, bgEffect);
     }
   }, [visualTheme, mode, bgEffect, mounted]);
 
@@ -135,20 +148,124 @@ export function ThemeProvider({ children }) {
     }
   };
 
-  const setMode = (modeId) => {
-    setModeState(modeId);
-    localStorage.setItem('app-mode', modeId);
-    localStorage.setItem('theme', modeId); // legacy sync
-
-    // Default Day (light) mode to 'solid' across any theme unless overridden in Day mode
+  const resolveModeBg = (modeId) => {
     const modeStorageKey = modeId === 'light' ? 'app-bg-effect-light' : 'app-bg-effect-dark';
     const savedForMode = localStorage.getItem(modeStorageKey);
-    const nextBg =
-      savedForMode && BG_EFFECTS.some((b) => b.id === savedForMode)
-        ? savedForMode
-        : getDefaultBgEffect(modeId);
+    return savedForMode && BG_EFFECTS.some((b) => b.id === savedForMode)
+      ? savedForMode
+      : getDefaultBgEffect(modeId);
+  };
+
+  const commitMode = (modeId, nextBg) => {
+    setModeState(modeId);
     setBgEffectState(nextBg);
+    localStorage.setItem('app-mode', modeId);
+    localStorage.setItem('theme', modeId); // legacy sync
     localStorage.setItem('app-bg-effect', nextBg);
+  };
+
+  const resolveTransitionOrigin = (origin) => {
+    if (typeof window === 'undefined') return { x: 0, y: 0 };
+    if (origin?.currentTarget && typeof origin.currentTarget.getBoundingClientRect === 'function') {
+      const rect = origin.currentTarget.getBoundingClientRect();
+      return {
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+      };
+    }
+    if (typeof origin?.clientX === 'number' && typeof origin?.clientY === 'number' && (origin.clientX > 0 || origin.clientY > 0)) {
+      return { x: origin.clientX, y: origin.clientY };
+    }
+    if (typeof origin?.x === 'number' && typeof origin?.y === 'number') {
+      return { x: origin.x, y: origin.y };
+    }
+    return { x: window.innerWidth - 32, y: 28 };
+  };
+
+  const setMode = (modeId, origin) => {
+    if (!modeId || modeId === mode) return;
+    const nextBg = resolveModeBg(modeId);
+
+    const canAnimate =
+      typeof document !== 'undefined' &&
+      typeof document.startViewTransition === 'function' &&
+      typeof window !== 'undefined' &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!canAnimate) {
+      commitMode(modeId, nextBg);
+      applyThemeToDom(visualTheme, modeId, nextBg);
+      return;
+    }
+
+    const { x, y } = resolveTransitionOrigin(origin);
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    if (activeTransitionRef.current) {
+      try {
+        activeTransitionRef.current.skipTransition?.();
+      } catch {
+        // Ignore already finished transition
+      }
+    }
+
+    const root = document.documentElement;
+    root.classList.add('theme-switching');
+
+    const transition = document.startViewTransition(() => {
+      flushSync(() => {
+        commitMode(modeId, nextBg);
+      });
+      applyThemeToDom(visualTheme, modeId, nextBg);
+    });
+
+    activeTransitionRef.current = transition;
+
+    const cleanupTimer = setTimeout(() => {
+      if (activeTransitionRef.current === transition) {
+        root.classList.remove('theme-switching');
+      }
+    }, 150);
+
+    transition.ready
+      .then(() => {
+        clearTimeout(cleanupTimer);
+        if (activeTransitionRef.current === transition) {
+          root.classList.remove('theme-switching');
+        }
+        root.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`,
+              `circle(${endRadius.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`,
+            ],
+          },
+          {
+            duration: 380,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          }
+        );
+      })
+      .catch(() => {
+        clearTimeout(cleanupTimer);
+        if (activeTransitionRef.current === transition) {
+          root.classList.remove('theme-switching');
+        }
+      });
+
+    transition.finished
+      .catch(() => {})
+      .finally(() => {
+        clearTimeout(cleanupTimer);
+        if (activeTransitionRef.current === transition) {
+          root.classList.remove('theme-switching');
+          activeTransitionRef.current = null;
+        }
+      });
   };
 
   const setBgEffect = (bgId) => {
@@ -160,8 +277,8 @@ export function ThemeProvider({ children }) {
     }
   };
 
-  const toggleTheme = () => {
-    setMode(mode === 'dark' ? 'light' : 'dark');
+  const toggleTheme = (origin) => {
+    setMode(mode === 'dark' ? 'light' : 'dark', origin);
   };
 
   return (

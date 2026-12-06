@@ -265,21 +265,32 @@ html[data-mode="light"] .shimmer {
   color-scheme: dark;
 }
 
-/* Polished Day/Night & Theme Transitions (Coordinated across containers, cards, and surfaces) */
+/* GPU-Composited Day/Night View Transition & Lightweight Root Fallback */
 html {
   background-color: var(--color-bg-main);
-  transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-body, aside, nav, header, main, section, footer,
-[class*="bg-[var(--color-bg"],
-[class*="bg-[var(--color-card"],
-[class*="bg-[var(--color-surface"],
-[class*="border-[var(--color-border"] {
-  transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-              border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-              color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-              box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+body {
+  transition: background-color 0.2s ease, color 0.18s ease;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+html.theme-switching,
+html.theme-switching * {
+  transition: none !important;
 }
 
 /* ═══════════════════════════════════════════

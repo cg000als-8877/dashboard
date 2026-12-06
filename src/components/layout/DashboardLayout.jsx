@@ -148,20 +148,33 @@ export default function DashboardLayout({ children }) {
               {/* Light / Dark Mode Toggle Button */}
               <button 
                 type="button"
-                onClick={() => {
-                  toggleTheme();
+                onClick={(e) => {
+                  toggleTheme(e);
                   setIsBurgerOpen(false);
                   setIsMobileMenuOpen(false);
                 }}
-                className="w-8 h-8 rounded-xl bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] border-0 shadow-none outline-none text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] transition-[background-color,color,transform] duration-150 active:scale-95 flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-xl bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] border-0 shadow-none outline-none text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] transition-[background-color,color,transform] duration-150 active:scale-95 flex items-center justify-center cursor-pointer relative overflow-hidden"
                 aria-label="Toggle Light/Dark Mode"
                 title="Toggle Light/Dark Mode"
               >
-                {mode === 'dark' ? (
-                  <Sun size={16} strokeWidth={1.75} className="text-amber-400" />
-                ) : (
-                  <Moon size={16} strokeWidth={1.75} className="text-indigo-500" />
-                )}
+                <span className="relative w-4 h-4 flex items-center justify-center">
+                  <Sun
+                    size={16}
+                    strokeWidth={1.75}
+                    className={cn(
+                      "absolute text-amber-400 transition-[transform,opacity] duration-300 ease-out",
+                      mode === 'dark' ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0"
+                    )}
+                  />
+                  <Moon
+                    size={16}
+                    strokeWidth={1.75}
+                    className={cn(
+                      "absolute text-indigo-500 transition-[transform,opacity] duration-300 ease-out",
+                      mode === 'light' ? "rotate-0 scale-100 opacity-100" : "rotate-90 scale-0 opacity-0"
+                    )}
+                  />
+                </span>
               </button>
             </div>
             </div>
