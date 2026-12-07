@@ -165,7 +165,7 @@ export default function TopNavbar() {
         {/* CENTER: Navigation Links (Website corner radius, generous vertical height, optimized day/night mode surface) */}
         <div className="hidden md:flex flex-1 justify-center items-center px-0.5 sm:px-1 lg:px-2 min-w-0">
           <nav className="relative inline-flex items-center px-2 py-1.5 sm:px-2.5 sm:py-1.5 md:px-3 md:py-2 lg:px-3.5 lg:py-2 bg-[var(--color-bg-card)]/95 dark:bg-[var(--color-bg-card)]/90 backdrop-blur-xl rounded-xl md:rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.45)] gap-0.5 sm:gap-1 md:gap-1 lg:gap-1.5 xl:gap-1.5 2xl:gap-4 shrink min-w-0 transition-all duration-300">
-            <WinterSnowCap size="bar" seed="top-nav-center-pill" className="rounded-t-xl md:rounded-t-2xl" />
+            <WinterSnowCap size="bar" placement="rim" seed="top-nav-center-pill" />
             {navItems.map((item) => {
               const isLinesItem = item.isLines;
               const isActive = isLinesItem 
@@ -304,18 +304,20 @@ export default function TopNavbar() {
             {/* Appearance Popover Modal */}
             {isThemeOpen && (
               <div className="absolute top-full right-0 mt-2 w-72 bg-[var(--color-bg-card)] rounded-2xl shadow-2xl p-3 z-50 animate-[fade-down_0.15s_ease-out_both]">
+                <WinterSnowCap placement="rim" variant={1} seed="appearance-desktop-popover" />
                 {/* Segmented Switcher: Themes vs Backgrounds */}
-                <div className="flex items-center gap-1 bg-[var(--color-surface)]/70 p-1 rounded-xl w-full mb-2.5">
+                <div className="relative z-10 flex items-center gap-1 bg-[var(--color-surface)]/70 p-1 rounded-xl w-full mb-2.5">
                   <button
                     type="button"
                     onClick={() => setAppearanceTab('themes')}
                     className={cn(
-                      "flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer border-0 outline-none select-none",
+                      "relative flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer border-0 outline-none select-none",
                       appearanceTab === 'themes'
                         ? "bg-[var(--color-bg-card)] text-[var(--color-primary)] shadow-sm font-extrabold"
                         : "text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface-hover)]"
                     )}
                   >
+                    <WinterSnowCap size="tab" placement="rim" variant={0} seed="appearance-desk-themes" />
                     <Palette size={12} />
                     <span>Themes</span>
                   </button>
@@ -324,12 +326,13 @@ export default function TopNavbar() {
                     type="button"
                     onClick={() => setAppearanceTab('backgrounds')}
                     className={cn(
-                      "flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer border-0 outline-none select-none",
+                      "relative flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer border-0 outline-none select-none",
                       appearanceTab === 'backgrounds'
                         ? "bg-[var(--color-bg-card)] text-[var(--color-primary)] shadow-sm font-extrabold"
                         : "text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface-hover)]"
                     )}
                   >
+                    <WinterSnowCap size="tab" placement="rim" variant={4} seed="appearance-desk-bgs" />
                     <Sparkles size={12} />
                     <span>Backgrounds</span>
                   </button>
@@ -357,12 +360,15 @@ export default function TopNavbar() {
                           onClick={() => setVisualTheme(t.id)}
                           title={t.full}
                           className={cn(
-                            "py-1.5 px-1 rounded-lg text-[9px] font-bold text-center truncate transition-all cursor-pointer border-0 outline-none select-none",
+                            "relative overflow-hidden py-1.5 px-1 rounded-lg text-[9px] font-bold text-center truncate transition-all cursor-pointer border-0 outline-none select-none",
                             isSelected
                               ? "bg-[var(--color-primary)] text-[var(--color-on-primary,white)] font-extrabold shadow-sm"
                               : "bg-[var(--color-surface)]/70 text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface-hover)]"
                           )}
                         >
+                          {t.id === 'winter' && (
+                            <WinterSnowCap size="tab" placement="inset" variant={1} seed="appearance-desk-winter" />
+                          )}
                           {t.label}
                         </button>
                       );
@@ -379,12 +385,15 @@ export default function TopNavbar() {
                           onClick={() => setBgEffect(b.id)}
                           title={b.full}
                           className={cn(
-                            "py-1.5 px-1 rounded-lg text-[9px] font-bold text-center truncate transition-all cursor-pointer border-0 outline-none select-none",
+                            "relative overflow-hidden py-1.5 px-1 rounded-lg text-[9px] font-bold text-center truncate transition-all cursor-pointer border-0 outline-none select-none",
                             isSelected
                               ? "bg-[var(--color-primary)] text-[var(--color-on-primary,white)] font-extrabold shadow-sm"
                               : "bg-[var(--color-surface)]/70 text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface-hover)]"
                           )}
                         >
+                          {b.id === 'snowfall' && (
+                            <WinterSnowCap size="tab" placement="inset" variant={0} seed="appearance-desk-snowfall" />
+                          )}
                           {b.label}
                         </button>
                       );

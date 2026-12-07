@@ -29,6 +29,7 @@ export function ZoomProvider({ children }) {
           setZoomState(parsed);
           document.documentElement.style.zoom = `${parsed}%`;
           document.documentElement.style.setProperty('--app-screen-zoom', `${parsed}%`);
+          document.documentElement.style.setProperty('--app-zoom-factor', String(parsed / 100));
         }
       }
     } catch (e) {
@@ -42,6 +43,7 @@ export function ZoomProvider({ children }) {
     try {
       document.documentElement.style.zoom = `${clamped}%`;
       document.documentElement.style.setProperty('--app-screen-zoom', `${clamped}%`);
+      document.documentElement.style.setProperty('--app-zoom-factor', String(clamped / 100));
       localStorage.setItem('app_screen_zoom', clamped.toString());
     } catch (e) {
       // Ignore localStorage errors

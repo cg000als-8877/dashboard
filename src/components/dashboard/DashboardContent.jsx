@@ -2153,14 +2153,15 @@ export function DashboardContent({ month, isArchive = false }) {
                     )}>
                       {/* Top-Right Corner Ambient Red Breathing Glow (Mobile critical lines) */}
                       {isMobile && !isInactive && !isProfitable && (
-                        <div 
-                          aria-hidden="true"
-                          className="absolute -top-12 -right-12 w-48 sm:w-64 h-48 sm:h-64 rounded-full pointer-events-none z-0 animate-corner-breathe"
-                          style={{
-                            background: 'radial-gradient(circle at center, rgba(239, 68, 68, 0.45) 0%, rgba(239, 68, 68, 0.18) 45%, transparent 75%)',
-                            filter: 'blur(22px)'
-                          }}
-                        />
+                        <div aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-[inherit] pointer-events-none z-0">
+                          <div
+                            className="absolute -top-12 -right-12 w-48 sm:w-64 h-48 sm:h-64 rounded-full animate-corner-breathe"
+                            style={{
+                              background: 'radial-gradient(circle at center, rgba(239, 68, 68, 0.45) 0%, rgba(239, 68, 68, 0.18) 45%, transparent 75%)',
+                              filter: 'blur(22px)'
+                            }}
+                          />
+                        </div>
                       )}
 
                       <div className={cn(
@@ -2453,7 +2454,7 @@ export function DashboardContent({ month, isArchive = false }) {
                                   type="button"
                                   onClick={() => setSelectedMobileLine(lineId)}
                                   className={cn(
-                                    "relative overflow-hidden px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer border-0 outline-none select-none",
+                                    "relative px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer border-0 outline-none select-none",
                                     isSelected 
                                       ? "bg-[var(--color-primary)] text-[var(--color-on-primary,white)] shadow-sm" 
                                       : "bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface-hover)]"
@@ -2462,6 +2463,7 @@ export function DashboardContent({ month, isArchive = false }) {
                                 >
                                   <WinterSnowCap
                                     size="tab"
+                                    placement="rim"
                                     seed={`mobile-line-tab-${lineId}`}
                                     variant={idx % 4}
                                   />

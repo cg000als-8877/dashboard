@@ -16,7 +16,7 @@ import { WinterBarSnowman } from '@/components/ui/WinterSnowCap';
 
 const ANIM_DURATION_MS = 480;
 const BAR_HEIGHT = 48;
-const SNOW_SVG_HEIGHT = 17;
+const SNOW_SVG_HEIGHT = 20;
 const NOTCH_MAX_DEPTH = 26;
 const NOTCH_HALF_WIDTH = 35;
 const ORB_ARC_HEIGHT = 28;
@@ -94,27 +94,24 @@ function buildBarSvgPath(width, height, cx, depth) {
   ].join(' ');
 }
 
-// Continuous asymmetric snowbank across bar top rim (y=6 is the exact top edge of the 48px bar)
+// Light, tastefully spaced snow caps across bar top rim (y=6 is top edge), leaving generous bare shoulders & cradling snowman at 80%
 function buildBarSnowDriftPaths(width) {
   const w = Math.max(width, 1);
   const p = (frac) => (frac * w).toFixed(1);
 
   const back = [
-    // Left wing (Home -> left shoulder)
-    `M 0,6.2 C ${p(0.025)},1.8 ${p(0.06)},1.2 ${p(0.095)},2.2 C ${p(0.135)},3.3 ${p(0.165)},1.6 ${p(0.2)},3.2 C ${p(0.22)},4.1 ${p(0.232)},5.4 ${p(0.245)},6.2 C ${p(0.215)},9.2 ${p(0.175)},11.2 ${p(0.135)},10.4 C ${p(0.095)},9.6 ${p(0.055)},13.2 ${p(0.02)},11.8 C ${p(0.006)},11.2 0,10.5 0,9.6 Z`,
-    // Left-center pocket (Lines shoulder)
-    `M ${p(0.268)},6.2 C ${p(0.288)},3.4 ${p(0.32)},1.8 ${p(0.355)},2.4 C ${p(0.388)},3 ${p(0.415)},2.2 ${p(0.438)},6.2 C ${p(0.41)},9.6 ${p(0.375)},10.8 ${p(0.34)},9.4 C ${p(0.308)},8.1 ${p(0.286)},10.2 ${p(0.268)},6.2 Z`,
-    // Center deck (Analytics zone)
-    `M ${p(0.46)},6.2 C ${p(0.482)},3.2 ${p(0.515)},1.7 ${p(0.55)},2.2 C ${p(0.585)},2.7 ${p(0.618)},1.9 ${p(0.648)},3.8 C ${p(0.662)},4.7 ${p(0.67)},5.6 ${p(0.678)},6.2 C ${p(0.645)},9.8 ${p(0.605)},11 ${p(0.568)},9.8 C ${p(0.53)},8.5 ${p(0.492)},10.6 ${p(0.46)},6.2 Z`,
-    // Right wing (Archive -> Snowman pedestal at 80% -> Others edge)
-    `M ${p(0.695)},6.2 C ${p(0.718)},3.5 ${p(0.752)},1.4 ${p(0.798)},1.2 C ${p(0.842)},1 ${p(0.865)},3.6 ${p(0.892)},3.2 C ${p(0.922)},2.7 ${p(0.952)},1.6 ${p(0.98)},2.6 C ${p(0.992)},3 ${w},4.6 ${w},6.2 L ${w},11.4 C ${p(0.972)},13 ${p(0.935)},10.2 ${p(0.898)},11.6 C ${p(0.858)},13.2 ${p(0.822)},14.2 ${p(0.782)},12.4 C ${p(0.745)},10.8 ${p(0.715)},10.2 ${p(0.695)},6.2 Z`,
+    // Subtle left shoulder puff
+    `M ${p(0.02)},6.1 C ${p(0.04)},3.4 ${p(0.072)},2.4 ${p(0.105)},3.1 C ${p(0.135)},3.7 ${p(0.155)},4.8 ${p(0.168)},6.1 C ${p(0.145)},8.2 ${p(0.122)},8.8 ${p(0.104)},8.6 C ${p(0.095)},8.5 ${p(0.091)},11.6 ${p(0.084)},11.6 C ${p(0.077)},11.6 ${p(0.074)},8.6 ${p(0.055)},8.4 C ${p(0.036)},8.2 ${p(0.022)},7.6 ${p(0.02)},6.1 Z`,
+    // Modest center-right whisper tuft
+    `M ${p(0.49)},6.1 C ${p(0.512)},3.6 ${p(0.545)},2.6 ${p(0.578)},3.2 C ${p(0.602)},3.7 ${p(0.616)},4.9 ${p(0.625)},6.1 C ${p(0.602)},8.2 ${p(0.576)},8.6 ${p(0.55)},8.2 C ${p(0.525)},7.8 ${p(0.5)},8 ${p(0.49)},6.1 Z`,
+    // Cozy snow pedestal directly beneath the 80% snowman statue
+    `M ${p(0.73)},6.2 C ${p(0.748)},3.8 ${p(0.77)},2.2 ${p(0.8)},2 C ${p(0.83)},1.8 ${p(0.852)},3.8 ${p(0.87)},6.2 C ${p(0.852)},8.8 ${p(0.836)},9.2 ${p(0.824)},9 C ${p(0.816)},8.9 ${p(0.812)},12.4 ${p(0.805)},12.4 C ${p(0.798)},12.4 ${p(0.794)},9.1 ${p(0.778)},8.9 C ${p(0.758)},8.6 ${p(0.74)},8.2 ${p(0.73)},6.2 Z`,
   ].join(' ');
 
   const front = [
-    `M 0,6.1 C ${p(0.025)},2.6 ${p(0.06)},2.1 ${p(0.095)},2.9 C ${p(0.135)},3.8 ${p(0.165)},2.5 ${p(0.2)},3.8 C ${p(0.215)},4.4 ${p(0.226)},5.4 ${p(0.236)},6.1 C ${p(0.208)},8 ${p(0.172)},9.5 ${p(0.134)},8.9 C ${p(0.094)},8.3 ${p(0.056)},11.2 ${p(0.018)},10 C ${p(0.006)},9.6 0,9 0,8.2 Z`,
-    `M ${p(0.276)},6.1 C ${p(0.294)},4 ${p(0.322)},2.7 ${p(0.354)},3.1 C ${p(0.384)},3.5 ${p(0.408)},3 ${p(0.428)},6.1 C ${p(0.404)},8.4 ${p(0.372)},9.2 ${p(0.34)},8.1 C ${p(0.312)},7.2 ${p(0.292)},8.8 ${p(0.276)},6.1 Z`,
-    `M ${p(0.47)},6.1 C ${p(0.488)},3.8 ${p(0.518)},2.6 ${p(0.55)},3 C ${p(0.582)},3.4 ${p(0.614)},2.8 ${p(0.642)},4.4 C ${p(0.654)},5 ${p(0.662)},5.6 ${p(0.668)},6.1 C ${p(0.638)},8.4 ${p(0.602)},9.4 ${p(0.568)},8.4 C ${p(0.532)},7.4 ${p(0.498)},9.1 ${p(0.47)},6.1 Z`,
-    `M ${p(0.704)},6.1 C ${p(0.726)},4.1 ${p(0.756)},2.3 ${p(0.798)},2.1 C ${p(0.838)},1.9 ${p(0.864)},4.2 ${p(0.892)},3.9 C ${p(0.922)},3.5 ${p(0.952)},2.5 ${p(0.98)},3.4 C ${p(0.992)},3.8 ${w},5.1 ${w},6.1 L ${w},9.4 C ${p(0.972)},10.8 ${p(0.935)},8.6 ${p(0.898)},9.8 C ${p(0.858)},11 ${p(0.822)},11.8 ${p(0.782)},10.3 C ${p(0.748)},9 ${p(0.72)},8.6 ${p(0.704)},6.1 Z`,
+    `M ${p(0.026)},6 C ${p(0.045)},3.7 ${p(0.074)},2.8 ${p(0.104)},3.4 C ${p(0.132)},4 ${p(0.15)},5 ${p(0.16)},6 C ${p(0.14)},7.4 ${p(0.112)},7.7 ${p(0.086)},7.5 C ${p(0.058)},7.3 ${p(0.035)},7.2 ${p(0.026)},6 Z`,
+    `M ${p(0.498)},6 C ${p(0.518)},3.9 ${p(0.546)},3 ${p(0.576)},3.5 C ${p(0.598)},3.9 ${p(0.61)},5 ${p(0.617)},6 C ${p(0.596)},7.4 ${p(0.572)},7.6 ${p(0.548)},7.4 C ${p(0.524)},7.1 ${p(0.506)},7.2 ${p(0.498)},6 Z`,
+    `M ${p(0.736)},6.1 C ${p(0.752)},4 ${p(0.772)},2.6 ${p(0.8)},2.4 C ${p(0.828)},2.2 ${p(0.848)},4 ${p(0.864)},6.1 C ${p(0.846)},7.8 ${p(0.822)},8.1 ${p(0.798)},8 C ${p(0.772)},7.8 ${p(0.748)},7.6 ${p(0.736)},6.1 Z`,
   ].join(' ');
 
   return { back, front };
@@ -481,12 +478,12 @@ export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, i
                   >
                     <defs>
                       <linearGradient id={`orb-s-${vIdx}-b`} x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.94" />
-                        <stop offset="100%" stopColor="#BAE6FD" stopOpacity="0.6" />
+                        <stop offset="0%" stopColor="#DDEEFF" stopOpacity="0.96" />
+                        <stop offset="100%" stopColor="#A9CEEF" stopOpacity="0.92" />
                       </linearGradient>
                       <linearGradient id={`orb-s-${vIdx}-f`} x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.99" />
-                        <stop offset="100%" stopColor="#F0F9FF" stopOpacity="0.88" />
+                        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="1" />
+                        <stop offset="100%" stopColor="#EEF6FF" stopOpacity="0.95" />
                       </linearGradient>
                     </defs>
                     <path d={variant.back} fill={`url(#orb-s-${vIdx}-b)`} />
@@ -532,23 +529,23 @@ export function MobileBottomNav({ isOthersOpen, onToggleOthers, onOthersClose, i
           {/* Winter Theme: Accumulated Rim Snow & Miniature Snowman Statue on Nav Bar */}
           <div
             aria-hidden="true"
-            className="winter-snow-only pointer-events-none select-none absolute -top-[6px] inset-x-0 h-[17px] z-[22]"
+            className="winter-snow-only pointer-events-none select-none absolute -top-[6px] inset-x-0 h-[20px] z-[22]"
           >
             <svg
               ref={snowSvgRef}
               viewBox={`0 0 390 ${SNOW_SVG_HEIGHT}`}
               preserveAspectRatio="none"
               aria-hidden="true"
-              className="winter-snow-drift block w-full h-[17px] overflow-visible"
+              className="winter-snow-drift block w-full h-[20px] overflow-visible"
             >
               <defs>
                 <linearGradient id={`${snowUid}-bar-b`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.94" />
-                  <stop offset="100%" stopColor="#BAE6FD" stopOpacity="0.62" />
+                  <stop offset="0%" stopColor="#DDEEFF" stopOpacity="0.96" />
+                  <stop offset="100%" stopColor="#A9CEEF" stopOpacity="0.92" />
                 </linearGradient>
                 <linearGradient id={`${snowUid}-bar-f`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.99" />
-                  <stop offset="100%" stopColor="#F0F9FF" stopOpacity="0.88" />
+                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="1" />
+                  <stop offset="100%" stopColor="#EEF6FF" stopOpacity="0.95" />
                 </linearGradient>
                 <mask id={`${snowUid}-bar-mask`}>
                   <rect

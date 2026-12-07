@@ -207,8 +207,8 @@ export function LineInputBox({
   return (
     <div className="space-y-4">
       {wrapInputsCard ? (
-        <div className="relative overflow-hidden bg-[var(--color-bg-card)] rounded-2xl p-4 sm:p-6 shadow-sm">
-          <WinterSnowCap seed={`line-box-${lineId}`} />
+        <div className="relative bg-[var(--color-bg-card)] rounded-2xl p-4 sm:p-6 shadow-sm">
+          <WinterSnowCap placement="rim" seed={`line-box-${lineId}`} variant={2} />
           <div className="relative z-10 space-y-4">{inputsAndActions}</div>
         </div>
       ) : (
@@ -218,13 +218,15 @@ export function LineInputBox({
       {/* Live Costing Summary (The focal moment) */}
       <div
         className={cn(
-          'relative overflow-hidden grid grid-cols-2 sm:grid-cols-4 gap-4',
+          'relative grid grid-cols-2 sm:grid-cols-4 gap-4',
           wrapInputsCard
             ? 'bg-[var(--color-bg-card)] rounded-2xl p-4 sm:p-5 shadow-sm'
             : 'bg-[var(--color-surface)] rounded-xl p-4'
         )}
       >
-        {wrapInputsCard && <WinterSnowCap seed={`line-strip-${lineId}`} />}
+        {wrapInputsCard && (
+          <WinterSnowCap placement="rim" seed={`line-strip-${lineId}`} variant={1} />
+        )}
         <div>
           <p className="text-xs font-medium text-[var(--color-text-muted)]">Total cost</p>
           <p className="text-base font-medium tabular-nums text-[var(--color-text-main)] mt-1">

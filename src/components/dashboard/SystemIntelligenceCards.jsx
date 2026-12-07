@@ -308,9 +308,9 @@ export function SystemIntelligenceCards({
         {filteredItems.map((item) => (
           <div
             key={item.id}
-            className="relative overflow-hidden rounded-2xl bg-[var(--color-bg-card)] p-3.5 sm:p-4 shadow-sm flex flex-col justify-between gap-1.5"
+            className="relative rounded-2xl bg-[var(--color-bg-card)] p-3.5 sm:p-4 shadow-sm flex flex-col justify-between gap-1.5"
           >
-            <WinterSnowCap seed={`insight-card-${item.id}`} />
+            <WinterSnowCap placement="rim" seed={`insight-card-${item.id}`} />
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-xs font-medium text-[var(--color-text-muted)] shrink-0">
                 {item.label}

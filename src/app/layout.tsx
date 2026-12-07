@@ -117,8 +117,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   }
                   var z = localStorage.getItem('app_screen_zoom');
                   if (z) {
-                    document.documentElement.style.zoom = z + '%';
-                    document.documentElement.style.setProperty('--app-screen-zoom', z + '%');
+                    var zn = parseInt(z, 10);
+                    if (!isNaN(zn) && zn >= 70 && zn <= 130) {
+                      document.documentElement.style.zoom = zn + '%';
+                      document.documentElement.style.setProperty('--app-screen-zoom', zn + '%');
+                      document.documentElement.style.setProperty('--app-zoom-factor', String(zn / 100));
+                    }
+                  } else {
+                    document.documentElement.style.setProperty('--app-zoom-factor', '1');
                   }
                   localStorage.removeItem('bapl_lang');
                   document.documentElement.setAttribute('lang', 'en');

@@ -270,13 +270,13 @@ export function AdminShell({ children }) {
               key={tab.href}
               href={tab.href}
               className={cn(
-                'relative overflow-hidden h-8 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center whitespace-nowrap transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                'relative h-8 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center whitespace-nowrap transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]',
                 isActive
                   ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-xs'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-surface)]'
               )}
             >
-              <WinterSnowCap size="tab" seed={`backend-tab-${tab.href}`} variant={idx % 5} />
+              <WinterSnowCap size="tab" placement="rim" seed={`backend-tab-${tab.href}`} variant={idx % 5} />
               {tab.label}
             </Link>
           );
@@ -288,8 +288,8 @@ export function AdminShell({ children }) {
         : children}
 
       {/* Compact Admin Session Footer Card (Mobile & Desktop) */}
-      <footer className="relative overflow-hidden rounded-2xl bg-[var(--color-bg-card)] px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <WinterSnowCap seed="admin-footer-card" />
+      <footer className="relative rounded-2xl bg-[var(--color-bg-card)] px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <WinterSnowCap placement="rim" seed="admin-footer-card" variant={4} />
         <div className="flex items-center gap-2 min-w-0">
           <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--color-surface)] text-[var(--color-text-main)] shrink-0">
             Admin

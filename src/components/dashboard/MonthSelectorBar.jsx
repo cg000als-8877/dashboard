@@ -78,13 +78,13 @@ export function MonthSelectorBar({
                     data-active={isSelected ? "true" : "false"}
                     onClick={() => onSelectMonth(m.id)}
                     className={cn(
-                      "relative overflow-hidden px-2.5 py-1.5 md:px-3.5 md:py-1.5 rounded-xl text-[10px] sm:text-[11px] md:text-xs xl:text-[13px] font-extrabold uppercase tracking-wide md:tracking-wider transition-all duration-200 cursor-pointer flex items-center gap-1.5 shrink-0 select-none border-0 outline-none active:scale-95",
+                      "relative px-2.5 py-1.5 md:px-3.5 md:py-1.5 rounded-xl text-[10px] sm:text-[11px] md:text-xs xl:text-[13px] font-extrabold uppercase tracking-wide md:tracking-wider transition-all duration-200 cursor-pointer flex items-center gap-1.5 shrink-0 select-none border-0 outline-none active:scale-95",
                       isSelected
                         ? "bg-[var(--color-primary)] text-[var(--color-on-primary,white)] shadow-md"
                         : "bg-[var(--color-bg-card)]/90 hover:bg-[var(--color-bg-card-hover)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]"
                     )}
                   >
-                    <WinterSnowCap size="tab" seed={`month-${m.id}-${idx}`} />
+                    <WinterSnowCap size="tab" placement="rim" seed={`month-${m.id}-${idx}`} />
                     <span>{m.short}</span>
                     {m.isLive && (
                       <span className={cn(

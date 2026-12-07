@@ -319,13 +319,31 @@ export function CostRecoveryPie({
                   {item.pct > 0 && (
                     isFrozen ? (
                       <>
-                        {/* Frozen Solid Top Ice Crust — Static & Level, keeping jar color */}
-                        <div
-                          className="absolute -top-[4px] inset-x-0 h-[6px] pointer-events-none z-10"
-                          style={{
-                            background: `linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, color-mix(in srgb, ${item.liquidColor} 78%, white 22%) 55%, ${item.liquidColor} 100%)`,
-                          }}
-                        />
+                        {/* Frozen Solid Top Ice Crust — Smooth soft frosted ice cap keeping jar color */}
+                        <div className="absolute -top-[6px] inset-x-0 h-[11px] pointer-events-none z-10">
+                          <svg
+                            viewBox="0 0 120 14"
+                            preserveAspectRatio="none"
+                            aria-hidden="true"
+                            className="w-full h-full block"
+                          >
+                            <defs>
+                              <linearGradient id={`frozen-crust-${item.id}`} x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
+                                <stop offset="55%" stopColor={item.liquidColor} stopOpacity="0.88" />
+                                <stop offset="100%" stopColor={item.liquidColor} stopOpacity="1" />
+                              </linearGradient>
+                            </defs>
+                            <path
+                              d="M 0,4.2 C 14,2.2 26,3.8 40,2.2 C 54,0.8 68,3.6 82,2 C 96,0.6 108,3 120,2.4 L 120,14 L 0,14 Z"
+                              fill={`url(#frozen-crust-${item.id})`}
+                            />
+                            <path
+                              d="M 0,4 C 14,2 26,3.6 40,2 C 54,0.6 68,3.4 82,1.8 C 96,0.4 108,2.8 120,2.2 C 108,4.6 96,3.2 82,4.4 C 68,5.8 54,3.2 40,4.6 C 26,6 14,4.4 0,5.6 Z"
+                              fill="rgba(255,255,255,0.78)"
+                            />
+                          </svg>
+                        </div>
 
                         {/* Frozen Colored Ice Body with subtle crystalline refraction & zero motion */}
                         <div

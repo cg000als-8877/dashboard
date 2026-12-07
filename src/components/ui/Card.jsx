@@ -2,16 +2,18 @@ import { cn } from "@/components/layout/Sidebar";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { WinterSnowCap } from "@/components/ui/WinterSnowCap";
 
-export function Card({ children, className, hover = false, ...props }) {
+export function Card({ children, className = '', hover = false, ...props }) {
+  const safeClassName = className ? className.replace(/\boverflow-hidden\b/g, '').trim() : '';
   return (
-    <div className={cn(
-      "relative bg-[var(--color-bg-card)] border-0 rounded-2xl p-4 md:p-6 transition-all duration-500 overflow-hidden shadow-sm",
-      hover && "hover:bg-[var(--color-bg-card-hover)] hover:-translate-y-0.5 hover:shadow-[0_12px_40px_var(--color-primary-glow)] group",
-      className
-    )}
-    {...props}
+    <div
+      className={cn(
+        "relative bg-[var(--color-bg-card)] border-0 rounded-2xl p-4 md:p-6 transition-all duration-500 shadow-sm",
+        hover && "hover:bg-[var(--color-bg-card-hover)] hover:-translate-y-0.5 hover:shadow-[0_12px_40px_var(--color-primary-glow)] group",
+        safeClassName
+      )}
+      {...props}
     >
-      <WinterSnowCap />
+      <WinterSnowCap placement="rim" />
 
       <div className="relative z-10 w-full h-full flex flex-col">
         {children}

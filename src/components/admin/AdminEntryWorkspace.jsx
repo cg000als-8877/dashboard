@@ -33,6 +33,32 @@ function createEmptyInheritedMap() {
   return { A: {}, B: {}, C: {}, D: {} };
 }
 
+function computeNextUnfilledDate(monthPayload, monthKey, todayStr) {
+  const rows = monthPayload?.dailyProduction || [];
+  const savedDates = rows
+    .filter(
+      (r) =>
+        r.date &&
+        r.date.startsWith(monthKey) &&
+        (r.status === 'ACTIVE' || r.explicit_holiday === true)
+    )
+    .map((r) => r.date)
+    .sort();
+
+  if (savedDates.length === 0) {
+    const firstOfMonth = `${monthKey}-01`;
+    return firstOfMonth <= todayStr ? firstOfMonth : todayStr;
+  }
+
+  const latestSaved = savedDates[savedDates.length - 1];
+  try {
+    const nextDay = format(addDays(parseISO(latestSaved), 1), 'yyyy-MM-dd');
+    return nextDay <= todayStr ? nextDay : todayStr;
+  } catch {
+    return todayStr;
+  }
+}
+
 function findLastActiveRowForLine(dateStr, lineId, monthsMap) {
   const monthKey = dateStr.substring(0, 7);
   const currentMonthRows = monthsMap[monthKey]?.dailyProduction || [];
@@ -85,13 +111,49 @@ function buildDraftsAndInherited(dateStr, monthsMap) {
   return { drafts, inherited };
 }
 
+const NEXT_DATE_CACHE_KEY = 'ba_admin_next_unfilled_v1';
+
+function readCachedNextDate(monthKey, todayStr) {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(NEXT_DATE_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (
+      parsed &&
+      parsed.month === monthKey &&
+      typeof parsed.date === 'string' &&
+      parsed.date.startsWith(monthKey) &&
+      parsed.date <= todayStr
+    ) {
+      return parsed.date;
+    }
+  } catch {}
+  return null;
+}
+
+function writeCachedNextDate(monthKey, dateStr) {
+  if (typeof window === 'undefined' || !monthKey || !dateStr) return;
+  try {
+    localStorage.setItem(
+      NEXT_DATE_CACHE_KEY,
+      JSON.stringify({ month: monthKey, date: dateStr })
+    );
+  } catch {}
+}
+
 function AdminInputContent({ onUnauthorized }) {
   const searchParams = useSearchParams();
   const queryDate = searchParams.get('date');
+  const hasExplicitQueryDate = Boolean(queryDate && /^\d{4}-\d{2}-\d{2}$/.test(queryDate));
 
-  const [selectedDate, setSelectedDate] = useState(() =>
-    queryDate && /^\d{4}-\d{2}-\d{2}$/.test(queryDate) ? queryDate : getTodayDateString()
-  );
+  const [selectedDate, setSelectedDate] = useState(() => {
+    if (hasExplicitQueryDate) return queryDate;
+    const todayStr = getTodayDateString();
+    return readCachedNextDate(todayStr.substring(0, 7), todayStr) || todayStr;
+  });
+  const [initialResolved, setInitialResolved] = useState(hasExplicitQueryDate);
+  const autoAlignedRef = useRef(hasExplicitQueryDate);
   const dateInputRef = useRef(null);
   const formattedDateLabel = useMemo(() => {
     try {
@@ -141,12 +203,29 @@ function AdminInputContent({ onUnauthorized }) {
         const merged = { ...monthsByKey, [selectedMonth]: data };
         setMonthsByKey(merged);
 
-        const built = buildDraftsAndInherited(selectedDate, merged);
+        let targetDate = selectedDate;
+        if (!autoAlignedRef.current) {
+          autoAlignedRef.current = true;
+          const nextUnfilled = computeNextUnfilledDate(data, selectedMonth, getTodayDateString());
+          if (nextUnfilled) {
+            writeCachedNextDate(selectedMonth, nextUnfilled);
+            if (nextUnfilled !== selectedDate) {
+              targetDate = nextUnfilled;
+              setSelectedDate(nextUnfilled);
+            }
+          }
+        }
+
+        const built = buildDraftsAndInherited(targetDate, merged);
         setLineDrafts(built.drafts);
         setInheritedFields(built.inherited);
       } catch {
         if (!cancelled) {
           setSaveMessage({ type: 'error', text: 'Could not load month data from server.' });
+        }
+      } finally {
+        if (!cancelled) {
+          setInitialResolved(true);
         }
       }
     })();
@@ -255,6 +334,14 @@ function AdminInputContent({ onUnauthorized }) {
           ...prev,
           [activeLineTab]: {},
         }));
+        const nextHint = computeNextUnfilledDate(
+          json.monthData,
+          savedMonthKey,
+          getTodayDateString()
+        );
+        if (nextHint) {
+          writeCachedNextDate(savedMonthKey, nextHint);
+        }
       }
 
       clearKpiClientCache();
@@ -270,15 +357,26 @@ function AdminInputContent({ onUnauthorized }) {
   };
 
   const statusLabel = isDateSavedActive
-    ? 'Saved'
+    ? 'SAVED'
     : isDateHoliday
-      ? 'Holiday'
-      : 'New entry';
+      ? 'HOLIDAY'
+      : 'NEW';
   const statusToneClass = isDateSavedActive
-    ? 'bg-[var(--color-success)]/14 text-[var(--color-success-text)]'
+    ? 'bg-emerald-500 text-white'
     : isDateHoliday
-      ? 'bg-amber-500/14 text-amber-500'
-      : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)]';
+      ? 'bg-amber-500 text-white'
+      : 'bg-rose-500 text-white';
+
+  if (!initialResolved && !monthData) {
+    return (
+      <div className="relative bg-[var(--color-bg-card)] rounded-2xl p-6 shadow-sm text-center">
+        <WinterSnowCap placement="rim" seed="entry-loading-card" variant={2} />
+        <p className="relative z-10 text-xs font-medium text-[var(--color-text-muted)]">
+          Loading ledger dates...
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -291,7 +389,7 @@ function AdminInputContent({ onUnauthorized }) {
         wrapInputsCard={true}
         topHeaderSlot={
           <div className="space-y-4">
-            {/* Header & Status (Calm title + status badge, zero overlapping stickers) */}
+            {/* Header */}
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h1 className="text-lg sm:text-xl font-medium tracking-tight text-[var(--color-text-main)]">
@@ -301,13 +399,10 @@ function AdminInputContent({ onUnauthorized }) {
                   Line output and costing ledger
                 </p>
               </div>
-              <span className={cn('px-2.5 py-1 rounded-lg text-xs font-medium shrink-0', statusToneClass)}>
-                {statusLabel}
-              </span>
             </div>
 
-            {/* Date Selector Row (4px scale, h-10 touch targets) */}
-            <div className="space-y-2">
+            {/* Date Selector Row (4px scale, h-10 touch targets + NEW/SAVED badge above date) */}
+            <div className="space-y-2 pt-1.5">
               <div className="flex items-center gap-2 min-w-0">
                 <button
                   type="button"
@@ -326,6 +421,14 @@ function AdminInputContent({ onUnauthorized }) {
                   }}
                   className="flex-1 min-w-0 h-10 px-4 rounded-xl bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] flex items-center justify-center relative cursor-pointer transition-colors duration-150"
                 >
+                  <span
+                    className={cn(
+                      'pointer-events-none select-none absolute -top-2 left-3 z-10 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider leading-none shadow-sm',
+                      statusToneClass
+                    )}
+                  >
+                    {statusLabel}
+                  </span>
                   <span className="text-sm font-medium text-center text-[var(--color-text-main)] tabular-nums pointer-events-none select-none">
                     {formattedDateLabel}
                   </span>
@@ -387,13 +490,13 @@ function AdminInputContent({ onUnauthorized }) {
                     type="button"
                     onClick={() => setActiveLineTab(id)}
                     className={cn(
-                      'relative overflow-hidden h-9 px-2 rounded-lg flex items-center justify-center transition-colors duration-150 cursor-pointer min-w-0',
+                      'relative h-9 px-2 rounded-lg flex items-center justify-center transition-colors duration-150 cursor-pointer min-w-0',
                       isSelected
                         ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-xs'
                         : 'bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]'
                     )}
                   >
-                    <WinterSnowCap size="tab" seed={`entry-line-${id}`} variant={idx % 5} />
+                    <WinterSnowCap size="tab" placement="rim" seed={`entry-line-${id}`} variant={idx % 5} />
                     <span className="text-xs font-medium whitespace-nowrap">
                       Line {id}
                     </span>

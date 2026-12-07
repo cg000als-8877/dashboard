@@ -274,12 +274,12 @@ export function LineDetailsContent({
 
       {/* Single Unified Line Summary Card (Distinct theme tint, zero nested cards or glows) */}
       <section
-        className="relative overflow-hidden rounded-2xl p-4 sm:p-5 shadow-sm"
+        className="relative rounded-2xl p-4 sm:p-5 shadow-sm"
         style={{
           backgroundColor: 'color-mix(in srgb, var(--color-primary) 11%, var(--color-bg-card))',
         }}
       >
-        <WinterSnowCap />
+        <WinterSnowCap placement="rim" />
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
           <div className="flex items-baseline gap-2 min-w-0">
             <h2 className="text-sm sm:text-base font-semibold text-[var(--color-text-main)]">

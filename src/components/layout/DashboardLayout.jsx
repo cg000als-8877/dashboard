@@ -17,7 +17,7 @@ import { useKpiData } from '@/utils/useKpiData';
 import { MobileHourlyTicker } from '@/components/dashboard/MobileHourlyTicker';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import { WinterSnowCap } from '@/components/ui/WinterSnowCap';
+import { WinterSnowCap, WinterSledgeScene } from '@/components/ui/WinterSnowCap';
 import { useIdle } from '@/components/providers/IdleProvider';
 
 const navItems = [
@@ -72,7 +72,10 @@ export default function DashboardLayout({ children }) {
   }
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden w-full bg-transparent relative z-10 isolate">
+    <div
+      className="flex flex-col overflow-hidden w-full bg-transparent relative z-10 isolate"
+      style={{ height: 'calc(100dvh / var(--app-zoom-factor, 1))' }}
+    >
       {/* Desktop Top Navbar (Hidden on Mobile, Sticky on PC) */}
       <div className="hidden md:flex flex-col flex-shrink-0 z-40 relative w-full">
         <TopNavbar />
@@ -184,9 +187,10 @@ export default function DashboardLayout({ children }) {
             {/* Theme & Appearance Selector Popover Modal */}
             {isMobileMenuOpen && (
               <div className="absolute top-[calc(100%+8px)] right-2.5 w-[196px] bg-[var(--color-bg-card)] border-0 rounded-2xl shadow-2xl flex flex-col p-2.5 animate-[fade-down_0.15s_ease-out_both] z-[100] origin-top-right">
+                  <WinterSnowCap placement="rim" variant={1} seed="appearance-mobile-popover" />
                   
                   {/* Header with Title and Close Button (Stroke-free) */}
-                  <div className="flex items-center justify-between pb-1.5 border-0 mb-1 px-0.5">
+                  <div className="relative z-10 flex items-center justify-between pt-1 pb-1.5 border-0 mb-1 px-0.5">
                     <span className="text-[9px] font-black uppercase tracking-wider text-[var(--color-text-main)]">
                       Appearance &amp; Style
                     </span>
@@ -208,12 +212,13 @@ export default function DashboardLayout({ children }) {
                       title="Color Palette"
                       aria-label="Color Palette"
                       className={cn(
-                        "py-1.5 px-2 rounded-lg flex items-center justify-center transition-all cursor-pointer text-center border-0 outline-none",
+                        "relative py-1.5 px-2 rounded-lg flex items-center justify-center transition-all cursor-pointer text-center border-0 outline-none",
                         mobileThemeTab === 'palette'
                           ? "bg-[var(--color-bg-card)] text-[var(--color-primary)] shadow-xs"
                           : "text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-bg-card)]/40"
                       )}
                     >
+                      <WinterSnowCap size="tab" placement="rim" variant={0} seed="appearance-mob-palette" />
                       <Palette size={16} strokeWidth={2.2} className={mobileThemeTab === 'palette' ? "text-[var(--color-primary)]" : ""} />
                     </button>
 
@@ -224,12 +229,13 @@ export default function DashboardLayout({ children }) {
                       title="Background Effects"
                       aria-label="Background Effects"
                       className={cn(
-                        "py-1.5 px-2 rounded-lg flex items-center justify-center transition-all cursor-pointer text-center border-0 outline-none",
+                        "relative py-1.5 px-2 rounded-lg flex items-center justify-center transition-all cursor-pointer text-center border-0 outline-none",
                         mobileThemeTab === 'background'
                           ? "bg-[var(--color-bg-card)] text-[var(--color-primary)] shadow-xs"
                           : "text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-bg-card)]/40"
                       )}
                     >
+                      <WinterSnowCap size="tab" placement="rim" variant={4} seed="appearance-mob-bg" />
                       <Sparkles size={16} strokeWidth={2.2} className={mobileThemeTab === 'background' ? "text-[var(--color-primary)]" : ""} />
                     </button>
                   </div>
@@ -245,12 +251,15 @@ export default function DashboardLayout({ children }) {
                             type="button"
                             onClick={() => { setVisualTheme(t.id); }}
                             className={cn(
-                              "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border-0 text-[10px] sm:text-[11px] font-semibold transition-all cursor-pointer text-left leading-tight outline-none select-none",
+                              "relative overflow-hidden w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border-0 text-[10px] sm:text-[11px] font-semibold transition-all cursor-pointer text-left leading-tight outline-none select-none",
                               isSelected
                                 ? "bg-[var(--color-primary)]/15 text-[var(--color-primary)] shadow-xs font-bold"
                                 : "bg-[var(--color-surface)]/60 text-[var(--color-text-secondary)] hover:bg-[var(--color-surface)] hover:text-[var(--color-text-main)]"
                             )}
                           >
+                            {t.id === 'winter' && (
+                              <WinterSnowCap size="tab" placement="inset" variant={1} seed="appearance-item-winter" />
+                            )}
                             <div className="flex items-center gap-2 min-w-0">
                               <span 
                                 className="w-2.5 h-2.5 rounded-[4px] shrink-0" 
@@ -278,12 +287,15 @@ export default function DashboardLayout({ children }) {
                             type="button"
                             onClick={() => { setBgEffect(b.id); }}
                             className={cn(
-                              "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border-0 text-[10px] sm:text-[11px] font-semibold transition-all cursor-pointer text-left leading-tight outline-none select-none",
+                              "relative overflow-hidden w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border-0 text-[10px] sm:text-[11px] font-semibold transition-all cursor-pointer text-left leading-tight outline-none select-none",
                               isSelected
                                 ? "bg-[var(--color-primary)]/15 text-[var(--color-primary)] shadow-xs font-bold"
                                 : "bg-[var(--color-surface)]/60 text-[var(--color-text-secondary)] hover:bg-[var(--color-surface)] hover:text-[var(--color-text-main)]"
                             )}
                           >
+                            {b.id === 'snowfall' && (
+                              <WinterSnowCap size="tab" placement="inset" variant={0} seed="appearance-item-snowfall" />
+                            )}
                             <span className="truncate">{b.name}</span>
                             {isSelected && (
                               <Check size={12} className="text-[var(--color-primary)] shrink-0 ml-1.5" />
@@ -334,7 +346,9 @@ export default function DashboardLayout({ children }) {
           <>
             <div className="fixed inset-0 z-[90] bg-black/40 backdrop-blur-[2px]" onClick={() => setIsBurgerOpen(false)}></div>
             <div className="fixed bottom-[calc(74px+env(safe-area-inset-bottom,0px))] right-3 sm:right-4 w-56 bg-[var(--color-bg-card)] rounded-2xl shadow-2xl flex flex-col p-2.5 animate-[fade-up_0.2s_ease-out_both] z-[100] origin-bottom-right">
-              <p className="text-[9px] font-extrabold uppercase tracking-widest text-[var(--color-text-muted)] mb-2 px-2.5 pt-1.5">
+              <WinterSnowCap placement="rim" variant={0} seed="quick-nav-popover" />
+              <WinterSledgeScene className="absolute left-1/2 -translate-x-1/2 -top-[28px] z-[25]" />
+              <p className="relative z-10 text-[9px] font-extrabold uppercase tracking-widest text-[var(--color-text-muted)] mb-2 px-2.5 pt-2">
                 Quick Navigation
               </p>
               <div className="space-y-0.5">
