@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { ChevronDown } from 'lucide-react';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -10,8 +11,10 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
+  ReferenceLine,
   Tooltip,
 } from 'recharts';
+import { WinterSnowCap } from '@/components/ui/WinterSnowCap';
 import { useKpiData } from '@/utils/useKpiData';
 
 function cn(...classes) {
@@ -37,6 +40,15 @@ const VIEW_MODES = [
   { id: 'cumulative', label: 'Cumulative' },
   { id: 'totals', label: 'Totals' },
 ];
+
+function formatCompactMonth(meta) {
+  const raw = meta?.name || '';
+  const parts = raw.replace(/\s*\(Live\)/i, '').trim().split(/\s+/);
+  if (parts.length >= 2 && /^\d{4}$/.test(parts[1])) {
+    return `${parts[0].slice(0, 3)} '${parts[1].slice(2)}`;
+  }
+  return meta?.short || raw || 'Month';
+}
 
 function formatMetricVal(val, metricId) {
   if (val === null || val === undefined || isNaN(val)) return '0';
@@ -212,55 +224,80 @@ export function MonthComparisonChart() {
   const isDiffGood = activeMetric === 'cost' ? varianceDiff <= 0 : varianceDiff >= 0;
 
   return (
-    <section className="rounded-2xl bg-[var(--color-bg-card)] p-4 sm:p-5 md:p-6 shadow-sm space-y-4">
-      {/* Header + Month Pickers */}
+    <section className="relative rounded-2xl bg-[var(--color-bg-card)] p-4 sm:p-5 md:p-6 shadow-sm space-y-4">
+      <WinterSnowCap placement="rim" seed="month-comparison-card" variant={3} />
+
+      {/* Header + Unified Side-by-Side Series Pickers */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <h2 className="text-sm sm:text-base font-semibold text-[var(--color-text-main)]">
-          Month comparison
-        </h2>
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className="text-sm sm:text-base font-semibold text-[var(--color-text-main)]">
+            Month comparison
+          </h2>
+          <span className="text-[11px] font-medium text-[var(--color-text-muted)] lg:hidden">
+            {m1Meta.short} vs {m2Meta.short}
+          </span>
+        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full lg:w-auto lg:min-w-[380px]">
-          <label className="flex items-center justify-between gap-2 bg-[var(--color-surface)] px-3 py-2 rounded-xl text-xs">
-            <span className="font-medium text-[var(--color-text-muted)] shrink-0">Month A</span>
-            <select
-              value={month1}
-              onChange={(e) => setMonth1(e.target.value)}
-              className="bg-transparent text-[var(--color-text-main)] font-semibold outline-none cursor-pointer w-full min-w-0 text-right"
+        <div className="grid grid-cols-2 gap-2 w-full lg:w-auto lg:min-w-[360px]">
+          {[
+            {
+              key: 'a',
+              tag: 'A',
+              value: month1,
+              onChange: setMonth1,
+              meta: m1Meta,
+              color: color1,
+              ariaLabel: 'Select Month A',
+            },
+            {
+              key: 'b',
+              tag: 'B',
+              value: month2,
+              onChange: setMonth2,
+              meta: m2Meta,
+              color: color2,
+              ariaLabel: 'Select Month B',
+            },
+          ].map((picker) => (
+            <label
+              key={picker.key}
+              className="relative flex items-center gap-2 bg-[var(--color-surface)] hover:bg-[var(--color-bg-card-hover)] transition-colors px-2.5 sm:px-3 py-2 rounded-xl text-xs cursor-pointer"
             >
-              {availableMonths.map((m) => (
-                <option
-                  key={m.id}
-                  value={m.id}
-                  className="bg-[var(--color-bg-card)] text-[var(--color-text-main)]"
-                >
-                  {m.name}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="flex items-center justify-between gap-2 bg-[var(--color-surface)] px-3 py-2 rounded-xl text-xs">
-            <span className="font-medium text-[var(--color-text-muted)] shrink-0">Month B</span>
-            <select
-              value={month2}
-              onChange={(e) => setMonth2(e.target.value)}
-              className="bg-transparent text-[var(--color-text-main)] font-semibold outline-none cursor-pointer w-full min-w-0 text-right"
-            >
-              {availableMonths.map((m) => (
-                <option
-                  key={m.id}
-                  value={m.id}
-                  className="bg-[var(--color-bg-card)] text-[var(--color-text-main)]"
-                >
-                  {m.name}
-                </option>
-              ))}
-            </select>
-          </label>
+              <span
+                className="w-2.5 h-1 rounded-xs shrink-0"
+                style={{ backgroundColor: picker.color }}
+                aria-hidden="true"
+              />
+              <span className="text-[11px] font-medium text-[var(--color-text-muted)] shrink-0">
+                {picker.tag}
+              </span>
+              <span className="font-semibold text-[var(--color-text-main)] truncate min-w-0 flex-1">
+                <span className="sm:hidden">{formatCompactMonth(picker.meta)}</span>
+                <span className="hidden sm:inline">{picker.meta.name}</span>
+              </span>
+              <ChevronDown className="w-3.5 h-3.5 text-[var(--color-text-muted)] pointer-events-none shrink-0" />
+              <select
+                value={picker.value}
+                onChange={(e) => picker.onChange(e.target.value)}
+                aria-label={picker.ariaLabel}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              >
+                {availableMonths.map((m) => (
+                  <option
+                    key={m.id}
+                    value={m.id}
+                    className="bg-[var(--color-bg-card)] text-[var(--color-text-main)]"
+                  >
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
         </div>
       </div>
 
-      {/* Metric & Chart Mode Switchers */}
+      {/* Primary Metric Tabs & Quiet View Mode Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="grid grid-cols-4 gap-1 bg-[var(--color-surface)] p-1 rounded-xl w-full sm:w-auto">
           {METRICS.map((m) => (
@@ -271,7 +308,7 @@ export function MonthComparisonChart() {
               className={cn(
                 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer select-none text-center whitespace-nowrap',
                 activeMetric === m.id
-                  ? 'bg-[var(--color-primary)] text-[var(--color-on-primary,white)] shadow-xs'
+                  ? 'bg-[var(--color-bg-card)] text-[var(--color-primary)] shadow-xs'
                   : 'bg-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]'
               )}
             >
@@ -280,17 +317,17 @@ export function MonthComparisonChart() {
           ))}
         </div>
 
-        <div className="grid grid-cols-3 gap-1 bg-[var(--color-surface)] p-1 rounded-xl w-full sm:w-auto">
+        <div className="grid grid-cols-3 gap-1 bg-[var(--color-surface)]/55 p-1 rounded-xl w-full sm:w-auto">
           {VIEW_MODES.map((v) => (
             <button
               key={v.id}
               type="button"
               onClick={() => setViewMode(v.id)}
               className={cn(
-                'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer select-none text-center whitespace-nowrap',
+                'px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer select-none text-center whitespace-nowrap',
                 viewMode === v.id
-                  ? 'bg-[var(--color-bg-card-hover)] text-[var(--color-text-main)] shadow-xs'
-                  : 'bg-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]'
+                  ? 'bg-[var(--color-bg-card)]/90 text-[var(--color-text-main)] font-semibold shadow-xs'
+                  : 'bg-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'
               )}
             >
               {v.label}
@@ -299,13 +336,20 @@ export function MonthComparisonChart() {
         </div>
       </div>
 
-      {/* Compact Comparison Figures */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 rounded-xl bg-[var(--color-surface)] p-3 sm:p-4">
+      {/* Unboxed Quiet Comparison Figures */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-3 py-1">
         <div>
-          <p className="text-[11px] font-medium text-[var(--color-text-muted)]">
-            {m1Meta.short} total
-          </p>
-          <p className="text-sm sm:text-base font-semibold tabular-nums text-[var(--color-primary)] mt-0.5 truncate">
+          <div className="flex items-center gap-1.5">
+            <span
+              className="w-2 h-1 rounded-xs shrink-0"
+              style={{ backgroundColor: color1 }}
+              aria-hidden="true"
+            />
+            <p className="text-[11px] font-medium text-[var(--color-text-muted)] truncate">
+              {m1Meta.short} total
+            </p>
+          </div>
+          <p className="text-sm sm:text-base font-semibold tabular-nums text-[var(--color-text-main)] mt-0.5 truncate">
             {formatMetricVal(m1Total, activeMetric)}
           </p>
           <p className="text-[11px] text-[var(--color-text-muted)] mt-0.5">
@@ -314,10 +358,17 @@ export function MonthComparisonChart() {
         </div>
 
         <div>
-          <p className="text-[11px] font-medium text-[var(--color-text-muted)]">
-            {m2Meta.short} total
-          </p>
-          <p className="text-sm sm:text-base font-semibold tabular-nums text-[var(--color-warning-text,var(--color-warning))] mt-0.5 truncate">
+          <div className="flex items-center gap-1.5">
+            <span
+              className="w-2 h-1 rounded-xs shrink-0"
+              style={{ backgroundColor: color2 }}
+              aria-hidden="true"
+            />
+            <p className="text-[11px] font-medium text-[var(--color-text-muted)] truncate">
+              {m2Meta.short} total
+            </p>
+          </div>
+          <p className="text-sm sm:text-base font-semibold tabular-nums text-[var(--color-text-main)] mt-0.5 truncate">
             {formatMetricVal(m2Total, activeMetric)}
           </p>
           <p className="text-[11px] text-[var(--color-text-muted)] mt-0.5">
@@ -344,30 +395,14 @@ export function MonthComparisonChart() {
 
         <div>
           <p className="text-[11px] font-medium text-[var(--color-text-muted)]">
-            First {pacedDaysLimit} {pacedDaysLimit === 1 ? 'day' : 'days'} pace
+            First {pacedDaysLimit}d pace
           </p>
           <p className="text-sm sm:text-base font-semibold tabular-nums text-[var(--color-text-main)] mt-0.5 truncate">
             {formatMetricVal(m1PacedTotal, activeMetric)}
           </p>
-          <p className="text-[11px] text-[var(--color-text-muted)] mt-0.5 truncate">
+          <p className="text-[11px] text-[var(--color-text-muted)] tabular-nums mt-0.5 truncate">
             vs {formatMetricVal(m2PacedTotal, activeMetric)}
           </p>
-        </div>
-      </div>
-
-      {/* Dot-Free Legend */}
-      <div className="flex flex-wrap items-center justify-end gap-4 px-1 text-xs font-medium select-none">
-        <div className="flex items-center gap-2">
-          <span className="w-3 h-1 rounded-xs shrink-0" style={{ backgroundColor: color1 }} />
-          <span className="text-[var(--color-text-main)] truncate max-w-[150px] sm:max-w-none">
-            {m1Meta.name}
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="w-3 h-1 rounded-xs shrink-0" style={{ backgroundColor: color2 }} />
-          <span className="text-[var(--color-text-main)] truncate max-w-[150px] sm:max-w-none">
-            {m2Meta.name}
-          </span>
         </div>
       </div>
 
@@ -385,13 +420,13 @@ export function MonthComparisonChart() {
               accessibilityLayer={false}
               style={{ outline: 'none' }}
               data={totalsData}
-              margin={{ top: 10, right: 8, left: -24, bottom: 0 }}
+              margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
             >
               <CartesianGrid
                 strokeDasharray="4 4"
                 stroke="var(--color-border)"
                 vertical={false}
-                opacity={0.5}
+                opacity={0.45}
               />
               <XAxis
                 dataKey="category"
@@ -402,6 +437,7 @@ export function MonthComparisonChart() {
                 dy={6}
               />
               <YAxis
+                width={42}
                 stroke="var(--color-border)"
                 tickLine={false}
                 axisLine={false}
@@ -458,7 +494,7 @@ export function MonthComparisonChart() {
               accessibilityLayer={false}
               style={{ outline: 'none' }}
               data={chartData}
-              margin={{ top: 10, right: 8, left: -24, bottom: 0 }}
+              margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
             >
               <defs>
                 <linearGradient id="cmpGradM1" x1="0" y1="0" x2="0" y2="1">
@@ -466,7 +502,7 @@ export function MonthComparisonChart() {
                   <stop offset="95%" stopColor={color1} stopOpacity={0.0} />
                 </linearGradient>
                 <linearGradient id="cmpGradM2" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor={color2} stopOpacity={0.18} />
+                  <stop offset="5%" stopColor={color2} stopOpacity={0.14} />
                   <stop offset="95%" stopColor={color2} stopOpacity={0.0} />
                 </linearGradient>
               </defs>
@@ -474,19 +510,28 @@ export function MonthComparisonChart() {
                 strokeDasharray="4 4"
                 stroke="var(--color-border)"
                 vertical={false}
-                opacity={0.5}
+                opacity={0.45}
               />
+              {activeMetric === 'profit' && (
+                <ReferenceLine
+                  y={0}
+                  stroke="var(--color-text-muted)"
+                  strokeOpacity={0.3}
+                  strokeDasharray="3 3"
+                />
+              )}
               <XAxis
                 dataKey="day"
                 stroke="var(--color-border)"
                 tickLine={false}
                 axisLine={false}
-                interval={isMobile ? 2 : 1}
+                interval={isMobile ? 3 : 2}
                 tick={{ fontSize: 10, fill: 'var(--color-text-muted)', fontWeight: 500 }}
                 tickFormatter={(d) => `${d}`}
                 dy={6}
               />
               <YAxis
+                width={42}
                 stroke="var(--color-border)"
                 tickLine={false}
                 axisLine={false}
@@ -521,24 +566,25 @@ export function MonthComparisonChart() {
                 dataKey={viewMode === 'cumulative' ? 'val1Cum' : 'val1Daily'}
                 name={m1Meta.name}
                 stroke={color1}
-                strokeWidth={isMobile ? 1.5 : 2}
+                strokeWidth={isMobile ? 1.75 : 2.25}
                 fillOpacity={1}
                 fill="url(#cmpGradM1)"
                 connectNulls={false}
                 isAnimationActive={!isMobile}
-                activeDot={{ r: 3.5, strokeWidth: 0, fill: color1 }}
+                activeDot={false}
               />
               <Area
                 type="monotone"
                 dataKey={viewMode === 'cumulative' ? 'val2Cum' : 'val2Daily'}
                 name={m2Meta.name}
                 stroke={color2}
-                strokeWidth={isMobile ? 1.5 : 2}
+                strokeWidth={isMobile ? 1.5 : 1.75}
+                strokeOpacity={0.85}
                 fillOpacity={1}
                 fill="url(#cmpGradM2)"
                 connectNulls={false}
                 isAnimationActive={!isMobile}
-                activeDot={{ r: 3.5, strokeWidth: 0, fill: color2 }}
+                activeDot={false}
               />
             </AreaChart>
           </ResponsiveContainer>
