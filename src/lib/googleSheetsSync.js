@@ -2,9 +2,10 @@ import crypto from 'crypto';
 import fs from 'fs/promises';
 import path from 'path';
 import { LINE_IDS } from '@/lib/lineFormula';
+import { cleanEnvValue, getServiceAccountCredentials } from '@/lib/firebase';
 
 export const DEFAULT_GOOGLE_SHEET_ID =
-  process.env.GOOGLE_SHEET_ID || '1sk_chMraCOx2frbK4RqUoU9M1XkGMAkjP2VgClhPJKo';
+  cleanEnvValue(process.env.GOOGLE_SHEET_ID) || '1sk_chMraCOx2frbK4RqUoU9M1XkGMAkjP2VgClhPJKo';
 
 const SHEETS_SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
 const EXCEL_EPOCH_UTC_MS = Date.UTC(1899, 11, 30);
@@ -48,11 +49,11 @@ export async function getGoogleSheetsAccessToken() {
     return cachedAccessToken;
   }
 
-  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-  const rawKey = process.env.FIREBASE_PRIVATE_KEY;
-  if (!clientEmail || !rawKey) return null;
+  const { clientEmail, privateKey } = getServiceAccountCredentials();
+  if (!clientEmail || !privateKey) {
+    throw new Error('Google Sheets auth missing FIREBASE_CLIENT_EMAIL or FIREBASE_PRIVATE_KEY.');
+  }
 
-  const privateKey = rawKey.replace(/\\n/g, '\n');
   const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');
   const claim = Buffer.from(
     JSON.stringify({
@@ -616,6 +617,10 @@ export async function reconcileGoogleSheetWithFirestore(
       // Sheet changed since last snapshot -> pull Sheet edit into Firestore
       mergedRows.push(shRec);
       fsChanged = true;
+    } else if (fsRec?.status === 'ACTIVE' && (!shRec || shRec.status !== 'ACTIVE') && shSig === prevSig) {
+      // Mobile entry exists in Firestore while Sheet row is still empty -> push back to Sheet
+      mergedRows.push(fsRec);
+      pushBackToSheet.push(fsRec);
     } else if (fsRec) {
       mergedRows.push(fsRec);
     } else if (shRec) {
@@ -640,16 +645,22 @@ export async function reconcileGoogleSheetWithFirestore(
     dailyProduction: mergedRows,
   };
 
+  let pushedToSheet = false;
   if (pushBackToSheet.length > 0) {
-    await syncRecordsToGoogleSheet(pushBackToSheet, null, spreadsheetId).catch((err) => {
-      console.warn('Bootstrap push-back to Google Sheet failed:', err.message);
-    });
-    pushBackToSheet.forEach((rec) => {
-      sheetSigs[`${rec.date}_${rec.line_id}`] = canonicalRowSignature(rec);
-    });
+    try {
+      const pushRes = await syncRecordsToGoogleSheet(pushBackToSheet, null, spreadsheetId);
+      if (pushRes?.synced) {
+        pushedToSheet = true;
+        pushBackToSheet.forEach((rec) => {
+          sheetSigs[`${rec.date}_${rec.line_id}`] = canonicalRowSignature(rec);
+        });
+      }
+    } catch (err) {
+      console.warn('Push-back to Google Sheet failed:', err.message);
+    }
   }
 
-  if (fsChanged || !prevSigs || liveStateDoc.data()?.source !== 'firestore') {
+  if (fsChanged || pushedToSheet || !prevSigs || liveStateDoc.data()?.source !== 'firestore') {
     const nowIso = new Date().toISOString();
     await Promise.all([
       archiveRef.set({

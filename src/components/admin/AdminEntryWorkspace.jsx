@@ -351,10 +351,19 @@ function AdminInputContent({ onUnauthorized }) {
       }
 
       clearKpiClientCache();
-      setSaveMessage({
-        type: 'success',
-        text: `Saved Line ${activeLineTab} for ${format(parseISO(selectedDate), 'dd MMM yyyy')}`,
-      });
+      const dateLabel = format(parseISO(selectedDate), 'dd MMM yyyy');
+      const sheetSync = json?.sheetSync;
+      if (sheetSync && sheetSync.synced === false) {
+        setSaveMessage({
+          type: 'error',
+          text: `Saved Line ${activeLineTab} for ${dateLabel}, but Google Sheet sync failed: ${sheetSync.error || sheetSync.reason || 'unknown error'}`,
+        });
+      } else {
+        setSaveMessage({
+          type: 'success',
+          text: `Saved Line ${activeLineTab} for ${dateLabel}${sheetSync?.synced ? ' & synced to Sheet' : ''}`,
+        });
+      }
     } catch (err) {
       setSaveMessage({ type: 'error', text: err.message || 'Submit failed' });
     } finally {

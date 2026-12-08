@@ -1,6 +1,6 @@
 import { createRequire } from 'module';
 
-function cleanEnvValue(value) {
+export function cleanEnvValue(value) {
   if (!value) return undefined;
   let cleaned = String(value).trim();
   if (
@@ -12,7 +12,7 @@ function cleanEnvValue(value) {
   return cleaned || undefined;
 }
 
-function normalizePrivateKey(rawKey) {
+export function normalizePrivateKey(rawKey) {
   const cleaned = cleanEnvValue(rawKey);
   if (!cleaned) return undefined;
 
@@ -36,27 +36,39 @@ export let messaging = null;
 export let auth = null;
 export let firebaseInitError = null;
 
+/**
+ * Resolves sanitized Firebase/Google service-account credentials from env vars.
+ */
+export function getServiceAccountCredentials() {
+  let projectId = cleanEnvValue(process.env.FIREBASE_PROJECT_ID);
+  let clientEmail = cleanEnvValue(process.env.FIREBASE_CLIENT_EMAIL);
+  let privateKey = normalizePrivateKey(process.env.FIREBASE_PRIVATE_KEY);
+  let jsonError = null;
+
+  if ((!projectId || !clientEmail || !privateKey) && process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
+    try {
+      const svc = JSON.parse(cleanEnvValue(process.env.FIREBASE_SERVICE_ACCOUNT_KEY));
+      projectId = projectId || cleanEnvValue(svc?.project_id);
+      clientEmail = clientEmail || cleanEnvValue(svc?.client_email);
+      privateKey = privateKey || normalizePrivateKey(svc?.private_key);
+    } catch (jsonErr) {
+      jsonError = `Invalid FIREBASE_SERVICE_ACCOUNT_KEY JSON: ${jsonErr?.message || jsonErr}`;
+    }
+  }
+
+  return { projectId, clientEmail, privateKey, jsonError };
+}
+
 function initializeWithModules({ appMod, firestoreMod, messagingMod }) {
   const { initializeApp, getApps, cert } = appMod;
   const { getFirestore } = firestoreMod;
   const { getMessaging } = messagingMod;
 
   if (!getApps().length) {
-    let projectId = cleanEnvValue(process.env.FIREBASE_PROJECT_ID);
-    let clientEmail = cleanEnvValue(process.env.FIREBASE_CLIENT_EMAIL);
-    let privateKey = normalizePrivateKey(process.env.FIREBASE_PRIVATE_KEY);
-
-    // Optional fallback: single FIREBASE_SERVICE_ACCOUNT_KEY JSON variable
-    if ((!projectId || !clientEmail || !privateKey) && process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
-      try {
-        const svc = JSON.parse(cleanEnvValue(process.env.FIREBASE_SERVICE_ACCOUNT_KEY));
-        projectId = projectId || cleanEnvValue(svc?.project_id);
-        clientEmail = clientEmail || cleanEnvValue(svc?.client_email);
-        privateKey = privateKey || normalizePrivateKey(svc?.private_key);
-      } catch (jsonErr) {
-        firebaseInitError = `Invalid FIREBASE_SERVICE_ACCOUNT_KEY JSON: ${jsonErr?.message || jsonErr}`;
-        return;
-      }
+    const { projectId, clientEmail, privateKey, jsonError } = getServiceAccountCredentials();
+    if (jsonError) {
+      firebaseInitError = jsonError;
+      return;
     }
 
     const missing = [];

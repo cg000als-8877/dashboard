@@ -153,7 +153,15 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
         setMonthData(json.monthData);
       }
       clearKpiClientCache();
-      setSaveBanner(`Updated Line ${activeLineId} for ${editingDate}`);
+      if (json?.sheetSync?.synced === false) {
+        setError(
+          `Saved Line ${activeLineId} for ${editingDate}, but Google Sheet sync failed: ${json.sheetSync.error || json.sheetSync.reason || 'unknown error'}`
+        );
+      } else {
+        setSaveBanner(
+          `Updated Line ${activeLineId} for ${editingDate}${json?.sheetSync?.synced ? ' & synced to Sheet' : ''}`
+        );
+      }
       setEditingDate(null);
     } catch (err) {
       setError(err.message || 'Update failed.');
@@ -189,7 +197,15 @@ function AdminTelemetryContent({ onSelectMonth, onUnauthorized }) {
         setMonthData(json.monthData);
       }
       clearKpiClientCache();
-      setSaveBanner(`Deleted Line ${activeLineId} entry for ${targetDate}`);
+      if (json?.sheetSync?.synced === false) {
+        setError(
+          `Deleted Line ${activeLineId} for ${targetDate}, but Google Sheet sync failed: ${json.sheetSync.error || json.sheetSync.reason || 'unknown error'}`
+        );
+      } else {
+        setSaveBanner(
+          `Deleted Line ${activeLineId} entry for ${targetDate}${json?.sheetSync?.synced ? ' & synced to Sheet' : ''}`
+        );
+      }
       if (editingDate === targetDate) {
         setEditingDate(null);
       }
