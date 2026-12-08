@@ -1,7 +1,4 @@
-import { initializeApp, getApps, cert } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
-import { getMessaging } from 'firebase-admin/messaging';
-import { getAuth } from 'firebase-admin/auth';
+import { createRequire } from 'module';
 
 function cleanEnvValue(value) {
   if (!value) return undefined;
@@ -34,12 +31,17 @@ function normalizePrivateKey(rawKey) {
   return cleaned.replace(/\\\\n/g, '\n').replace(/\\n/g, '\n').replace(/\r\n/g, '\n');
 }
 
-let dbInstance = null;
-let messagingInstance = null;
-let authInstance = null;
-let initErrorMessage = null;
+export let db = null;
+export let messaging = null;
+export let auth = null;
+export let firebaseInitError = null;
 
-try {
+function initializeWithModules({ appMod, firestoreMod, messagingMod, authMod }) {
+  const { initializeApp, getApps, cert } = appMod;
+  const { getFirestore } = firestoreMod;
+  const { getMessaging } = messagingMod;
+  const { getAuth } = authMod;
+
   if (!getApps().length) {
     let projectId = cleanEnvValue(process.env.FIREBASE_PROJECT_ID);
     let clientEmail = cleanEnvValue(process.env.FIREBASE_CLIENT_EMAIL);
@@ -53,7 +55,8 @@ try {
         clientEmail = clientEmail || cleanEnvValue(svc?.client_email);
         privateKey = privateKey || normalizePrivateKey(svc?.private_key);
       } catch (jsonErr) {
-        initErrorMessage = `Invalid FIREBASE_SERVICE_ACCOUNT_KEY JSON: ${jsonErr?.message || jsonErr}`;
+        firebaseInitError = `Invalid FIREBASE_SERVICE_ACCOUNT_KEY JSON: ${jsonErr?.message || jsonErr}`;
+        return;
       }
     }
 
@@ -63,45 +66,79 @@ try {
     if (!privateKey) missing.push('FIREBASE_PRIVATE_KEY');
 
     if (missing.length > 0) {
-      initErrorMessage = `Missing env vars: ${missing.join(', ')}`;
+      firebaseInitError = `Missing env vars: ${missing.join(', ')}`;
       console.warn(`Firebase environment variables are missing (${missing.join(', ')}). Firebase features will be disabled.`);
-    } else if (!privateKey.includes('BEGIN PRIVATE KEY') && !privateKey.includes('BEGIN RSA PRIVATE KEY')) {
-      initErrorMessage = 'FIREBASE_PRIVATE_KEY is not a valid PEM private key (must start with -----BEGIN PRIVATE KEY-----).';
-      console.error(initErrorMessage);
-    } else {
-      initializeApp({
-        credential: cert({
-          projectId,
-          clientEmail,
-          privateKey,
-        }),
-      });
-      console.log('Firebase Admin Initialized successfully.');
+      return;
     }
+
+    if (!privateKey.includes('BEGIN PRIVATE KEY') && !privateKey.includes('BEGIN RSA PRIVATE KEY')) {
+      firebaseInitError = 'FIREBASE_PRIVATE_KEY is not a valid PEM private key (must start with -----BEGIN PRIVATE KEY-----).';
+      console.error(firebaseInitError);
+      return;
+    }
+
+    initializeApp({
+      credential: cert({
+        projectId,
+        clientEmail,
+        privateKey,
+      }),
+    });
+    console.log('Firebase Admin Initialized successfully.');
   }
 
   if (getApps().length > 0) {
-    dbInstance = getFirestore();
-    messagingInstance = getMessaging();
-    authInstance = getAuth();
+    db = getFirestore();
+    messaging = getMessaging();
+    auth = getAuth();
+    firebaseInitError = null;
 
-    if (dbInstance) {
+    if (db) {
       try {
-        dbInstance.settings({ ignoreUndefinedProperties: true });
+        db.settings({ ignoreUndefinedProperties: true });
       } catch {
         // Ignore if already configured by Firestore instance
       }
     }
   }
-} catch (error) {
-  initErrorMessage = error?.message || String(error);
-  console.error('Firebase admin initialization error:', error?.stack || error);
 }
 
-export const db = dbInstance;
-export const messaging = messagingInstance;
-export const auth = authInstance;
-export const firebaseInitError = initErrorMessage;
+try {
+  const req = createRequire(import.meta.url);
+  initializeWithModules({
+    appMod: req('firebase-admin/app'),
+    firestoreMod: req('firebase-admin/firestore'),
+    messagingMod: req('firebase-admin/messaging'),
+    authMod: req('firebase-admin/auth'),
+  });
+} catch (error) {
+  firebaseInitError = error?.message || String(error);
+  console.error('Firebase admin sync initialization error:', error?.stack || error);
+}
+
+/**
+ * Ensures Firebase Admin is initialized (falling back to async ESM imports if sync require failed).
+ */
+export async function ensureFirebaseAdmin() {
+  if (db) {
+    return { db, messaging, auth, error: null };
+  }
+
+  try {
+    const [appMod, firestoreMod, messagingMod, authMod] = await Promise.all([
+      import('firebase-admin/app'),
+      import('firebase-admin/firestore'),
+      import('firebase-admin/messaging'),
+      import('firebase-admin/auth'),
+    ]);
+    initializeWithModules({ appMod, firestoreMod, messagingMod, authMod });
+  } catch (error) {
+    firebaseInitError = error?.message || String(error);
+    console.error('Firebase admin async initialization error:', error?.stack || error);
+  }
+
+  return { db, messaging, auth, error: firebaseInitError };
+}
 
 /**
  * Sends a push notification to all subscribed Android app devices & stored FCM tokens.

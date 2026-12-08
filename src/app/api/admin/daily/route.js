@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import fs from 'fs/promises';
 import path from 'path';
 import { getAdminSessionFromCookies } from '@/lib/adminAuth';
-import { db, firebaseInitError } from '@/lib/firebase';
+import { db, firebaseInitError, ensureFirebaseAdmin } from '@/lib/firebase';
 import {
   getLiveProductionData,
   getRunningMonth,
@@ -21,9 +21,10 @@ import {
 } from '@/lib/lineFormula';
 
 export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 
-function firestoreUnavailableResponse() {
-  const detail = firebaseInitError ? `: ${firebaseInitError}` : '';
+function firestoreUnavailableResponse(errorOverride) {
+  const detail = (errorOverride || firebaseInitError) ? `: ${errorOverride || firebaseInitError}` : '';
   return NextResponse.json(
     { error: `Firestore is not initialized on server${detail}` },
     { status: 500 }
@@ -139,6 +140,8 @@ export async function GET(request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
+  const { db: activeDb } = await ensureFirebaseAdmin();
+
   try {
     const { searchParams } = new URL(request.url);
     const runningMonth = await getRunningMonth();
@@ -146,9 +149,9 @@ export async function GET(request) {
     const targetMonth =
       monthParam && /^\d{4}-\d{2}$/.test(monthParam) ? monthParam : runningMonth;
 
-    if (db && (!monthParam || targetMonth === runningMonth)) {
+    if (activeDb && (!monthParam || targetMonth === runningMonth)) {
       try {
-        const reconciled = await reconcileGoogleSheetWithFirestore(db, {
+        const reconciled = await reconcileGoogleSheetWithFirestore(activeDb, {
           notifyFn: notifyIfNewProductionDate,
         });
         if (reconciled?.changed) {
@@ -263,8 +266,9 @@ export async function POST(request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  if (!db) {
-    return firestoreUnavailableResponse();
+  const { db: activeDb, error: fbError } = await ensureFirebaseAdmin();
+  if (!activeDb) {
+    return firestoreUnavailableResponse(fbError);
   }
 
   try {
@@ -338,8 +342,9 @@ export async function PATCH(request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  if (!db) {
-    return firestoreUnavailableResponse();
+  const { db: activeDb, error: fbError } = await ensureFirebaseAdmin();
+  if (!activeDb) {
+    return firestoreUnavailableResponse(fbError);
   }
 
   try {
@@ -410,8 +415,9 @@ export async function DELETE(request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  if (!db) {
-    return firestoreUnavailableResponse();
+  const { db: activeDb, error: fbError } = await ensureFirebaseAdmin();
+  if (!activeDb) {
+    return firestoreUnavailableResponse(fbError);
   }
 
   try {
