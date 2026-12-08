@@ -22,7 +22,7 @@ function parseExcelDate(serial) {
 let cachedLivePayload = null;
 let lastLiveFetchTime = 0;
 let cachedRunningMonth = null;
-const CACHE_TTL_MS = 10000; // 10s fresh cache
+const CACHE_TTL_MS = 4000; // 4s fresh cache
 
 /**
  * Invalidate in-memory cache (called right after admin saves new data to Firestore).

@@ -209,17 +209,11 @@ function parseSheetRowToRecord(row, lineId, dateStr, cols) {
   const totalWorkers = rawManpower + rawContactOp;
 
   const hasProductionData =
-    (row[cols.colManpower] !== undefined &&
-      row[cols.colManpower] !== null &&
-      String(row[cols.colManpower]).trim() !== '') ||
-    (cols.colContactOp !== -1 &&
-      row[cols.colContactOp] !== undefined &&
-      Number(row[cols.colContactOp]) > 0) ||
+    rawManpower > 0 ||
+    rawContactOp > 0 ||
     (row[cols.colTotalCost] !== undefined && Number(row[cols.colTotalCost]) > 0) ||
     (row[cols.colProd] !== undefined && Number(row[cols.colProd]) > 0) ||
-    (row[cols.colTotalIncome] !== undefined && Number(row[cols.colTotalIncome]) > 0) ||
-    (styleRaw && String(styleRaw).trim() !== '') ||
-    (itemRaw && String(itemRaw).trim() !== '');
+    (row[cols.colTotalIncome] !== undefined && Number(row[cols.colTotalIncome]) > 0);
 
   if (isExplicitHoliday || !hasProductionData) {
     return {
@@ -614,8 +608,11 @@ export async function reconcileGoogleSheetWithFirestore(
     }
 
     if (shRec && shSig !== prevSig) {
-      // Sheet changed since last snapshot -> pull Sheet edit into Firestore
+      // Sheet changed since last snapshot -> pull Sheet edit/deletion into Firestore
       mergedRows.push(shRec);
+      fsChanged = true;
+    } else if (!shRec && prevSig !== undefined) {
+      // Row or date cell was deleted in Google Sheet -> remove from Firestore
       fsChanged = true;
     } else if (fsRec?.status === 'ACTIVE' && (!shRec || shRec.status !== 'ACTIVE') && shSig === prevSig) {
       // Mobile entry exists in Firestore while Sheet row is still empty -> push back to Sheet
