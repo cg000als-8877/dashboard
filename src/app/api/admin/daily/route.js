@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import fs from 'fs/promises';
 import path from 'path';
 import { getAdminSessionFromCookies } from '@/lib/adminAuth';
-import { db } from '@/lib/firebase';
+import { db, firebaseInitError } from '@/lib/firebase';
 import {
   getLiveProductionData,
   getRunningMonth,
@@ -21,6 +21,14 @@ import {
 } from '@/lib/lineFormula';
 
 export const dynamic = 'force-dynamic';
+
+function firestoreUnavailableResponse() {
+  const detail = firebaseInitError ? `: ${firebaseInitError}` : '';
+  return NextResponse.json(
+    { error: `Firestore is not initialized on server${detail}` },
+    { status: 500 }
+  );
+}
 
 async function loadMonthPayload(month) {
   // 1. Try Firestore monthly_archives first
@@ -256,7 +264,7 @@ export async function POST(request) {
   }
 
   if (!db) {
-    return NextResponse.json({ error: 'Firestore is not initialized on server' }, { status: 500 });
+    return firestoreUnavailableResponse();
   }
 
   try {
@@ -331,7 +339,7 @@ export async function PATCH(request) {
   }
 
   if (!db) {
-    return NextResponse.json({ error: 'Firestore is not initialized on server' }, { status: 500 });
+    return firestoreUnavailableResponse();
   }
 
   try {
@@ -403,7 +411,7 @@ export async function DELETE(request) {
   }
 
   if (!db) {
-    return NextResponse.json({ error: 'Firestore is not initialized on server' }, { status: 500 });
+    return firestoreUnavailableResponse();
   }
 
   try {
