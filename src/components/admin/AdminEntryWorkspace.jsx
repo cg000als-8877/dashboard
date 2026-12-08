@@ -182,9 +182,12 @@ function AdminInputContent({ onUnauthorized }) {
         onUnauthorized?.();
         return null;
       }
-      const json = await res.json();
+      const json = await res.json().catch(() => null);
       if (res.ok && json?.monthData) {
         return json.monthData;
+      }
+      if (!res.ok) {
+        throw new Error(json?.error || `Server error (${res.status}) loading month data.`);
       }
       return null;
     },
@@ -219,9 +222,12 @@ function AdminInputContent({ onUnauthorized }) {
         const built = buildDraftsAndInherited(targetDate, merged);
         setLineDrafts(built.drafts);
         setInheritedFields(built.inherited);
-      } catch {
+      } catch (err) {
         if (!cancelled) {
-          setSaveMessage({ type: 'error', text: 'Could not load month data from server.' });
+          setSaveMessage({
+            type: 'error',
+            text: err?.message || 'Could not load month data from server.',
+          });
         }
       } finally {
         if (!cancelled) {
