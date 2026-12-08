@@ -36,11 +36,10 @@ export let messaging = null;
 export let auth = null;
 export let firebaseInitError = null;
 
-function initializeWithModules({ appMod, firestoreMod, messagingMod, authMod }) {
+function initializeWithModules({ appMod, firestoreMod, messagingMod }) {
   const { initializeApp, getApps, cert } = appMod;
   const { getFirestore } = firestoreMod;
   const { getMessaging } = messagingMod;
-  const { getAuth } = authMod;
 
   if (!getApps().length) {
     let projectId = cleanEnvValue(process.env.FIREBASE_PROJECT_ID);
@@ -90,7 +89,6 @@ function initializeWithModules({ appMod, firestoreMod, messagingMod, authMod }) 
   if (getApps().length > 0) {
     db = getFirestore();
     messaging = getMessaging();
-    auth = getAuth();
     firebaseInitError = null;
 
     if (db) {
@@ -109,7 +107,6 @@ try {
     appMod: req('firebase-admin/app'),
     firestoreMod: req('firebase-admin/firestore'),
     messagingMod: req('firebase-admin/messaging'),
-    authMod: req('firebase-admin/auth'),
   });
 } catch (error) {
   firebaseInitError = error?.message || String(error);
@@ -125,19 +122,29 @@ export async function ensureFirebaseAdmin() {
   }
 
   try {
-    const [appMod, firestoreMod, messagingMod, authMod] = await Promise.all([
+    const [appMod, firestoreMod, messagingMod] = await Promise.all([
       import('firebase-admin/app'),
       import('firebase-admin/firestore'),
       import('firebase-admin/messaging'),
-      import('firebase-admin/auth'),
     ]);
-    initializeWithModules({ appMod, firestoreMod, messagingMod, authMod });
+    initializeWithModules({ appMod, firestoreMod, messagingMod });
   } catch (error) {
     firebaseInitError = error?.message || String(error);
     console.error('Firebase admin async initialization error:', error?.stack || error);
   }
 
   return { db, messaging, auth, error: firebaseInitError };
+}
+
+/**
+ * Lazily loads Firebase Admin Auth only when explicitly needed (avoids Node 20 jose ESM crash).
+ */
+export async function getAdminAuth() {
+  if (auth) return auth;
+  await ensureFirebaseAdmin();
+  const { getAuth } = await import('firebase-admin/auth');
+  auth = getAuth();
+  return auth;
 }
 
 /**
